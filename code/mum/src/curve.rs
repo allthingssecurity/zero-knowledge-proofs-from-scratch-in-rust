@@ -18,9 +18,9 @@ pub enum Point {
     At(Big, Big),
 }
 
-/// (X, Y, Z), standing for the point (X/Z^2, Y/Z^3); used inside
-/// `mul_fast` only.
-type Jac = (Big, Big, Big);
+/// (X, Y, Z), standing for the point (X/Z^2, Y/Z^3): inside `mul_fast`,
+/// and in chapter 11's ceremony, which adds thousands of points.
+pub type Jac = (Big, Big, Big);
 
 impl Point {
     pub fn xy(x: u64, y: u64) -> Point {
@@ -181,7 +181,7 @@ impl Curve {
         Point::At(c.mul(&x, &zi2), c.mul(&y, &c.mul(&zi2, &zi)))
     }
 
-    fn jac_double(&self, (x, y, z): &Jac) -> Option<Jac> {
+    pub fn jac_double(&self, (x, y, z): &Jac) -> Option<Jac> {
         let c = &self.clock;
         if y.is_zero() {
             return None;
@@ -199,7 +199,7 @@ impl Curve {
         Some((x3, y3, c.add(&yz, &yz)))
     }
 
-    fn jac_add(&self, p: &Jac, q: &Jac) -> Option<Jac> {
+    pub fn jac_add(&self, p: &Jac, q: &Jac) -> Option<Jac> {
         let c = &self.clock;
         let ((x1, y1, z1), (x2, y2, z2)) = (p, q);
         let (z1s, z2s) = (c.mul(z1, z1), c.mul(z2, z2));

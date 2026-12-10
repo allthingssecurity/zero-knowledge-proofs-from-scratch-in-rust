@@ -27,7 +27,11 @@
 //!   mum bn254 vectors DIR (go-ethereum's bn256Pairing.json)
 //!   mum groth16 tiny|masks|setup|prove|verify|forge|anatomy (chapter 10;
 //!     `mum groth16` alone prints the details)
+//!   mum ceremony hand|run (chapter 11; `mum ceremony` alone prints the
+//!     details)
+//!   mum ptau show|check FILE.ptau
 
+mod ceremony_cmd;
 mod groth16_cmd;
 
 use mum::bn254;
@@ -110,9 +114,11 @@ fn main() {
         Some("pairing") => pairing_cmd(&args[1..]),
         Some("bn254") => bn254_pairing_cmd(&args[1..]),
         Some("groth16") => groth16_cmd::run(&args[1..]),
+        Some("ceremony") => ceremony_cmd::run(&args[1..]),
+        Some("ptau") => ceremony_cmd::run_ptau(&args[1..]),
         _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
                   schnorr|forge|login|proof|circuit|poly|qap|curve|pairing|\
-                  bn254|groth16 \
+                  bn254|groth16|ceremony|ptau \
                   [--rounds N] \
                   [--trials N] \
                   [--fake N] [--repeat N] [--seed S] [--save FILE]"

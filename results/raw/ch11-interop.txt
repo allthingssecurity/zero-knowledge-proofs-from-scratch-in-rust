@@ -1,0 +1,89 @@
+# sh ch11-ceremony/interop.sh
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), node v22.16.0, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+# edited 2026-12-10, not rerun: "4 x 4" now printed as "4-by-4" (ceremony_cmd.rs, interop.sh); every other byte as measured
+== snarkjs: a new ceremony for 2^8 rows, and three people
+snarkjs: Asha contributed -> pot1.ptau
+snarkjs: Ben contributed -> pot2.ptau
+snarkjs: Chen contributed -> pot3.ptau
+== snarkjs powersoftau verify pot3.ptau
+Powers Of tau file OK!
+Contribution #3: Chen
+Powers Of tau file OK!
+Contribution #2: Ben
+Powers Of tau file OK!
+Contribution #1: Asha
+Powers of Tau Ok!
+time: 0.4 s
+== mum reads it
+pot3.ptau: 103,041 bytes
+  header: power 8 (up to 256 rows), ceremonyPower 8
+  sections (each with 12 bytes of kind and length):
+     1         44 bytes  header
+     2     32,704 bytes  [s^i]G1, 511 points of 64 bytes
+     3     32,768 bytes  [s^i]G2, 256 points of 128 bytes
+     4     16,384 bytes  [alpha s^i]G1, 256 points
+     5     16,384 bytes  [beta s^i]G1, 256 points
+     6        128 bytes  [beta]G2, 1 point
+     7      4,533 bytes  3 contribution records
+  12 bytes of file header + sections = 103,041 bytes
+  the first G1 point's x as stored: 9d0d8fc58d435dd3... (little-endian, x·2^256)
+    read back: x = 1
+  the records:
+    #1  Asha: 1,510 bytes, next hash 4720259d5587...
+    #2  Ben: 1,509 bytes, next hash 356192d86172...
+    #3  Chen: 1,510 bytes, next hash 28a6f95bbf5b...
+pot3.ptau: 2^8 powers, 3 records; read, every point on its curve: 6 ms
+The powers (random weights, seeded, so the run repeats):
+    the lists start at G1's and G2's starting points: yes
+    [s] is the same s in G1 and in G2: yes
+    511 G1 powers line up: yes
+    256 G2 powers line up: yes
+    256 alpha powers line up: yes
+    256 beta powers line up: yes
+    [beta] is the same beta in G1 and in G2: yes
+  time: 2.65 s
+Each record's step, from the one before:
+    [s] and [beta] times the person's number: 3 of 3
+    [s] and [beta] the same in G1 and G2, all 3 mixed: yes
+    the last record's points are the file's powers: yes
+  time: 890 ms
+== mum: phase 2 and Peggy's proof from snarkjs's ceremony
+Phase 1 from pot3.ptau: 2^8 powers, 3 records
+    the lists start at G1's and G2's starting points: yes
+    [s] is the same s in G1 and in G2: yes
+    511 G1 powers line up: yes
+    256 G2 powers line up: yes
+    256 alpha powers line up: yes
+    256 beta powers line up: yes
+    [beta] is the same beta in G1 and in G2: yes
+Phase 2: Peggy's 4-by-4 Sudoku, 136 rows and 16 public numbers, 153 rows with the public ones
+  the circuit's pieces from the powers alone (delta = 1): 8.36 s
+  Asha mixes in a secret d of their own: 547 ms
+    [delta] is the same delta in G1 and in G2: yes
+    272 pieces divided by the same d: yes
+    everything else unchanged: yes
+  Ben mixes in a secret d of their own: 545 ms
+    [delta] is the same delta in G1 and in G2: yes
+    272 pieces divided by the same d: yes
+    everything else unchanged: yes
+  Chen mixes in a secret d of their own: 552 ms
+    [delta] is the same delta in G1 and in G2: yes
+    272 pieces divided by the same d: yes
+    everything else unchanged: yes
+Peggy proves her grid with the ceremony's keys: 961 ms
+  Victor checks: OK!
+  written: sudoku4-vk.json, -proof.json, -public.json
+== snarkjs checks mum's proof
+[INFO]  snarkJS: OK!
+== snarkjs: its own phase 2 from the same ceremony, checked by mum
+contribution #3 Chen:
+contribution #2 Ben:
+contribution #1 Asha:
+ZKey Ok!
+snarkjs: phase 2 by three people, then its own proof of the 4-by-4 Sudoku
+Victor checks e(A, B) = e(alpha, beta) · e(public, gamma) · e(C, delta)
+  points on their curves, B in G2, 16 public numbers below r: yes
+  the four pairings, asked as one product equal to 1: true
+OK!
+  time: 265 ms
+snarkjs's gamma: G2's starting point (gamma = 1), as in mum's

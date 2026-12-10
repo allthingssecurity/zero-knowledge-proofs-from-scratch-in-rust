@@ -1,0 +1,67 @@
+# cargo run -q --release -- ceremony run --out lab/out/ch11
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), node v22.16.0, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+# edited 2026-12-10, not rerun: "4 x 4" now printed as "4-by-4" (ceremony_cmd.rs, interop.sh); every other byte as measured
+A three-person ceremony on BN254, for circuits of up to 256 rows
+  the start, s = alpha = beta = 1: 511 + 256 + 256 + 256 + 1 points
+Asha: three secret numbers (seeded, so the run repeats), 1,280 points multiplied: 3.56 s
+  publishes the new list and [t]G2, [a]G2, [b]G2
+    Asha: new [s] = old [s] times the number shown: yes
+    Asha: new [alpha] = old [alpha] times the number shown: yes
+    Asha: new [beta] = old [beta] times the number shown: yes
+    the lists start at G1's and G2's starting points: yes
+    [s] is the same s in G1 and in G2: yes
+    511 G1 powers line up: yes
+    256 G2 powers line up: yes
+    256 alpha powers line up: yes
+    256 beta powers line up: yes
+    [beta] is the same beta in G1 and in G2: yes
+  checks: 3.13 s
+Ben: three secret numbers (seeded, so the run repeats), 1,280 points multiplied: 3.70 s
+  publishes the new list and [t]G2, [a]G2, [b]G2
+    Ben: new [s] = old [s] times the number shown: yes
+    Ben: new [alpha] = old [alpha] times the number shown: yes
+    Ben: new [beta] = old [beta] times the number shown: yes
+    the lists start at G1's and G2's starting points: yes
+    [s] is the same s in G1 and in G2: yes
+    511 G1 powers line up: yes
+    256 G2 powers line up: yes
+    256 alpha powers line up: yes
+    256 beta powers line up: yes
+    [beta] is the same beta in G1 and in G2: yes
+  checks: 3.15 s
+Chen: three secret numbers (seeded, so the run repeats), 1,280 points multiplied: 3.63 s
+  publishes the new list and [t]G2, [a]G2, [b]G2
+    Chen: new [s] = old [s] times the number shown: yes
+    Chen: new [alpha] = old [alpha] times the number shown: yes
+    Chen: new [beta] = old [beta] times the number shown: yes
+    the lists start at G1's and G2's starting points: yes
+    [s] is the same s in G1 and in G2: yes
+    511 G1 powers line up: yes
+    256 G2 powers line up: yes
+    256 alpha powers line up: yes
+    256 beta powers line up: yes
+    [beta] is the same beta in G1 and in G2: yes
+  checks: 3.12 s
+  [s]G1 after all three: x = 69765267...
+Phase 2: Peggy's 4-by-4 Sudoku, 136 rows and 16 public numbers, 153 rows with the public ones
+  the circuit's pieces from the powers alone (delta = 1): 8.34 s
+  Asha mixes in a secret d of their own: 561 ms
+    [delta] is the same delta in G1 and in G2: yes
+    272 pieces divided by the same d: yes
+    everything else unchanged: yes
+  Ben mixes in a secret d of their own: 560 ms
+    [delta] is the same delta in G1 and in G2: yes
+    272 pieces divided by the same d: yes
+    everything else unchanged: yes
+  Chen mixes in a secret d of their own: 559 ms
+    [delta] is the same delta in G1 and in G2: yes
+    272 pieces divided by the same d: yes
+    everything else unchanged: yes
+Peggy proves her grid with the ceremony's keys: 996 ms
+  Victor checks: OK!
+  written: sudoku4-vk.json, -proof.json, -public.json
+The forger: wrong4.txt has two 1s in row 1, so no solution
+  holding Asha's and Ben's numbers, not Chen's: Victor rejects the forgery
+  holding all three people's numbers: Victor accepts the forgery
+# snarkjs groth16 verify lab/out/ch11/sudoku4-{vk,public,proof}.json
+[INFO]  snarkJS: OK!

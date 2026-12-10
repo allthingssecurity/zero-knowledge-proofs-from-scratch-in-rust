@@ -9,6 +9,7 @@
 pub mod bn254;
 pub mod cards;
 pub mod cave;
+pub mod ceremony;
 pub mod circom;
 pub mod circuit;
 pub mod claims;
@@ -22,6 +23,7 @@ pub mod json;
 pub mod keyfiles;
 pub mod login;
 pub mod poly;
+pub mod ptau;
 pub mod qap;
 pub mod r1cs;
 pub mod schnorr;

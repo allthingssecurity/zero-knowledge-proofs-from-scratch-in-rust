@@ -217,10 +217,11 @@ impl G2 {
     }
 }
 
-/// (X, Y, Z) for the point (X/Z^2, Y/Z^3), inside `mul_fast` only.
-type Jac2 = (Fp2, Fp2, Fp2);
+/// (X, Y, Z) for the point (X/Z^2, Y/Z^3), inside `mul_fast` and
+/// chapter 11's ceremony.
+pub type Jac2 = (Fp2, Fp2, Fp2);
 
-fn jac_double((x, y, z): &Jac2) -> Option<Jac2> {
+pub fn jac_double((x, y, z): &Jac2) -> Option<Jac2> {
     if y.is_zero() {
         return None;
     }
@@ -237,7 +238,7 @@ fn jac_double((x, y, z): &Jac2) -> Option<Jac2> {
     Some((x3, y3, yz.add(&yz)))
 }
 
-fn jac_add(p: &Jac2, q: &Jac2) -> Option<Jac2> {
+pub fn jac_add(p: &Jac2, q: &Jac2) -> Option<Jac2> {
     let ((x1, y1, z1), (x2, y2, z2)) = (p, q);
     let (z1s, z2s) = (z1.square(), z2.square());
     let (u1, u2) = (x1.mul(&z2s), x2.mul(&z1s));

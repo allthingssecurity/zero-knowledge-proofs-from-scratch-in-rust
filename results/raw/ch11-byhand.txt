@@ -1,0 +1,65 @@
+# python3 ch11-ceremony/byhand.py (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), node v22.16.0, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+§11.2 the toy curve: y^2 = x^3 + x on the 67-hour clock, P = (62, 65), 17 steps
+§11.2 the start, s = 1: G1 list [1, 1, 1], G2 list [1, 1]
+§11.2 Asha, secret 2: multiplies by 1, 2, 2 * 2 = 4 = 0 * 17 + 4 -> 4
+§11.2 Asha publishes G1 [1], [2], [4] = (62, 65), (36, 44), (21, 6); G2 [1], [2]; and [2]P = (36, 44)
+§11.2 Ben, secret 3: multiplies by 1, 3, 3 * 3 = 9 = 0 * 17 + 9 -> 9
+§11.2   Ben: [s^2] 4 * 9 = 36 = 2 * 17 + 2 -> 2
+§11.2 Ben publishes G1 [1], [6], [2] = (62, 65), (59, 63), (36, 44); G2 [1], [6]; and [3]P = (9, 1)
+§11.2 Chen, secret 15: multiplies by 1, 15, 15 * 15 = 225 = 13 * 17 + 4 -> 4
+§11.2   Chen: [s^1] 6 * 15 = 90 = 5 * 17 + 5 -> 5
+§11.2 Chen publishes G1 [1], [5], [8] = (62, 65), (17, 21), (64, 29); G2 [1], [5]; and [15]P = (36, 23)
+§11.2 nobody knows s: 2 * 3 * 15 = 90 = 5 * 17 + 5, so s = 5
+§11.2 the final list is chapter 10's toolbox for s = 5: [1]P = (62, 65), [5]P = (17, 21), [25 -> 8]P = (64, 29)
+§11.3 Asha step: e([2]P, [1]P) = 41 + 14i (2 notches); e([1]P, [2]P) = 41 + 14i (1 * 2 = 2 -> 2 notches): equal
+§11.3 Asha powers: e([2]P, [2]P) = 11 + 9i (2 * 2 = 4 -> 4 notches); e([4]P, [1]P) = 11 + 9i: equal
+§11.3 Asha G1 and G2 agree: e([2]P, [1]P) = e([1]P, [2]P): equal
+§11.3 Ben step: e([6]P, [1]P) = 57 + 54i (6 notches); e([2]P, [3]P) = 57 + 54i (2 * 3 = 6 -> 6 notches): equal
+§11.3 Ben powers: e([6]P, [6]P) = 41 + 14i (6 * 6 = 36 -> 2 notches); e([2]P, [1]P) = 41 + 14i: equal
+§11.3 Ben G1 and G2 agree: e([6]P, [1]P) = e([1]P, [6]P): equal
+§11.3 Chen step: e([5]P, [1]P) = 65 + 8i (5 notches); e([6]P, [15]P) = 65 + 8i (6 * 15 = 90 -> 5 notches): equal
+§11.3 Chen powers: e([5]P, [5]P) = 40 + 64i (5 * 5 = 25 -> 8 notches); e([8]P, [1]P) = 40 + 64i: equal
+§11.3 Chen G1 and G2 agree: e([5]P, [1]P) = e([1]P, [5]P): equal
+§11.3 cheat: Chen publishes [1], [7], [49 -> 15] and claims 7: e([7]P, [1]P) = 7 + 32i; e([6]P, [7]P) = 40 + 64i (6 * 7 = 42 = 2 * 17 + 8 -> 8 notches): different
+§11.3 he would need [7 / 6]P: 1 / 6 = 3 (6 * 3 = 18 = 17 + 1), 7 * 3 = 21 -> 4: [4]P = (21, 6)
+§11.4 two lines: e([1]P, [5]P) = e([5]P, [1]P) and e([5]P, [5]P) = e([8]P, [1]P)
+§11.4 one by one at 2^8: 510 G1 lines * 2 pairings * 122 ms (chapter 9's pairing) = 124 s
+§11.4 weights 1 and 2: left point 1 * 1 + 2 * 5 = 11; right point 1 * 5 + 2 * 8 = 21 -> 4
+§11.4 left: e([11]P, [5]P) = 11 + 9i (11 * 5 = 55 = 3 * 17 + 4 notches)
+§11.4 right: e([4]P, [1]P) = 11 + 9i (4 notches): equal
+§11.4 with [9]P in place of [8]P, weights 1 and 2: right point 1 * 5 + 2 * 9 = 23 -> 6; e([11]P, [5]P) = 11 + 9i (4 notches); e([6]P, [1]P) = 57 + 54i (6 notches): different
+§11.4 with [9]P in place of [8]P, weights 1 and w: left (1 + 5 * w) * 5 = 5 + 25 * w, right 5 + 9 * w, apart by 16 * w
+§11.4 with [9]P in place of [8]P, weights 1 and w: caught for 16 of 17 choices of w
+§11.4 mum's weights are below 2^64: a wrong line slips through about 1 time in 18,446,744,073,709,551,616
+§11.5 phase 2: deltas 4, 5, 2: 4 * 5 * 2 = 40 = 2 * 17 + 6, so delta = 6, chapter 10's delta
+§11.5 Peggy's A = 10x^2 + 10x from the list [1]P, [5]P, [8]P: 10 * 8 + 10 * 5 = 130 = 7 * 17 + 11 -> [11]P = (59, 4)
+§11.5 the same A worked out with s = 5 in the open: 10 * 25 + 10 * 5 = 300 = 17 * 17 + 11 -> 11, chapter 8's A(5)
+§11.5 the box: 153 rows * 256 hidden powers = 39,168 big multiplications
+§11.6 points per person: (2 * 256 - 1) + 256 + 256 + 256 + 1 = 511 + 256 + 256 + 256 + 1 = 1,280
+§11.6 the 4-by-4 Sudoku: 136 rows + 16 public rows + 1 for the constant = 153 rows, at most 256; H needs powers up to 2 * 153 - 2 = 304, at most 510
+§11.6 why not the 9-by-9: 1,702 rows need the 2^11 lists, 2,048 rows, 8 times the 256 of this run
+§11.6 the run, from its own times (Asha's): 3 * (3.56 + 3.13) + 8.34 + 3 * 0.561 + 0.996 = 31.1 s, about half a minute
+§11.7 the forger knows 2 and 3: his best s is 2 * 3 = 6, the true s is 5; Chen's 15 is one of 16 numbers on the toy clock
+§11.7 on BN254 Chen's number is one of r - 1 = 21888242871839275222246405745257275088548364400416034343698204186575808495616 (254 bits)
+§11.8 a toy key: g1_s = [2]P, g1_sx = [2 * 15 = 30 -> 13]P; e([13]P, old [6]P) = 7 + 35i (13 * 6 = 78 = 4 * 17 + 10 notches); e([2]P, new [5]P) = 7 + 35i (10 notches): equal
+§11.9 records: 54 people + 1 beacon = 55
+§11.9 a toy beacon of 2 after Chen: multiplies by 1, 2, 2 * 2 = 4; [5]P -> 5 * 2 = 10; [8]P -> 8 * 4 = 32 = 1 * 17 + 15 -> 15
+§11.9 the 2^28 start: 1,073,741,823 G1 points * 64 bytes + 268,435,456 G2 points * 128 bytes = 103,079,215,040 bytes, about 103 GB
+§11.9 snarkjs: 26 min 30 s = 1590 s (results/raw/ch11-hermez-snarkjs.txt: real 1590.12)
+§11.10 2^8: sections 32,704 + 32,768 + 16,384 + 16,384 ...; file 378,008 bytes; without 12-15 181,672
+§11.10 2^9: sections 65,472 + 65,536 + 32,768 + 32,768 ...; file 672,920 bytes; without 12-15 279,976
+§11.10 2^10: sections 131,008 + 131,072 + 65,536 + 65,536 ...; file 1,262,744 bytes; without 12-15 476,584
+§11.10 2^11: sections 262,080 + 262,144 + 131,072 + 131,072 ...; file 2,442,392 bytes; without 12-15 869,800
+§11.10 2^12: sections 524,224 + 524,288 + 262,144 + 262,144 ...; file 4,801,688 bytes; without 12-15 1,656,232
+§11.10 2^8, sections 12-15: 65,472 + 65,408 + 32,704 + 32,704 = 196,288 bytes
+§11.10 a record's parts: points 64 + 128 + 64 + 64 + 128 = 448; key 6 * 64 + 3 * 128 = 768; hashes 216 + 64 = 280; type and length 4 + 4 = 8
+§11.10 a record: 64 + 128 + 64 + 64 + 128 + 6 * 64 + 3 * 128 + 216 + 64 + 4 + 4 = 1504 bytes + its parameters
+§11.10 weijie's record: 1504 + 1 + 1 + 6 = 1512 bytes; the beacon's: 1504 + 2 + 2 + 32 = 1540
+§11.10 section 7: 4 + 55 records = 83,164 bytes, 1512 bytes a record on average
+§11.12 Dev, secret 4: [5]P -> 5 * 4 = 20 = 17 + 3 -> 3; [8]P -> 8 * 16 = 128 = 7 * 17 + 9 -> 9
+§11.12 Dev's list: [1]P, [3]P, [9]P = (62, 65), (9, 1), (64, 38)
+§11.12 Dev's step: e([3]P, [1]P) = 30 + 21i; e([5]P, [4]P) = 30 + 21i: equal
+§11.12 Dev's powers: e([3]P, [3]P) = 40 + 3i (3 * 3 = 9 -> 9); e([9]P, [1]P) = 40 + 3i: equal
+§11.12 the new s: 5 * 4 = 20 -> 3 = 2 * 3 * 15 * 4 = 360 -> 3
+§11.12 spot the cheat: Ben uses 3 in G1 and 4 in G2: e([6]P, [1]P) = 57 + 54i; e([1]P, [8]P) = 40 + 64i: different
