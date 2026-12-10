@@ -132,14 +132,14 @@ fn vector() -> (bj::Pt, Big, Signature) {
 
 /// Mia's numbers: the issuer's secret, her card, her secret, the door's
 /// nonces. Seeded, so every run prints the same.
-struct World {
+pub(crate) struct World {
     issuer_secret: Big,
     mia: age::Wallet,
-    leo: age::Wallet,
-    nonces: [Big; 2],
+    pub(crate) leo: age::Wallet,
+    pub(crate) nonces: [Big; 2],
 }
 
-fn world(seed: u64) -> Result<World, String> {
+pub(crate) fn world(seed: u64) -> Result<World, String> {
     let mut dice = Dice::Seeded(Seeded::new(seed));
     let k = groth16::clock();
     let issuer_secret = dice.hour(&eddsa::clock_l())?;
@@ -170,7 +170,7 @@ fn world(seed: u64) -> Result<World, String> {
     })
 }
 
-fn inputs(w: &age::Wallet, cutoff: u64, nonce: &Big) -> Inputs {
+pub(crate) fn inputs(w: &age::Wallet, cutoff: u64, nonce: &Big) -> Inputs {
     Inputs {
         issuer: w.issuer.clone(),
         cutoff,

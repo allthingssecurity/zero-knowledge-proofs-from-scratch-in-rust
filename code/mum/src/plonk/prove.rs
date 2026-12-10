@@ -15,7 +15,7 @@
 
 use super::domain::Domain;
 use super::gates::{self, running_product};
-use super::transcript;
+use super::transcript::{self, Hashing};
 use super::{Circuit, K1, K2, Proof, VerifyingKey, clock, seal};
 use crate::clock::Clock;
 use crate::groth16::Dice;
@@ -96,12 +96,57 @@ pub fn prove_columns(
     c: &Circuit,
     setup: &Setup,
     vk: &VerifyingKey,
-    mut cols: [Vec<Big>; 3],
+    cols: [Vec<Big>; 3],
     public: &[Big],
     dice: &mut Dice,
     force: bool,
     say: Say,
 ) -> Result<Proof, String> {
+    let p = rounds(c, setup, vk, cols, public, dice, force, say, None)?;
+    Ok(p.0)
+}
+
+/// Chapter 16's forger against a careless transcript, one that leaves the
+/// public numbers out of beta's hash (`Hashing::LeavesOutPublic`). She
+/// proves her true public numbers, but adds `shift` to the quotient T;
+/// once the hash has given xi, she moves public number `which` by just
+/// enough to make up for it, which she can do because no hash saw it.
+/// Returns the forged proof and the public numbers it passes for, under
+/// the careless check only.
+#[allow(clippy::too_many_arguments)]
+pub fn forge_weak(
+    c: &Circuit,
+    setup: &Setup,
+    vk: &VerifyingKey,
+    witness: &[Big],
+    dice: &mut Dice,
+    shift: &Big,
+    which: usize,
+    say: Say,
+) -> Result<(Proof, Vec<Big>), String> {
+    let values = c.layout.values(&clock(), witness);
+    let public: Vec<Big> = values[1..=c.layout.public].to_vec();
+    if which >= public.len() {
+        return Err(format!("there is no public number {}", which + 1));
+    }
+    let cols = c.layout.columns(&values);
+    let weak = Some((shift, which));
+    rounds(c, setup, vk, cols, &public, dice, false, say, weak)
+}
+
+/// The five rounds. `weak` is `None` for every real proof.
+#[allow(clippy::too_many_arguments)]
+fn rounds(
+    c: &Circuit,
+    setup: &Setup,
+    vk: &VerifyingKey,
+    mut cols: [Vec<Big>; 3],
+    public: &[Big],
+    dice: &mut Dice,
+    force: bool,
+    say: Say,
+    weak: Option<(&Big, usize)>,
+) -> Result<(Proof, Vec<Big>), String> {
     let k = clock();
     let d = &c.domain;
     let n = d.n;
@@ -133,7 +178,11 @@ pub fn prove_columns(
     let sa = seal(setup, &abc[0])?;
     let sb = seal(setup, &abc[1])?;
     let sc = seal(setup, &abc[2])?;
-    let beta = transcript::beta(vk, public, [&sa, &sb, &sc]);
+    let how = match weak {
+        None => Hashing::Everything,
+        Some(_) => Hashing::LeavesOutPublic,
+    };
+    let beta = transcript::beta_with(how, vk, public, [&sa, &sb, &sc]);
     let gamma = transcript::gamma(&beta);
     say("round 1: A, B, C sealed; beta and gamma from the hash".into());
 
@@ -172,6 +221,10 @@ pub fn prove_columns(
     let mut t = t;
     t.resize(top, Big::zero());
     let mut t1 = t[..n].to_vec();
+    if let Some((shift, _)) = weak {
+        // the forger's T is T + shift: still a curve she can open
+        t1[0] = k.add(&t1[0], shift);
+    }
     t1.push(b[9].clone());
     let mut t2 = t[n..2 * n].to_vec();
     t2[0] = k.sub(&t2[0], &b[9]);
@@ -181,6 +234,18 @@ pub fn prove_columns(
     let st = [seal(setup, &t1)?, seal(setup, &t2)?, seal(setup, &t3)?];
     let xi = transcript::xi(&alpha, &st);
     say("round 3: T1, T2, T3 sealed; xi from the hash".into());
+    // The forger, now that xi is fixed: T(xi) grew by shift, so Z(xi)·T
+    // grew by shift·Z(xi). PI(xi) = -(public i)·L_i(xi) must grow by the
+    // same, so public i moves by -shift·Z(xi) / L_i(xi), which is
+    // -shift·n·(xi - w^i) / w^i.
+    let mut public = public.to_vec();
+    if let Some((shift, i)) = weak {
+        let wi = k.pow(&d.w, &Big::from_u64(i as u64));
+        let nn = Big::from_u64(n as u64);
+        let step = k.div(&k.mul(&nn, &k.sub(&xi, &wi)), &wi).expect("w^i");
+        public[i] = k.sub(&public[i], &k.mul(shift, &step));
+    }
+    let public = &public[..];
 
     // Round 4: six values at xi.
     let xiw = k.mul(&xi, &d.w);
@@ -232,7 +297,7 @@ pub fn prove_columns(
     let wxi = kzg::commit(setup, &q1)?;
     let wxiw = kzg::commit(setup, &q2)?;
     say("round 5: the two receipts Wxi and Wxiw sealed".into());
-    Ok(Proof {
+    let proof = Proof {
         a: sa,
         b: sb,
         c: sc,
@@ -241,7 +306,8 @@ pub fn prove_columns(
         wxi,
         wxiw,
         evals,
-    })
+    };
+    Ok((proof, public.to_vec()))
 }
 
 /// The public numbers' curve, PI(x) = -(public number i) at row i.

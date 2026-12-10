@@ -54,9 +54,29 @@ pub struct Challenges {
 }
 
 pub fn beta(vk: &VerifyingKey, public: &[Big], abc: [&Point; 3]) -> Big {
+    beta_with(Hashing::Everything, vk, public, abc)
+}
+
+/// What goes into beta's hash. `LeavesOutPublic` is the Frozen Heart
+/// mistake (Trail of Bits, 2022): chapter 16's careless transcript, used
+/// only to show the forgery it lets through. Never use it for a proof.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Hashing {
+    Everything,
+    LeavesOutPublic,
+}
+
+pub fn beta_with(
+    how: Hashing,
+    vk: &VerifyingKey,
+    public: &[Big],
+    abc: [&Point; 3],
+) -> Big {
     let mut parts: Vec<Vec<u8>> = vk.q.iter().map(point_bytes).collect();
     parts.extend(vk.s.iter().map(point_bytes));
-    parts.extend(public.iter().map(number_bytes));
+    if how == Hashing::Everything {
+        parts.extend(public.iter().map(number_bytes));
+    }
     parts.extend(abc.iter().map(|p| point_bytes(p)));
     hash(&parts)
 }
@@ -94,7 +114,16 @@ pub fn u(wxi: &Point, wxiw: &Point) -> Big {
 
 /// The six numbers for a finished proof, as Victor works them out.
 pub fn challenges(vk: &VerifyingKey, public: &[Big], p: &Proof) -> Challenges {
-    let b = beta(vk, public, [&p.a, &p.b, &p.c]);
+    challenges_with(Hashing::Everything, vk, public, p)
+}
+
+pub fn challenges_with(
+    how: Hashing,
+    vk: &VerifyingKey,
+    public: &[Big],
+    p: &Proof,
+) -> Challenges {
+    let b = beta_with(how, vk, public, [&p.a, &p.b, &p.c]);
     let g = gamma(&b);
     let a = alpha(&b, &g, &p.z);
     let x = xi(&a, &p.t);

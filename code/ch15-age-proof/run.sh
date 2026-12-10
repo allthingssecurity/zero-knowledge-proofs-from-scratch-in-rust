@@ -9,8 +9,8 @@
 # results/raw/ch15-*.txt.
 #   sh code/ch15-age-proof/run.sh
 # Needs Rust, python3, circom, Node.js with snarkjs and the Hermez 2^14
-# and 2^15 files (sh code/lab/setup.sh node circom ptau). About 25
-# minutes on the Mac: mum's PLONK key and proof take about ten each.
+# and 2^15 files (sh code/lab/setup.sh node circom ptau). About 23
+# minutes on the Mac: mum's PLONK key and proof take about eight and ten.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/../lab/env.sh"

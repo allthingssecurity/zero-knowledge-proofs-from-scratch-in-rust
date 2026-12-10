@@ -1,0 +1,8 @@
+# cargo run -q --release --example ch16_yourturn (as shipped, then the answers)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+not yet: 1: x = 0, y = 1 has 17 witnesses, among them inv = 0, out = 1
+not yet: 2: 35 is the true number: the forger wants another
+not yet: 3: "date < cutoff" still fails: flip the answer
+1 right: for every x and y, every witness's out is the true answer
+2 right: the careless check accepts your number, the real one refuses it
+3 right: Leo's "date < cutoff" holds, only row 65 ("d[31] is 0 or 1") stops him, and a circuit without it lets him in

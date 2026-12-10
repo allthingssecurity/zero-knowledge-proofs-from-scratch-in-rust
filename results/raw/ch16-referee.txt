@@ -1,0 +1,6 @@
+# sh ch16-what-goes-wrong/referee.sh (snarkjs 0.7.6)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+hole (Groth16): [INFO]  snarkJS: OK!
+leak (Groth16): [INFO]  snarkJS: OK!
+leo (Groth16): [INFO]  snarkJS: OK!
+weak (PLONK): [WARN]  snarkJS: Invalid Proof

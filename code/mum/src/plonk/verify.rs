@@ -3,7 +3,7 @@
 //! with chapter 7's two tools, and two pairings, the same way snarkjs's
 //! `plonk_verify.js` and the PLONK paper's 2022 revision ask it.
 
-use super::transcript::{self, Challenges};
+use super::transcript::{self, Challenges, Hashing};
 use super::{Proof, VerifyingKey, clock};
 use crate::bn254::g2;
 use crate::bn254::pairing::pairing_check;
@@ -39,6 +39,26 @@ pub fn work(
     public: &[Big],
     p: &Proof,
 ) -> Result<(bool, Working), String> {
+    work_with(Hashing::Everything, vk, public, p)
+}
+
+/// Chapter 16: the same check with a careless transcript, to show the
+/// forgery it accepts. `Hashing::Everything` is the real check.
+pub fn verify_with(
+    how: Hashing,
+    vk: &VerifyingKey,
+    public: &[Big],
+    p: &Proof,
+) -> Result<bool, String> {
+    Ok(work_with(how, vk, public, p)?.0)
+}
+
+pub fn work_with(
+    how: Hashing,
+    vk: &VerifyingKey,
+    public: &[Big],
+    p: &Proof,
+) -> Result<(bool, Working), String> {
     let k = clock();
     let g = Curve::bn254();
     if public.len() != vk.n_public {
@@ -53,7 +73,7 @@ pub fn work(
             return Err(format!("number {} is not below r", i + 1));
         }
     }
-    let ch = transcript::challenges(vk, public, p);
+    let ch = transcript::challenges_with(how, vk, public, p);
     let (beta, gamma, alpha, xi, u) =
         (&ch.beta, &ch.gamma, &ch.alpha, &ch.xi, &ch.u);
     let v = &ch.v;

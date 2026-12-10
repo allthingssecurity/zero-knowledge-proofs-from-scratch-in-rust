@@ -34,9 +34,12 @@
 //!   mum kzg run|times|sudoku FILE.ptau
 //!   mum age vectors|rows|run|anatomy|mine (chapter 15; `mum age` alone
 //!     prints the details)
+//!   mum flaws search|sudoku|leo|leak|weak (chapter 16; `mum flaws` alone
+//!     prints the details)
 
 mod age_cmd;
 mod ceremony_cmd;
+mod flaws_cmd;
 mod groth16_cmd;
 mod kzg_cmd;
 mod plonk_cmd;
@@ -128,9 +131,10 @@ fn main() {
         Some("plonk") => plonk_cmd::run(&args[1..]),
         Some("poll") => poll_cmd::run(&args[1..]),
         Some("age") => age_cmd::run(&args[1..]),
+        Some("flaws") => flaws_cmd::run(&args[1..]),
         _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
                   schnorr|forge|login|proof|circuit|poly|qap|curve|pairing|\
-                  bn254|groth16|ceremony|ptau|kzg|plonk|poll|age \
+                  bn254|groth16|ceremony|ptau|kzg|plonk|poll|age|flaws \
                   [--rounds N] \
                   [--trials N] \
                   [--fake N] [--repeat N] [--seed S] [--save FILE]"

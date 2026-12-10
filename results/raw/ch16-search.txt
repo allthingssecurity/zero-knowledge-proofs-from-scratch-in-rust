@@ -1,0 +1,12 @@
+# cargo run -q --release -- flaws search
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+"x fits in 2 bits" on the 17-hour clock: b[0] + 2·b[1] = x, each bit 0 or 1
+  every x, b[0] and b[1] from 0 to 16: 17 · 17 · 17 = 4,913 tries
+The full circuit, 3 rows:
+  x with a witness: 4 of 17; most witnesses for one x: 1
+  x = 3: (b[0], b[1]) = (1, 1)
+  x = 5: (b[0], b[1]) = none
+Without the row "b[1] is 0 or 1", 2 rows:
+  x with a witness: 17 of 17; most witnesses for one x: 2
+  x = 3: (b[0], b[1]) = (1, 1) and (0, 10)
+  x = 5: (b[0], b[1]) = (1, 2) and (0, 11)

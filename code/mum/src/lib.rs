@@ -21,6 +21,7 @@ pub mod commit;
 pub mod curve;
 pub mod eddsa;
 pub mod eip196;
+pub mod flaws;
 pub mod groth16;
 pub mod json;
 pub mod keyfiles;
