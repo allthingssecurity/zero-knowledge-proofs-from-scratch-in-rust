@@ -163,9 +163,6 @@ def main():
 
     # ---- 7.8 BN254 ---------------------------------------------------------
     line(f"§7.8 p has {P.bit_length()} bits, r has {R.bit_length()} bits; p - r = {P - R}")
-    same = next(i for i, (u, v) in enumerate(zip(str(P), str(R))) if u != v)
-    line(f"§7.8 p and r share their first {same} digits, {str(P)[:same]}, then p goes on "
-         f"{str(P)[same:same + 3]}... and r {str(R)[same:same + 3]}...; p - r has {len(str(P - R))} digits")
     line(f"§7.8 G = (1, 2) on y^2 = x^3 + 3: {on(G, P)}; [r]G = {show(mul(R, G, P))}")
     g2 = add(G, G, P)
     line(f"§7.8 [2]G = ({g2[0]}, {g2[1]})")

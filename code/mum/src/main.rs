@@ -20,6 +20,9 @@
 //!   mum qap sudoku [--trials N] [--seed S] [--save FILE]
 //!   mum curve tiny|hide|bn254|anatomy
 //!   mum curve vectors DIR (go-ethereum's bn256Add.json, bn256ScalarMul.json)
+//!   mum pairing tiny [--p 11|23|59|67] [--a A --b B]
+//!   mum pairing check|all|anatomy|wall
+//!   mum pairing table 11|23|59|67 (every e([a]P, [b]P), for byhand.py)
 
 use mum::cards::{self, Layout};
 use mum::cave;
@@ -36,6 +39,7 @@ use mum::r1cs::{R1cs, Row, Sum};
 use mum::schnorr::{self, About, Hashing, Proof};
 use mum::seeded::Seeded;
 use mum::sudoku::{Grid, units_of};
+use mum::toypairing::{self as toy, Pt, Toy, Two};
 use std::process::exit;
 use std::time::Instant;
 use veil::bignum::Big;
@@ -91,8 +95,9 @@ fn main() {
         }
         Some("qap") => qap_cmd(&args[1..]),
         Some("curve") => curve_cmd(&args[1..]),
+        Some("pairing") => pairing_cmd(&args[1..]),
         _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
-                  schnorr|forge|login|proof|circuit|poly|qap|curve \
+                  schnorr|forge|login|proof|circuit|poly|qap|curve|pairing \
                   [--rounds N] \
                   [--trials N] \
                   [--fake N] [--repeat N] [--seed S] [--save FILE]"
@@ -3419,4 +3424,577 @@ fn point_anatomy_cmd() {
         };
         println!("  {what:<22} {said}");
     }
+}
+
+// ---- Chapter 8: the toy pairing ----
+
+fn pairing_cmd(args: &[String]) -> Result<(), String> {
+    match args.first().map(String::as_str) {
+        Some("tiny") => {
+            let (mut p, mut a, mut b) = (11, None, None);
+            let mut it = args[1..].iter();
+            while let Some(flag) = it.next() {
+                let v: u64 = it
+                    .next()
+                    .and_then(|v| v.parse().ok())
+                    .ok_or(format!("{flag} needs a number"))?;
+                match flag.as_str() {
+                    "--p" => p = v,
+                    "--a" => a = Some(v),
+                    "--b" => b = Some(v),
+                    _ => return Err(format!("unknown option {flag}")),
+                }
+            }
+            let t = toy_curve(p)?;
+            tiny_pairing_cmd(&t);
+            match (a, b) {
+                (Some(a), Some(b)) => play_cmd(&t, a, b),
+                (None, None) => {}
+                _ => return Err("--a and --b go together".into()),
+            }
+            Ok(())
+        }
+        Some("check") if args.len() == 1 => {
+            hidden_product_cmd();
+            Ok(())
+        }
+        Some("all") if args.len() == 1 => all_pairings_cmd(),
+        Some("table") if args.len() == 2 => {
+            let t = toy_curve(args[1].parse().map_err(|_| "a prime p")?)?;
+            for a in 0..t.r {
+                for b in 0..t.r {
+                    let e = t.pairing(t.hide(a), t.hide(b));
+                    println!("{} {a} {b} {} {}", t.p, e.a, e.b);
+                }
+            }
+            Ok(())
+        }
+        Some("anatomy") if args.len() == 1 => {
+            pairing_anatomy_cmd();
+            Ok(())
+        }
+        Some("wall") if args.len() == 1 => {
+            pairing_wall_cmd();
+            Ok(())
+        }
+        _ => Err("usage: mum pairing tiny [--p P] [--a A --b B], \
+                  mum pairing check|all|anatomy|wall, \
+                  mum pairing table P (P = 11, 23, 59 or 67)"
+            .to_string()),
+    }
+}
+
+fn toy_curve(p: u64) -> Result<Toy, String> {
+    Toy::new(p).ok_or(format!("p = {p}: the toy curves are 11, 23, 59, 67"))
+}
+
+/// "71 -> 5" when a whole number wraps on the p-hour clock, "5" if not.
+fn wrap_p(v: i64, p: u64) -> String {
+    let h = v.rem_euclid(p as i64);
+    if v == h {
+        v.to_string()
+    } else {
+        format!("{v} -> {h}")
+    }
+}
+
+fn xy(q: Pt) -> (i64, i64) {
+    match q {
+        Pt::At(x, y) => (x as i64, y as i64),
+        Pt::O => panic!("O has no numbers"),
+    }
+}
+
+/// The toy curve's squares, its x^3 + x, and its points.
+fn toy_points_cmd(t: &Toy) {
+    let p = t.p;
+    println!("The toy curve: y^2 = x^3 + x on the {p}-hour clock");
+    let pts = t.points();
+    if p <= 11 {
+        let row = |f: &dyn Fn(u64) -> u64| -> String {
+            (0..p).map(|v| format!("{:>3}", f(v))).collect()
+        };
+        println!("  y      {}", row(&|v| v));
+        println!("  y^2    {}", row(&|v| v * v % p));
+        println!("  x      {}", row(&|v| v));
+        println!("  x^3+x  {}", row(&|v| t.rhs(v)));
+        println!("  {} points and O, {} in all:", pts.len() - 1, pts.len());
+        let names: Vec<String> = pts[..pts.len() - 1]
+            .iter()
+            .map(|&q| toy::show_pt(q))
+            .collect();
+        for line in names.chunks(6) {
+            println!("    {}", line.join(" "));
+        }
+    } else {
+        println!("  {} points and O, {} in all", pts.len() - 1, pts.len());
+    }
+}
+
+/// [2]P worked the way the chapter does it by hand.
+fn toy_double_by_hand(t: &Toy) {
+    let p = t.p;
+    let (x, y) = xy(t.base);
+    println!("  [2]P = P + P: the tangent at {}", toy::show_pt(t.base));
+    let top = 3 * x * x + 1;
+    let (th, bh) = (top.rem_euclid(p as i64), (2 * y).rem_euclid(p as i64));
+    let inv = toy::inv_hour(bh as u64, p).unwrap() as i64;
+    let m = (th * inv).rem_euclid(p as i64);
+    println!(
+        "    slope m = (3 * {x}^2 + 1) / (2 * {y}) = {top} / {} = {th} / {bh}",
+        2 * y
+    );
+    println!(
+        "      1/{bh} is {inv} ({bh} * {inv} = {} -> 1), so m = {th} * {inv} \
+         = {}",
+        bh * inv,
+        wrap_p(th * inv, p)
+    );
+    assert_eq!(t.slope(t.base, t.base), Some(m as u64));
+    let x3 = m * m - 2 * x;
+    let h3 = x3.rem_euclid(p as i64);
+    println!(
+        "    x = m^2 - {x} - {x} = {} - {x} - {x} = {}",
+        m * m,
+        wrap_p(x3, p)
+    );
+    let y3 = m * (x - h3) - y;
+    println!("    y = m * ({x} - {h3}) - {y} = {}", wrap_p(y3, p));
+    let two = t.hide(2);
+    assert_eq!(xy(two), (h3, y3.rem_euclid(p as i64)));
+    let mirror = if two == t.neg(t.base) {
+        ", P's mirror image"
+    } else {
+        ""
+    };
+    println!("    [2]P = {}{mirror}", toy::show_pt(two));
+}
+
+fn tiny_pairing_cmd(t: &Toy) {
+    let p = t.p;
+    toy_points_cmd(t);
+    println!("P = {} and its walk", toy::show_pt(t.base));
+    if p == 11 {
+        toy_double_by_hand(t);
+        println!(
+            "  [3]P = {} + {}: an upright line, so O",
+            toy::show_pt(t.base),
+            toy::show_pt(t.hide(2))
+        );
+    }
+    let walk: Vec<String> = (1..=t.r)
+        .map(|k| format!("[{k}]P {}", toy::show_pt(t.hide(k))))
+        .collect();
+    println!("  {}: r = {} steps", walk.join(", "), t.r);
+    let g = t.pairing(t.base, t.base);
+    let fp = t.final_power();
+    if p == 11 {
+        pairing_by_hand(t);
+    } else {
+        println!(
+            "e(P, P) = {} (the final power: ({p} * {p} - 1) / {} = {fp})",
+            toy::show(g),
+            t.r
+        );
+    }
+    let hand: Vec<String> = (0..=t.r)
+        .map(|k| format!("k = {k}: {}", toy::show(g.pow(k, p))))
+        .collect();
+    println!("The hand: e(P, P)^k, k counted on the {}-hour clock", t.r);
+    for line in hand.chunks(4) {
+        println!("  {}", line.join("   "));
+    }
+    pairing_table(t);
+}
+
+fn pairing_by_hand(t: &Toy) {
+    let p = t.p;
+    let (x, y) = xy(t.base);
+    let ((sx, _), (_, sy)) = {
+        let s = t.twin(t.base).unwrap();
+        ((s.0.a, s.0.b), (s.1.a, s.1.b))
+    };
+    println!("e(P, P) by hand");
+    println!("  1. P's twin: (-{x}, {y}i) = ({sx}, {sy}i)");
+    let ysq = -(sy as i64 * sy as i64);
+    let rhs = sx as i64 * sx as i64 * sx as i64 + sx as i64;
+    println!(
+        "     on the curve: ({sy}i)^2 = {} * (i * i) = {} -> {}; \
+         {sx}^3 + {sx} = {}",
+        sy * sy,
+        ysq,
+        ysq.rem_euclid(p as i64),
+        wrap_p(rhs, p)
+    );
+    let m = t.slope(t.base, t.base).unwrap() as i64;
+    let plain = -y - m * (sx as i64 - x);
+    let s = t.twin(t.base).unwrap();
+    let f = t.lines(t.base, s);
+    println!("  2. the tangent at P (slope {m}), measured at the twin:");
+    println!(
+        "     y - {y} - {m} * (x - {x}) = {sy}i - {y} - {m} * ({sx} - {x}) \
+         = {plain} + {sy}i -> {}",
+        toy::show(f)
+    );
+    let fp = t.final_power();
+    println!(
+        "  3. the final power, ({p} * {p} - 1) / {} = {fp}, by squaring:",
+        t.r
+    );
+    let base = toy::show(f);
+    let mut sq = f;
+    let mut k = 1;
+    while k * 2 <= fp {
+        sq = sq.mul(sq, p);
+        k *= 2;
+        println!("     ({base})^{k:<3}= {}", toy::show(sq));
+    }
+    let g = f.pow(fp, p);
+    println!(
+        "     ({base})^{fp:<3}= ({base})^32 * ({base})^8 = (5 + 8i) * (5 + 8i) \
+         = {}",
+        toy::show(g)
+    );
+    assert_eq!(fp, 40);
+    assert_eq!(f.pow(32, p).mul(f.pow(8, p), p), g);
+    assert_eq!(g, t.pairing(t.base, t.base));
+    println!("  e(P, P) = {}", toy::show(g));
+}
+
+/// Every pair e([a]P, [b]P), a and b from 1 to r - 1, against
+/// e(P, P)^(a * b); the whole table when it fits on a page.
+fn pairing_table(t: &Toy) {
+    let (p, r) = (t.p, t.r);
+    let g = t.pairing(t.base, t.base);
+    println!("Every pair: e([a]P, [b]P) against e(P, P)^(a * b)");
+    if r <= 5 {
+        let head: String = (1..r)
+            .map(|b| format!("{:<10}", format!("[{b}]P")))
+            .collect();
+        println!("          {head}");
+    }
+    let mut equal = 0;
+    for a in 1..r {
+        let mut row = String::new();
+        for b in 1..r {
+            let e = t.pairing(t.hide(a), t.hide(b));
+            if e == g.pow(a * b, p) {
+                equal += 1;
+            }
+            row += &format!("{:<10}", toy::show(e));
+        }
+        if r <= 5 {
+            println!("  {:<8}{row}", format!("[{a}]P"));
+        }
+    }
+    println!(
+        "  {equal} of {} pairs equal e(P, P)^(a * b) (a * b counted on the \
+         {r}-hour clock)",
+        (r - 1) * (r - 1)
+    );
+}
+
+/// One play: e([a]P, [b]P) and e(P, P)^(a * b).
+fn play_cmd(t: &Toy, a: u64, b: u64) {
+    let (p, r) = (t.p, t.r);
+    let g = t.pairing(t.base, t.base);
+    println!(
+        "Play: a = {a}, b = {b} (steps count on the {r}-hour clock{})",
+        if a >= r || b >= r {
+            ", so they wrap"
+        } else {
+            ""
+        }
+    );
+    let (pa, pb) = (t.hide(a), t.hide(b));
+    println!(
+        "  [{a}]P = {}   [{b}]P = {}",
+        toy::show_pt(pa),
+        toy::show_pt(pb)
+    );
+    let e = t.pairing(pa, pb);
+    println!("  e([{a}]P, [{b}]P) = {}", toy::show(e));
+    let ab = a * b;
+    let k = ab % r;
+    let how = if ab == k {
+        format!("{ab}")
+    } else {
+        format!("{ab} -> {k}")
+    };
+    let gk = g.pow(k, p);
+    println!(
+        "  a * b = {how}; e(P, P)^{k} = {}   {}",
+        toy::show(gk),
+        if gk == e { "equal" } else { "DIFFERENT" }
+    );
+}
+
+/// Victor's check for a hidden product: e(pa, pb) = e(pc, P)?
+fn product_holds(t: &Toy, pa: Pt, pb: Pt, pc: Pt) -> bool {
+    t.pairing(pa, pb) == t.pairing(pc, t.base)
+}
+
+/// Peggy's curve worked out at Victor's hidden hour (chapter 7): her
+/// coefficients times his hidden powers [1]P, [s]P, [s^2]P, added.
+fn hidden_eval(t: &Toy, coeffs: &[u64], powers: &[Pt]) -> Pt {
+    coeffs
+        .iter()
+        .zip(powers)
+        .fold(Pt::O, |acc, (&c, &q)| t.add(acc, t.mul(c, q)))
+}
+
+fn hidden_product_cmd() {
+    let t = Toy::new(67).expect("the 67-hour toy curve");
+    let g = t.pairing(t.base, t.base);
+    let name = |q: Pt| -> String {
+        format!("{} = [{}]P", toy::show_pt(q), t.steps_to(q).unwrap())
+    };
+    println!("Multiplying in the dark: y^2 = x^3 + x on the 67-hour clock");
+    println!(
+        "  P = {}; its walk has {} steps, so hidden numbers count on the \
+         17-hour clock",
+        toy::show_pt(t.base),
+        t.r
+    );
+    println!("  e(P, P) = {}", toy::show(g));
+    let (a, b, c) = (3, 5, 15);
+    println!("Peggy claims a * b = c; she keeps a = {a}, b = {b}, c = {c}");
+    let (pa, pb, pc) = (t.hide(a), t.hide(b), t.hide(c));
+    println!(
+        "  she sends [a]P = {}, [b]P = {}, [c]P = {}",
+        toy::show_pt(pa),
+        toy::show_pt(pb),
+        toy::show_pt(pc)
+    );
+    let left = t.pairing(pa, pb);
+    let right = t.pairing(pc, t.base);
+    println!("  Victor: e([a]P, [b]P) = {}", toy::show(left));
+    println!(
+        "          e([c]P, P)    = {}   {}",
+        toy::show(right),
+        if product_holds(&t, pa, pb, pc) {
+            "equal: accepted"
+        } else {
+            "DIFFERENT"
+        }
+    );
+    let cheat = 14;
+    let pc = t.hide(cheat);
+    println!(
+        "A cheat claims 3 * 5 = {cheat}: she sends [{cheat}]P = {}",
+        { toy::show_pt(pc) }
+    );
+    println!(
+        "  Victor: e([a]P, [b]P) = {}, e([c]P, P) = {}   {}",
+        toy::show(left),
+        toy::show(t.pairing(pc, t.base)),
+        if product_holds(&t, pa, pb, pc) {
+            "ACCEPTED"
+        } else {
+            "different: caught"
+        }
+    );
+    // Chapter 6's cubic, x^3 + x + 5 = 35 on the 17-hour clock, at s = 5.
+    let s = 5;
+    let powers = [t.hide(1), t.hide(s), t.hide(s * s)];
+    println!("Chapter 6's check at s = {s}, in the dark");
+    println!(
+        "  Victor publishes [1]P, [s]P, [s^2]P = {}, {}, {}",
+        toy::show_pt(powers[0]),
+        toy::show_pt(powers[1]),
+        name(powers[2])
+    );
+    let peggy: [(&str, [u64; 3]); 4] = [
+        ("A = 10x^2 + 10x", [0, 10, 10]),
+        ("B = 16x^2 + 3x + 1", [1, 3, 16]),
+        ("C = 12x^2 + 16x + 15", [15, 16, 12]),
+        ("H = 7x + 11", [11, 7, 0]),
+    ];
+    let cheat: [(&str, [u64; 3]); 4] = [
+        ("A = 14x^2 + 4x + 3", [3, 4, 14]),
+        ("B = 7x^2 + 13x + 1", [1, 13, 7]),
+        ("C = 4x^2 + 2x + 10", [10, 2, 4]),
+        ("H = 13x + 16", [16, 13, 0]),
+    ];
+    let z = (s - 1) * (s - 2) * (s - 3) % t.r;
+    for (who, curves) in [("Peggy, x = 3", peggy), ("The cheat, x = 4", cheat)]
+    {
+        println!("  {who}: her curves at the hidden hour (chapter 7)");
+        let hid: Vec<Pt> = curves
+            .iter()
+            .map(|(what, co)| {
+                let q = hidden_eval(&t, co, &powers);
+                println!("    {what:<22} -> {}", name(q));
+                q
+            })
+            .collect();
+        let right = t.add(hid[2], t.mul(z, hid[3]));
+        println!(
+            "    Victor: Z(5) = 4 * 3 * 2 = 24 -> {z}; [C]P + {z} * [H]P = {}",
+            name(right)
+        );
+        let (l, rr) = (t.pairing(hid[0], hid[1]), t.pairing(right, t.base));
+        println!(
+            "    e([A]P, [B]P) = {}, e([C + {z}H]P, P) = {}   {}",
+            toy::show(l),
+            toy::show(rr),
+            if l == rr {
+                "equal: accepted"
+            } else {
+                "different: caught"
+            }
+        );
+    }
+}
+
+/// The four toy curves, checked on every pair, and against the research's
+/// values (research/facts.md, section 4).
+fn all_pairings_cmd() -> Result<(), String> {
+    let research = [
+        (11, "5+3i", "5+8i"),
+        (23, "11+15i", "11+8i"),
+        (59, "42+19i", "46+3i"),
+        (67, "", ""),
+    ];
+    println!("The four toy curves, every pair (a and b from 0 to r - 1)");
+    println!(
+        "   p  points   r  P          e(P, P)    e(P, [2]P)  research  \
+         e([a]P, [b]P) = e(P, P)^(a*b)"
+    );
+    let mut all_ok = true;
+    for (p, want1, want2) in research {
+        let t = toy_curve(p)?;
+        let g = t.pairing(t.base, t.base);
+        let g2 = t.pairing(t.base, t.hide(2));
+        let flat = |x: Two| toy::show(x).replace(' ', "");
+        let verdict = if want1.is_empty() {
+            "(new)".to_string()
+        } else if flat(g) == want1 && flat(g2) == want2 {
+            "equal".to_string()
+        } else {
+            all_ok = false;
+            "DIFFERENT".to_string()
+        };
+        let mut good = 0;
+        for a in 0..t.r {
+            for b in 0..t.r {
+                if t.pairing(t.hide(a), t.hide(b)) == g.pow(a * b, p) {
+                    good += 1;
+                }
+            }
+        }
+        all_ok &= good == t.r * t.r && g != Two::ONE;
+        println!(
+            "  {p:>2}  {:>6}  {:>2}  {:<9}  {:<9}  {:<10}  {verdict:<8}  \
+             {good} of {}",
+            t.points().len(),
+            t.r,
+            toy::show_pt(t.base),
+            toy::show(g),
+            toy::show(g2),
+            t.r * t.r
+        );
+    }
+    if !all_ok {
+        return Err("a toy pairing disagrees".into());
+    }
+    println!(
+        "  e(P, P) is not 1 on any of them, and e(P, P)^r = 1 on all four"
+    );
+    Ok(())
+}
+
+fn pairing_anatomy_cmd() {
+    let t = Toy::new(11).expect("the 11-hour toy curve");
+    let p = t.p;
+    let g = t.pairing(t.base, t.base);
+    println!(
+        "A pairing value: e(P, P) = {} on the 11-hour clock",
+        toy::show(g)
+    );
+    println!(
+        "  plain part {}, i part {}: two hours below 11, 4 bits each",
+        g.a, g.b
+    );
+    let hand: Vec<String> = (0..t.r).map(|k| toy::show(g.pow(k, p))).collect();
+    println!(
+        "  the {} values a pairing can give here: {}",
+        t.r,
+        hand.join(", ")
+    );
+    println!("Change one part, and its cube is no longer 1:");
+    let tries = [
+        ("nothing changed", g),
+        ("the i part, 3 -> 4", Two::new(g.a, g.b + 1, p)),
+        ("the plain part, 5 -> 6", Two::new(g.a + 1, g.b, p)),
+        ("the two parts swapped", Two::new(g.b, g.a, p)),
+    ];
+    for (what, x) in tries {
+        let cube = x.pow(t.r, p);
+        let said = if cube == Two::ONE {
+            "a value of the hand"
+        } else {
+            "not a value of any pairing here"
+        };
+        println!(
+            "  {what:<24} {:<8} cubed: {:<8} {said}",
+            toy::show(x),
+            toy::show(cube)
+        );
+    }
+    let t67 = Toy::new(67).expect("the 67-hour toy curve");
+    let g67 = t67.pairing(t67.base, t67.base);
+    println!(
+        "On the 67-hour clock: e(P, P) = {}, 7 bits a part; {} values, \
+         each to the power 17 is 1: {}",
+        toy::show(g67),
+        t67.r,
+        (0..t67.r).all(|k| g67.pow(k, 67).pow(17, 67) == Two::ONE)
+    );
+    println!(
+        "At real size (BN254): 12 numbers below a 254-bit p, 12 * 32 = 384 bytes"
+    );
+}
+
+fn pairing_wall_cmd() {
+    let t = Toy::new(11).expect("the 11-hour toy curve");
+    println!("Walking back on the 11-hour toy curve: P's walk has 3 steps");
+    let hidden = t.hide(2);
+    print!("  Peggy's hidden number: {}; walk", toy::show_pt(hidden));
+    for k in 0..t.r {
+        print!(" [{k}]P {}", toy::show_pt(t.hide(k)));
+        if t.hide(k) == hidden {
+            println!(": met after {k} steps, the number is {k}");
+            break;
+        }
+    }
+    let t = Toy::new(67).expect("the 67-hour toy curve");
+    println!(
+        "On the 67-hour toy curve: section 8.6's points, 17 steps at most"
+    );
+    for k in [3, 5, 15] {
+        let q = t.hide(k);
+        println!(
+            "  {:<9} met after {} steps",
+            toy::show_pt(q),
+            t.steps_to(q).unwrap()
+        );
+    }
+    let g = t.pairing(t.base, t.base);
+    let e = t.pairing(t.hide(15), t.base);
+    let turns = (0..t.r).find(|&k| g.pow(k, t.p) == e).unwrap();
+    println!(
+        "  the hand gives it away too: e([c]P, P) = {}; turn e(P, P) until \
+         it matches: {turns} turns",
+        toy::show(e)
+    );
+    let r = Curve::bn254().r;
+    println!(
+        "At real size: BN254's walk has r steps, r = {}... ({} bits),",
+        &r.to_dec()[..8],
+        r.bits()
+    );
+    println!(
+        "  and its hand lives on numbers of 12 parts, each below a 254-bit p"
+    );
 }

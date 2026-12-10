@@ -1,0 +1,14 @@
+# cargo run -q --release -- pairing all
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The four toy curves, every pair (a and b from 0 to r - 1)
+   p  points   r  P          e(P, P)    e(P, [2]P)  research  e([a]P, [b]P) = e(P, P)^(a*b)
+  11      12   3  (5, 3)     5 + 3i     5 + 8i      equal     9 of 9
+  23      24   3  (18, 10)   11 + 15i   11 + 8i     equal     9 of 9
+  59      60   5  (35, 31)   42 + 19i   46 + 3i     equal     25 of 25
+  67      68  17  (62, 65)   50 + 39i   41 + 14i    (new)     289 of 289
+  e(P, P) is not 1 on any of them, and e(P, P)^r = 1 on all four
+# every e([a]P, [b]P): mum pairing table P against byhand.py --table P
+p = 11: 9 of 9 pairs equal
+p = 23: 9 of 9 pairs equal
+p = 59: 25 of 25 pairs equal
+p = 67: 289 of 289 pairs equal

@@ -24,6 +24,7 @@ pub mod schnorr;
 pub mod seeded;
 pub mod sudoku;
 pub mod toolbox;
+pub mod toypairing;
 
 /// The library's version: `0.N.0` at the tag `chNN`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

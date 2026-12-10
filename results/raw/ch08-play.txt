@@ -1,0 +1,39 @@
+# cargo run -q --release -- pairing tiny --p 59 --a 2 --b 3
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The toy curve: y^2 = x^3 + x on the 59-hour clock
+  59 points and O, 60 in all
+P = (35, 31) and its walk
+  [1]P (35, 31), [2]P (25, 29), [3]P (25, 30), [4]P (35, 28), [5]P O: r = 5 steps
+e(P, P) = 42 + 19i (the final power: (59 * 59 - 1) / 5 = 696)
+The hand: e(P, P)^k, k counted on the 5-hour clock
+  k = 0: 1   k = 1: 42 + 19i   k = 2: 46 + 3i   k = 3: 46 + 56i
+  k = 4: 42 + 40i   k = 5: 1
+Every pair: e([a]P, [b]P) against e(P, P)^(a * b)
+          [1]P      [2]P      [3]P      [4]P      
+  [1]P    42 + 19i  46 + 3i   46 + 56i  42 + 40i  
+  [2]P    46 + 3i   42 + 40i  42 + 19i  46 + 56i  
+  [3]P    46 + 56i  42 + 19i  42 + 40i  46 + 3i   
+  [4]P    42 + 40i  46 + 56i  46 + 3i   42 + 19i  
+  16 of 16 pairs equal e(P, P)^(a * b) (a * b counted on the 5-hour clock)
+Play: a = 2, b = 3 (steps count on the 5-hour clock)
+  [2]P = (25, 29)   [3]P = (25, 30)
+  e([2]P, [3]P) = 42 + 19i
+  a * b = 6 -> 1; e(P, P)^1 = 42 + 19i   equal
+# cargo run -q --release -- pairing tiny --a 2 --b 5
+Play: a = 2, b = 5 (steps count on the 3-hour clock, so they wrap)
+  [2]P = (5, 8)   [5]P = (5, 8)
+  e([2]P, [5]P) = 5 + 3i
+  a * b = 10 -> 1; e(P, P)^1 = 5 + 3i   equal
+# cargo run -q --release -- pairing tiny --p 23
+The toy curve: y^2 = x^3 + x on the 23-hour clock
+  23 points and O, 24 in all
+P = (18, 10) and its walk
+  [1]P (18, 10), [2]P (18, 13), [3]P O: r = 3 steps
+e(P, P) = 11 + 15i (the final power: (23 * 23 - 1) / 3 = 176)
+The hand: e(P, P)^k, k counted on the 3-hour clock
+  k = 0: 1   k = 1: 11 + 15i   k = 2: 11 + 8i   k = 3: 1
+Every pair: e([a]P, [b]P) against e(P, P)^(a * b)
+          [1]P      [2]P      
+  [1]P    11 + 15i  11 + 8i   
+  [2]P    11 + 8i   11 + 15i  
+  4 of 4 pairs equal e(P, P)^(a * b) (a * b counted on the 3-hour clock)
