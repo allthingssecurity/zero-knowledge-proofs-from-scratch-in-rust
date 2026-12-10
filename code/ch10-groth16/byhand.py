@@ -317,6 +317,11 @@ def main():
     line(f"§10.4 the product: 6 + (22 + 24 + 4) + 12 * 7 = {6 + 22 + 24 + 4 + 84}")
     line(f"§10.4 Peggy's ties: 1 * 10 + 1 * 6 + 3 * 3 + 9 * 4 + 10 * 4 = {10 + 6 + 9 + 36 + 40} -> {(10 + 6 + 9 + 36 + 40) % R}"
          f"; beta*A + alpha*B + C = 22 + 24 + 4 = 50 -> {50 % R}")
+    # §10.4 box: matching terms (a * x + b = 3 * x + 5 for every x, or at x = 1 only)
+    every = [(a, b) for a in range(10) for b in range(10) if all(a * x + b == 3 * x + 5 for x in range(5))]
+    at1 = [(a, b) for a in range(10) for b in range(10) if a + b == 3 + 5]
+    line(f"§10.4 box: a * x + b = 3 * x + 5 for every x: (a, b) = {every}; at x = 1 alone, a + b = 8: "
+         f"{len(at1)} pairs from 0 to 9, (2, 6) among them: {(2, 6) in at1}")
     # §10.6 masks
     plain_a = (ALPHA + pr['a5']) % R
     line(f"§10.6 no masks: A = alpha + A(5) = 3 + 11 = 14 -> {plain_a}")

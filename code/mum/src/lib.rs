@@ -23,6 +23,7 @@ pub mod json;
 pub mod keyfiles;
 pub mod kzg;
 pub mod login;
+pub mod plonk;
 pub mod poly;
 pub mod ptau;
 pub mod qap;

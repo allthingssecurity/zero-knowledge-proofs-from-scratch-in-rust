@@ -1,7 +1,7 @@
 #!/bin/sh
 # Reproduces chapter 11 for verifiers: builds mum, reruns byhand.py, every
 # run the chapter quotes (the ceremony by hand, the three-person ceremony on
-# BN254 with phase 2, Peggy's 4-by-4 Sudoku and the forger, snarkjs's
+# BN254 with phase 2, Peggy's 4 x 4 Sudoku and the forger, snarkjs's
 # ceremony read by mum both ways, the Hermez file checked and laid out),
 # the "Your turn" answers and the referee's chapter 11 tests against
 # arkworks, and writes results/raw/ch11-*.txt.

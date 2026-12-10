@@ -62,7 +62,7 @@ s zkey verify "$O/interop/sudoku4.r1cs" "${P}3f.ptau" "${Z}3.zkey" |
 s zkey export verificationkey "${Z}3.zkey" "$Z-vk.json" >/dev/null
 s groth16 prove "${Z}3.zkey" "$O/interop/sudoku4.wtns" "$Z-proof.json" \
   "$Z-public.json"
-echo "snarkjs: phase 2 by three people, then its own proof of the 4-by-4 Sudoku"
+echo "snarkjs: phase 2 by three people, then its own proof of the 4 x 4 Sudoku"
 "$MUM" groth16 verify "$Z-vk.json" "$Z-public.json" "$Z-proof.json"
 # snarkjs's gamma is G2's starting point, as in mum's ceremony
 g=10857046999023057135944570762232829481370756359578518086990519993285655852781

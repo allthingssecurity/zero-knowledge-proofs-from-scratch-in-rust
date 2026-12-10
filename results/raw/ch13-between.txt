@@ -1,0 +1,54 @@
+# sh ch13-plonk/prove.sh between (snarkjs 0.7.6, circom 2.2.3)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+== circom: between.circom into rows, and Peggy's witness
+non-linear constraints: 23
+linear constraints: 9
+wires: 31
+== mum: the key from the circuit and the Hermez file, the proof, the check
+PLONK setup for between.r1cs: 32 R1CS rows, 31 wires, 2 public
+  as PLONK rows: 2 public + 23 R1CS rows with a product + 9 without + 17 additions = 51
+  rows padded to n = 64 = 2^6, at the powers of w = 90888014...
+  the setup file: powersOfTau28_hez_final_08.ptau, 511 hidden powers (enough: 70 needed)
+  sealed: Qm, Ql, Qr, Qo, Qc (the switches) and S1, S2, S3 (the plan)
+  no secret in it: the same circuit and file give the same key
+  verification key: 8 points, [s]G2 and w -> between-vk.json
+  time: 988 ms
+Peggy proves between.r1cs with between.wtns: 51 rows of PLONK, n = 64
+  her random masks: seeded, so the run repeats
+  rows that hold: 51 of 51
+  round 1: A, B, C sealed; beta and gamma from the hash (384 ms)
+  the running product after the last row: 1
+  round 2: Z sealed; alpha from the hash (126 ms)
+  round 3: T1, T2, T3 sealed; xi from the hash (406 ms)
+  round 4: a, b, c, S1, S2 at xi and z at xi·w; v from the hash (0 ms)
+  round 5: the two receipts Wxi and Wxiw sealed (249 ms)
+  proof: 9 points and 6 numbers, 768 bytes -> between-proof.json, between-public.json
+  time: 1.21 s
+Victor checks a PLONK proof: n = 64 rows, 2 public numbers
+  nine points on the curve, six numbers below r: yes
+  from the hash: beta 16468498..., gamma 52461900..., alpha 18524683..., xi 17665006..., v 10822929..., u 19520997...
+  two pairings, asked as one product equal to 1: true
+OK!
+  time: 212 ms
+== snarkjs checks mum's proof, with mum's verification key
+[INFO]  snarkJS: PLONK VERIFIER STARTED
+[INFO]  snarkJS: OK!
+== snarkjs's own setup and proof, from the same Hermez file, checked by mum
+[INFO]  snarkJS: Plonk constraints: 51
+snarkjs: its own key for between and its own proof, written
+Victor checks a PLONK proof: n = 64 rows, 2 public numbers
+  nine points on the curve, six numbers below r: yes
+  from the hash: beta 14838950..., gamma 14721967..., alpha 20954772..., xi 14833646..., v 12198605..., u 12687665...
+  two pairings, asked as one product equal to 1: true
+OK!
+  time: 211 ms
+== the hash numbers: mum's against snarkjs's -v log, for both proofs
+between-proof.json: the same 17 lines (beta, gamma, alpha, xi, five v's, u, L(xi), PI(xi), r0, D, F, E)
+  beta: 2468d70c2f8a831077650d0a051534b8f9308fa1bf0b18112974c5ca9104045b
+  xi: 270e0a1d8c80a327c8d16dfbc77194ad7b83312ef61bf67ddf7009a9e079e8af
+between-sj-proof.json: the same 17 lines (beta, gamma, alpha, xi, five v's, u, L(xi), PI(xi), r0, D, F, E)
+  beta: 20ce8c6d4ff9b7ea3766242e14438c1ab8d398b4989a640c1c287559754116cd
+  xi: 20cb8bebaa028597ea47688255445a03ff5b176f0ba4e98697140fb319898ebe
+== a wrong public number: the first one plus 1
+Invalid proof
+[WARN]  snarkJS: Invalid Proof

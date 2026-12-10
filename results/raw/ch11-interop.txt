@@ -1,6 +1,5 @@
 # sh ch11-ceremony/interop.sh
 # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), node v22.16.0, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
-# edited 2026-12-10, not rerun: "4 x 4" now printed as "4-by-4" (ceremony_cmd.rs, interop.sh); every other byte as measured
 == snarkjs: a new ceremony for 2^8 rows, and three people
 snarkjs: Asha contributed -> pot1.ptau
 snarkjs: Ben contributed -> pot2.ptau
@@ -56,7 +55,7 @@ Phase 1 from pot3.ptau: 2^8 powers, 3 records
     256 alpha powers line up: yes
     256 beta powers line up: yes
     [beta] is the same beta in G1 and in G2: yes
-Phase 2: Peggy's 4-by-4 Sudoku, 136 rows and 16 public numbers, 153 rows with the public ones
+Phase 2: Peggy's 4 x 4 Sudoku, 136 rows and 16 public numbers, 153 rows with the public ones
   the circuit's pieces from the powers alone (delta = 1): 8.36 s
   Asha mixes in a secret d of their own: 547 ms
     [delta] is the same delta in G1 and in G2: yes
@@ -80,7 +79,7 @@ contribution #3 Chen:
 contribution #2 Ben:
 contribution #1 Asha:
 ZKey Ok!
-snarkjs: phase 2 by three people, then its own proof of the 4-by-4 Sudoku
+snarkjs: phase 2 by three people, then its own proof of the 4 x 4 Sudoku
 Victor checks e(A, B) = e(alpha, beta) · e(public, gamma) · e(C, delta)
   points on their curves, B in G2, 16 public numbers below r: yes
   the four pairings, asked as one product equal to 1: true

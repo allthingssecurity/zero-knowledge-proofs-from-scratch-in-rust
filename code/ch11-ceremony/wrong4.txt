@@ -1,4 +1,4 @@
-# A 4-by-4 puzzle with no solution: chapter 2's mini Sudoku with one more
+# A 4 x 4 puzzle with no solution: chapter 2's mini Sudoku with one more
 # given, a 1 in row 1, column 3, where row 1 already has a 1.
 211.
 4...

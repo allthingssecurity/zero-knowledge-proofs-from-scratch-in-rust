@@ -1,0 +1,18 @@
+# nice bash ch13-plonk/times.sh (snarkjs 0.7.6, circom 2.2.3, node v22.16.0)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+cubic:
+  mum setup                               0.14 s  (min 0.14, max 3.19, 5 runs)
+  mum prove                               0.22 s  (min 0.21, max 0.22, 5 runs)
+  mum verify                              0.22 s  (min 0.21, max 0.22, 5 runs)
+  snarkjs setup                           0.21 s  (min 0.21, max 0.26, 5 runs)
+  snarkjs prove                           0.23 s  (min 0.22, max 0.25, 5 runs)
+  snarkjs verify                          0.19 s  (min 0.19, max 0.19, 5 runs)
+  node alone (start, nothing to do)       0.02 s  (min 0.02, max 0.03, 5 runs)
+sudoku9:
+  mum setup                              61.34 s  (min 61.14, max 61.37, 3 runs)
+  mum prove                              72.58 s  (min 72.45, max 72.93, 3 runs)
+  mum verify                              0.22 s  (min 0.22, max 0.24, 5 runs)
+  snarkjs setup                           1.01 s  (min 1.00, max 1.02, 3 runs)
+  snarkjs prove                           1.85 s  (min 1.81, max 1.85, 3 runs)
+  snarkjs verify                          0.19 s  (min 0.18, max 0.20, 5 runs)
+  node alone (start, nothing to do)       0.02 s  (min 0.02, max 0.03, 5 runs)

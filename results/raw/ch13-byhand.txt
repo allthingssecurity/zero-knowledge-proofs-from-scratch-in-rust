@@ -1,0 +1,78 @@
+# python3 ch13-plonk/byhand.py (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+§13.2 row 0: switches (1, 0, 0, 0, 0), places 35, 0, 0: 1·35 + 0·0 + (0)·0 + 0·35·0 + 0 - 35 (Victor's number) = 0
+§13.2 row 1: switches (0, 0, -1, 1, 0), places 3, 3, 9: 0·3 + 0·3 + (-1)·9 + 1·3·3 + 0 = 0
+§13.2 row 2: switches (0, 0, -1, 1, 0), places 9, 3, 27: 0·9 + 0·3 + (-1)·27 + 1·9·3 + 0 = 0
+§13.2 row 3: switches (1, 1, -1, 0, 5), places 27, 3, 35: 1·27 + 1·3 + (-1)·35 + 0·27·3 + 5 = 0
+§13.2 R1CS (chapter 4): 3 rows, each A·w × B·w = C·w; PLONK: 4 rows, one with the public number
+§13.2 Sudoku R1CS rows: 648 range + 972 differ + 81 givens = 1,701
+§13.2 Sudoku PLONK rows: 81 public + 648 range + 972 × 2 + 81 × 2 = 2,835; padded to 2^12 = 4,096, 1,261 empty
+§13.2 additions: 972 + 81 = 1,053; 2^11 = 2,048 is too few
+§13.3 powers of 4 on the 17-hour clock: 4, 4 × 4 = 16, 16 × 4 = 64 = 3 × 17 + 13, so 13, 13 × 4 = 52 = 3 × 17 + 1, so 1: hours [1, 4, 16, 13]
+§13.3 (x - 1)(x - 16) = x^2 - 17x + 16 = x^2 + 16 = x^2 - 1; (x - 4)(x - 13) = x^2 - 17x + 52, and 52 = 3 × 17 + 1, so 1: x^2 + 1
+§13.3 (x^2 - 1)(x^2 + 1) = x^4 - 1: zero at every row's hour
+§13.3 x^4 at the row hours: 1^4 = 1; 4^4 = 256 = 15 × 17 + 1, so 1; 16^4 = 65536 = 3855 × 17 + 1, so 1; 13^4 = 28561 = 1680 × 17 + 1, so 1: x^4 - 1 is 0 at all four
+§13.3 seats: a [1, 4, 16, 13], b = 2 × a: 2, 8, 32 = 1 × 17 + 15, so 15, 26 = 1 × 17 + 9, so 9: [2, 8, 15, 9]
+§13.3 seats: c = 3 × a: 3, 12, 48 = 2 × 17 + 14, so 14, 39 = 2 × 17 + 5, so 5: [3, 12, 14, 5]
+§13.3 twelve seats, all different
+§13.3 out: a0 (seat 1), c3 (seat 5)
+§13.3 x: a1 (seat 4), b1 (seat 8), b2 (seat 15), b3 (seat 9)
+§13.3 x2: a2 (seat 16), c1 (seat 12)
+§13.3 x3: a3 (seat 13), c2 (seat 14)
+§13.3 the plan: a [5, 8, 12, 14], b [2, 15, 9, 4], c [3, 16, 13, 1]
+§13.4 school fractions: 2/3 × 3/5 × 5/2: tops 2 × 3 × 5 = 30, bottoms 3 × 5 × 2 = 30: 30 / 30 = 1; running: 1, 2/3, 2/5, 1; with 7/2 for 5/2: 42/30, not 1
+§13.4 on the clock: 27 = 1 × 17 + 10, so 10; 35 = 2 × 17 + 1, so 1
+§13.4 Peggy places: a [1, 3, 9, 10], b [0, 3, 3, 3], c [0, 9, 10, 1]
+§13.4 Peggy row 0: top 6 × 7 × 9 = 378 = 22 × 17 + 4, so 4; bottom 14 × 7 × 9 = 882 = 51 × 17 + 15, so 15; one over 15 is 8 (15 × 8 = 120 = 7 × 17 + 1, so 1); 1 × 4 × 8 = 32 = 1 × 17 + 15, so 15
+§13.4 Peggy row 1: top 14 × 5 × 2 = 140 = 8 × 17 + 4, so 4; bottom 5 × 2 × 10 = 100 = 5 × 17 + 15, so 15; one over 15 is 8 (15 × 8 = 120 = 7 × 17 + 1, so 1); 15 × 4 × 8 = 480 = 28 × 17 + 4, so 4
+§13.4 Peggy row 2: top 10 × 2 × 7 = 140 = 8 × 17 + 4, so 4; bottom 2 × 7 × 5 = 70 = 4 × 17 + 2, so 2; one over 2 is 9 (2 × 9 = 18 = 1 × 17 + 1, so 1); 4 × 4 × 9 = 144 = 8 × 17 + 8, so 8
+§13.4 Peggy row 3: top 5 × 7 × 14 = 490 = 28 × 17 + 14, so 14; bottom 7 × 14 × 6 = 588 = 34 × 17 + 10, so 10; one over 10 is 12 (10 × 12 = 120 = 7 × 17 + 1, so 1); 8 × 14 × 12 = 1344 = 79 × 17 + 1, so 1
+§13.4 Peggy: the running product ends at 1
+§13.4 all tops multiplied: 12; all bottoms: 12
+§13.4 Peggy: a0's bottom 1 + 2 × 5 + 3 = 14, c3's top 1 + 2 × 5 + 3 = 14: the same card
+§13.4 Peggy tops, sorted: [2, 2, 5, 5, 6, 7, 7, 7, 9, 10, 14, 14]
+§13.4 Peggy bottoms, sorted: [2, 2, 5, 5, 6, 7, 7, 7, 9, 10, 14, 14]
+§13.4 Peggy: tops with no bottom [], bottoms with no top []
+§13.4 the step without dividing, row 0: next × bottom = 15 × 15 = 225 = 13 × 17 + 4, so 4; this × top = 1 × 4 = 4
+§13.4 cheat x = 2: 2^3 + 2 + 5 = 15, not 35
+§13.4 cheat rows: 2 × 2 = 4, 4 × 2 = 8, 8 + 22 - 35 + 5 = 0
+§13.4 cheat: 22 = 1 × 17 + 5, so 5
+§13.4 cheat: every row holds on the clock
+§13.4 cheat places: a [1, 2, 4, 8], b [0, 2, 2, 5], c [0, 4, 8, 1]
+§13.4 cheat row 0: top 6 × 7 × 9 = 378 = 22 × 17 + 4, so 4; bottom 14 × 7 × 9 = 882 = 51 × 17 + 15, so 15; one over 15 is 8 (15 × 8 = 120 = 7 × 17 + 1, so 1); 1 × 4 × 8 = 32 = 1 × 17 + 15, so 15
+§13.4 cheat row 1: top 13 × 4 × 14 = 728 = 42 × 17 + 14, so 14; bottom 4 × 1 × 5 = 20 = 1 × 17 + 3, so 3; one over 3 is 6 (3 × 6 = 18 = 1 × 17 + 1, so 1); 15 × 14 × 6 = 1260 = 74 × 17 + 2, so 2
+§13.4 cheat row 2: top 5 × 1 × 5 = 25 = 1 × 17 + 8, so 8; bottom 14 × 6 × 3 = 252 = 14 × 17 + 14, so 14; one over 14 is 11 (14 × 11 = 154 = 9 × 17 + 1, so 1); 2 × 8 × 11 = 176 = 10 × 17 + 6, so 6
+§13.4 cheat row 3: top 3 × 9 × 14 = 378 = 22 × 17 + 4, so 4; bottom 5 × 16 × 6 = 480 = 28 × 17 + 4, so 4; one over 4 is 13 (4 × 13 = 52 = 3 × 17 + 1, so 1); 6 × 4 × 13 = 312 = 18 × 17 + 6, so 6
+§13.4 cheat: the running product ends at 6, not 1
+§13.4 cheat tops, sorted: [1, 3, 4, 5, 5, 6, 7, 9, 9, 13, 14, 14]
+§13.4 cheat bottoms, sorted: [1, 3, 4, 5, 5, 6, 6, 7, 9, 14, 14, 16]
+§13.4 cheat: tops with no bottom [9, 13], bottoms with no top [6, 16]
+§13.4 of 17 × 17 = 289 choices: 11 with beta = 0 let her through, 0 with any other beta
+§13.4 beta = 0: every card is value + gamma; the cheat's values [0, 1, 2, 4, 5, 8] make a card 0 for gamma in [0, 9, 12, 13, 15, 16]: 6 of 17 stop at 0, 11 let her through
+§13.4 the toy's chance: 11 of 289, about 1 in 26
+§13.4 for one beta, all tops minus all bottoms is a curve of gamma of degree at most 11 (the gamma^12 parts cancel): at most 11 gammas fool Victor
+§13.4 BN254 Sudoku: about 3 × 4,096 = 12,288 unlucky numbers of r = 2.189e+76: 5.6e-73
+§13.5 the curve T: degree up to 3n + 5; for the Sudoku 3 × 4,096 + 5 = 12,293: three pieces of 4,097, 4,097 and 4,102 coefficients
+§13.5 the setup file needs n + 6 = 4,102 powers; Hermez 2^12 has 8,191
+§13.5 Hermez 2^8: 511 powers; between (n = 64) needs 70; the largest n it serves: 2^7 = 128 (needs 134), 2^8 needs 262
+§13.7 FFT for n = 4,096: log n = 12 (4,096 halves 12 times to reach 1); 4,096 × 12 = 49,152 steps instead of 4,096 × 4,096 = 16,777,216
+§13.6 toy: the cubic's table, s = 5, alpha = 5, xi = 2, v = 3, u = 6 (plain numbers in place of the hash's)
+§13.6 toy: T1, T2, T3 = [14, 12, 11, 6], [11, 6, 6, 2], [7] (numbers in front of x^0, x^1, ...)
+§13.6 toy: at xi = 2: a 13, b 13, c 11, S1 15, S2 14; the card curve at xi·4 = 8: 1; r0 = 11
+§13.6 toy: hidden numbers: A 9, B 5, C 11, D 9, F 1, E 16, Wxi 15, Wxiw 9
+§13.6 toy: left (Wxi + 6 × Wxiw) × s = (15 + 6 × 9) × 5 -> 5 notches; right 2 × Wxi + 6 × 8 × Wxiw + F - E -> 5 notches: True
+§13.6 toy: with a3 plus 1, the mixed check does not divide by x^4 - 1: no T, no proof
+§13.9 the proof: 9 × 64 + 6 × 32 = 576 + 192 = 768 bytes; x alone: 9 × 32 + 6 × 32 = 480
+§13.9 Groth16 (chapter 10): 2 × 64 + 128 = 256 bytes; 768 / 256 = 3
+§13.9 verification key: 8 × 64 + 128 + 32 = 672 bytes
+§13.9 flips: 9 points × 64 = 576 point bytes, 6 × 32 = 192 number bytes
+§13.12 x^2 + x = 6, row 0: switches (1, 0, 0, 0, 0), places 6, 0, 0: 0
+§13.12 x^2 + x = 6, row 1: switches (0, 0, -1, 1, 0), places 2, 2, 4: 0
+§13.12 x^2 + x = 6, row 2: switches (1, 1, -1, 0, 0), places 4, 2, 6: 0
+§13.12 the plan: a [14, 8, 12, 13], b [2, 15, 4, 9], c [3, 16, 1, 5]
+§13.12 places: a [6, 2, 4, 0], b [0, 2, 2, 0], c [0, 4, 6, 0]
+§13.12 row 0: top 11 × 7 × 9 = 693 = 40 × 17 + 13, so 13; bottom 3 × 7 × 9 = 189 = 11 × 17 + 2, so 2; one over 2 is 9 (2 × 9 = 18 = 1 × 17 + 1, so 1); 1 × 13 × 9 = 117 = 6 × 17 + 15, so 15
+§13.12 row 1: top 13 × 4 × 14 = 728 = 42 × 17 + 14, so 14; bottom 4 × 1 × 5 = 20 = 1 × 17 + 3, so 3; one over 3 is 6 (3 × 6 = 18 = 1 × 17 + 1, so 1); 15 × 14 × 6 = 1260 = 74 × 17 + 2, so 2
+§13.12 row 2: top 5 × 1 × 3 = 15; bottom 14 × 13 × 11 = 2002 = 117 × 17 + 13, so 13; one over 13 is 4 (13 × 4 = 52 = 3 × 17 + 1, so 1); 2 × 15 × 4 = 120 = 7 × 17 + 1, so 1
+§13.12 row 3: top 12 × 4 × 13 = 624 = 36 × 17 + 12, so 12; bottom 12 × 4 × 13 = 624 = 36 × 17 + 12, so 12; one over 12 is 10 (12 × 10 = 120 = 7 × 17 + 1, so 1); 1 × 12 × 10 = 120 = 7 × 17 + 1, so 1
+§13.12 the running product ends at 1
