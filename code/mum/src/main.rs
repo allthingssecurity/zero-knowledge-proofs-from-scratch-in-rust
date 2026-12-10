@@ -18,14 +18,17 @@
 //!   mum poly
 //!   mum qap cubic|wall
 //!   mum qap sudoku [--trials N] [--seed S] [--save FILE]
+//!   mum curve tiny|hide|bn254|anatomy
+//!   mum curve vectors DIR (go-ethereum's bn256Add.json, bn256ScalarMul.json)
 
 use mum::cards::{self, Layout};
 use mum::cave;
 use mum::circom;
 use mum::circuit::{self, Builder};
-use mum::clock::{self, Setting};
+use mum::clock::{self, Clock, Setting};
 use mum::colouring::{self, Challenge, Map, Round};
 use mum::commit::{self, hex};
+use mum::curve::{Curve, Point};
 use mum::login::{self, Server};
 use mum::poly::{self, Poly};
 use mum::qap::{Curves, Qap};
@@ -87,8 +90,10 @@ fn main() {
             Ok(())
         }
         Some("qap") => qap_cmd(&args[1..]),
+        Some("curve") => curve_cmd(&args[1..]),
         _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
-                  schnorr|forge|login|proof|circuit|poly|qap [--rounds N] \
+                  schnorr|forge|login|proof|circuit|poly|qap|curve \
+                  [--rounds N] \
                   [--trials N] \
                   [--fake N] [--repeat N] [--seed S] [--save FILE]"
             .to_string()),
@@ -2816,4 +2821,602 @@ fn qap_wall_cmd(o: &Opts) -> Result<(), String> {
     }
     println!("  {right} of 81 digits equal Peggy's grid");
     Ok(())
+}
+
+// ---- Chapter 7: hiding numbers on a curve ---------------------------
+
+fn curve_cmd(args: &[String]) -> Result<(), String> {
+    match (args.first().map(String::as_str), args.get(1)) {
+        (Some("tiny"), None) => tiny_curve_cmd(),
+        (Some("hide"), None) => hide_cmd(),
+        (Some("bn254"), None) => bn254_cmd(),
+        (Some("vectors"), Some(dir)) => return vectors_cmd(dir),
+        (Some("anatomy"), None) => point_anatomy_cmd(),
+        _ => {
+            return Err("usage: mum curve tiny|hide|bn254|anatomy, \
+                        mum curve vectors DIR"
+                .to_string());
+        }
+    }
+    Ok(())
+}
+
+/// A whole number as an hour on the tiny curve's 7-hour clock.
+fn h7(v: i64) -> i64 {
+    v.rem_euclid(7)
+}
+
+/// "34 -> 6" when the number wraps, "6" when it does not.
+fn wrap7(v: i64) -> String {
+    if v == h7(v) {
+        v.to_string()
+    } else {
+        format!("{v} -> {}", h7(v))
+    }
+}
+
+/// A point of the tiny curve, as small numbers.
+fn xy7(p: &Point) -> Option<(i64, i64)> {
+    match p {
+        Point::Infinity => None,
+        Point::At(x, y) => Some((x.limbs()[0] as i64, y.limbs()[0] as i64)),
+    }
+}
+
+fn show7(p: &Point) -> String {
+    match xy7(p) {
+        None => "O".to_string(),
+        Some((x, y)) => format!("({x}, {y})"),
+    }
+}
+
+/// a / b on the 7-hour clock, every step printed: "= a / b = a * (1/b)".
+fn div7(top: i64, bottom: i64) -> (i64, String) {
+    let (t, b) = (h7(top), h7(bottom));
+    let inv = (1..7).find(|i| b * i % 7 == 1).expect("b is not 0");
+    let mut s = format!("{top} / {bottom}");
+    if (t, b) != (top, bottom) {
+        s += &format!(" = {t} / {b}");
+    }
+    s += &format!(
+        "\n      1/{b} is {inv} ({b} * {inv} = {} -> 1), so m = {t} * {inv} = {}",
+        b * inv,
+        wrap7(t * inv)
+    );
+    (h7(t * inv), s)
+}
+
+/// P + Q on the tiny curve, the way the chapter works it by hand.
+fn tiny_add_by_hand(t: &Curve, p: &Point, q: &Point, name: &str) -> Point {
+    let ((x1, y1), (x2, y2)) = (xy7(p).unwrap(), xy7(q).unwrap());
+    let (s, line) = if p == q {
+        println!(
+            "  {name} = {} + {}: the tangent at {}",
+            show7(p),
+            show7(q),
+            show7(p)
+        );
+        let (s, how) = div7(3 * x1 * x1, 2 * y1);
+        (s, format!("3 * {x1}^2 / (2 * {y1}) = {how}"))
+    } else {
+        println!(
+            "  {name} = {} + {}: the line through both",
+            show7(p),
+            show7(q)
+        );
+        let (s, how) = div7(y2 - y1, x2 - x1);
+        (s, format!("({y2} - {y1}) / ({x2} - {x1}) = {how}"))
+    };
+    println!("    slope m = {line}");
+    let x3 = s * s - x1 - x2;
+    println!(
+        "    x = m^2 - {x1} - {x2} = {} - {x1} - {x2} = {}",
+        s * s,
+        wrap7(x3)
+    );
+    let y3 = s * (x1 - h7(x3)) - y1;
+    println!("    y = m * ({x1} - {}) - {y1} = {}", h7(x3), wrap7(y3));
+    let r = t.add(p, q);
+    assert_eq!(xy7(&r), Some((h7(x3), h7(y3))));
+    let (x, y) = (h7(x3), h7(y3));
+    println!(
+        "    {name} = ({x}, {y}); on the curve: {y}^2 = {} -> {}, \
+              {x}^3 + 3 = {} -> {}",
+        y * y,
+        h7(y * y),
+        x * x * x + 3,
+        h7(x * x * x + 3)
+    );
+    r
+}
+
+fn tiny_curve_cmd() {
+    let t = Curve::tiny();
+    println!("The tiny curve: y^2 = x^3 + 3 on the 7-hour clock");
+    let sq: Vec<String> = (0..7).map(|y| format!("{:>2}", h7(y * y))).collect();
+    println!("  squares   y    0  1  2  3  4  5  6");
+    println!("            y^2 {}", sq.join(" "));
+    let rhs: Vec<String> = (0..7)
+        .map(|x| format!("{:>4}", h7(x * x * x + 3)))
+        .collect();
+    let ys: Vec<String> = (0..7)
+        .map(|x| {
+            let r = h7(x * x * x + 3);
+            let ys: Vec<String> = (0..7)
+                .filter(|y| h7(y * y) == r)
+                .map(|y| y.to_string())
+                .collect();
+            let s = if ys.is_empty() {
+                "-".into()
+            } else {
+                ys.join(",")
+            };
+            format!("{s:>4}")
+        })
+        .collect();
+    println!(
+        "  x          {}",
+        (0..7)
+            .map(|x| format!("{x:>4}"))
+            .collect::<Vec<_>>()
+            .join("")
+    );
+    println!("  x^3 + 3    {}", rhs.join(""));
+    println!("  y          {}", ys.join(""));
+    let pts = t.points();
+    let list: Vec<String> = pts[..pts.len() - 1].iter().map(show7).collect();
+    println!("  {} points and O, {} in all:", pts.len() - 1, pts.len());
+    println!("    {}", list[..6].join(" "));
+    println!("    {}", list[6..].join(" "));
+
+    println!("Adding by hand (G = (1, 2))");
+    let g = t.g.clone();
+    let g2 = tiny_add_by_hand(&t, &g, &g, "[2]G");
+    let g3 = tiny_add_by_hand(&t, &g, &g2, "[3]G");
+    tiny_add_by_hand(&t, &g2, &g3, "[2]G + [3]G");
+
+    println!("G's walk: G, [2]G, [3]G, ... adding G at every step");
+    let mut at = Point::Infinity;
+    let mut row = Vec::new();
+    for k in 1..=13u64 {
+        at = t.add(&at, &g);
+        row.push(format!("[{k}]G {}", show7(&at)));
+        if k % 4 == 0 || k == 13 {
+            println!("  {}", row.join("  "));
+            row.clear();
+        }
+    }
+    println!("  back at O after 13 steps; [13 - k]G is [k]G's mirror image");
+
+    println!("Double-and-add: [11]G, 11 = 1011 in binary (8 + 2 + 1)");
+    let mut acc = Point::Infinity;
+    let mut k = 0;
+    for bit in [1, 0, 1, 1] {
+        if k > 0 {
+            acc = t.add(&acc, &acc);
+            k *= 2;
+            print!("  bit {bit}: double -> [{k}]G = {}", show7(&acc));
+        } else {
+            print!("  bit {bit}: start");
+        }
+        if bit == 1 {
+            acc = t.add(&acc, &g);
+            k += 1;
+            print!(", add G -> [{k}]G = {}", show7(&acc));
+        }
+        println!();
+    }
+    println!("  3 doublings and 2 additions, against 10 additions one by one");
+
+    let target = Point::xy(3, 4);
+    let steps = t.steps_to(&target).expect("(3, 4) is on G's walk");
+    println!("Going back: which k gives [k]G = (3, 4)?");
+    println!("  walk G, [2]G, [3]G, ...: met after {steps} steps, k = {steps}");
+}
+
+/// A BN254 point, both numbers cut to 8 digits.
+fn show_big(p: &Point) -> String {
+    match p {
+        Point::Infinity => "O".to_string(),
+        Point::At(x, y) => format!("({}, {})", dec8(x), dec8(y)),
+    }
+}
+
+fn n64(v: u64) -> Big {
+    Big::from_u64(v)
+}
+
+/// Which [k]G a tiny point is, by walking (fine on 13 points).
+fn k_of(t: &Curve, p: &Point) -> u64 {
+    t.steps_to(p).expect("on G's walk")
+}
+
+fn hide_cmd() {
+    let t = Curve::tiny();
+    let h = |k: u64| t.hide(&n64(k));
+    let named = |p: &Point| format!("{} = [{}]G", show7(p), k_of(&t, p));
+    println!("Hidden numbers on the tiny curve: k becomes [k]G");
+    println!("  (G's walk has 13 steps, so k counts on the 13-hour clock)");
+    println!(
+        "  hide 2: [2]G = {}    hide 3: [3]G = {}",
+        show7(&h(2)),
+        show7(&h(3))
+    );
+    println!(
+        "  [2]G + [3]G = {}: the hidden 2 + 3",
+        named(&t.add(&h(2), &h(3)))
+    );
+    println!(
+        "  [8]G + [9]G = {}: 8 + 9 = 17 -> 4 on the 13-hour clock",
+        named(&t.add(&h(8), &h(9)))
+    );
+    println!(
+        "  4 * [3]G = {}: a public 4 times a hidden 3",
+        named(&t.mul(&n64(4), &h(3)))
+    );
+
+    println!("Peggy hides her curve A(x) = 3x^2 + 2x + 5");
+    let (c0, c1, c2) = (h(5), h(2), h(3));
+    println!(
+        "  hidden coefficients: [5]G = {}, [2]G = {}, [3]G = {}",
+        show7(&c0),
+        show7(&c1),
+        show7(&c2)
+    );
+    println!("  anyone, at the public hour 4: [5]G + 4 * [2]G + 16 * [3]G");
+    let a = t.mul(&n64(4), &c1);
+    let b = t.mul(&n64(16), &c2);
+    println!("    4 * [2]G = {}   16 * [3]G = {}", named(&a), named(&b));
+    let v = t.add(&t.add(&c0, &a), &b);
+    println!("    sum: {}   (5 + 8 + 9 = 22 -> 9)", named(&v));
+    println!(
+        "  Peggy's own A(4) = 3 * 16 + 2 * 4 + 5 = 61 -> 9: [9]G = {}",
+        show7(&h(9))
+    );
+    println!("Victor hides the hour 4 instead: [1]G, [4]G, [16]G");
+    let (s0, s1, s2) = (h(1), h(4), h(16));
+    println!("  = {}, {}, {}", show7(&s0), show7(&s1), show7(&s2));
+    let w = t.add(
+        &t.add(&t.mul(&n64(5), &s0), &t.mul(&n64(2), &s1)),
+        &t.mul(&n64(3), &s2),
+    );
+    println!("  Peggy: 5 * [1]G + 2 * [4]G + 3 * [16]G = {}", named(&w));
+    println!(
+        "The wall: Victor holds [2]G and [3]G and wants [6]G = {}",
+        show7(&h(6))
+    );
+    println!("  add them:              {}", named(&t.add(&h(2), &h(3))));
+    let ((x1, y1), (x2, y2)) = (xy7(&h(2)).unwrap(), xy7(&h(3)).unwrap());
+    let (x, y) = (h7(x1 * x2), h7(y1 * y2));
+    let prod = Point::xy(x as u64, y as u64);
+    println!(
+        "  multiply x by x, y by y: ({x1} * {x2}, {y1} * {y2}) = ({x}, {y}); \
+              on the curve: {}",
+        t.on_curve(&prod)
+    );
+    println!(
+        "  2 * [3]G = {}, but that needs the 2 itself",
+        named(&t.mul(&n64(2), &h(3)))
+    );
+    println!(
+        "  the 2, found by walking: [2]G is met after {} steps",
+        k_of(&t, &h(2))
+    );
+
+    let c = Curve::bn254();
+    let r = &c.r;
+    let k = Clock::new(r.clone());
+    println!("At real size: BN254 (k counts on the 254-bit clock of r hours)");
+    let (c0, c1, c2) = (c.hide(&n64(5)), c.hide(&n64(2)), c.hide(&n64(3)));
+    println!("  Peggy's hidden 5, 2, 3:");
+    for (name, p) in [("[5]G", &c0), ("[2]G", &c1), ("[3]G", &c2)] {
+        println!("    {name} = {}", show_big(p));
+    }
+    let v = c.add(&c.add(&c0, &c.mul(&n64(4), &c1)), &c.mul(&n64(16), &c2));
+    println!("  at the public hour 4: {}", show_big(&v));
+    println!(
+        "  [61]G               = {}: the same point, A(4) = 61",
+        show_big(&c.hide(&n64(61)))
+    );
+    let mut seeded = Seeded::new(SEED);
+    let s = k.hour(&Big::from_limbs(
+        (0..4).map(|_| seeded.next_u64()).collect(),
+    ));
+    println!("  Victor's secret hour s = {} (seed {SEED})", dec8(&s));
+    let pw = [c.hide(&n64(1)), c.hide(&s), c.hide(&k.mul(&s, &s))];
+    println!("  he publishes [1]G, [s]G, [s^2]G:");
+    for (name, p) in ["[1]G", "[s]G", "[s^2]G"].iter().zip(&pw) {
+        println!("    {name:<7} {}", show_big(p));
+    }
+    let peggy = c.add(
+        &c.add(&c.mul(&n64(5), &pw[0]), &c.mul(&n64(2), &pw[1])),
+        &c.mul(&n64(3), &pw[2]),
+    );
+    let ps = k.add(
+        &k.add(&k.mul(&n64(3), &k.mul(&s, &s)), &k.mul(&n64(2), &s)),
+        &n64(5),
+    );
+    println!("  Peggy, without s: 5 * [1]G + 2 * [s]G + 3 * [s^2]G");
+    println!("    = {}", show_big(&peggy));
+    println!("  [A(s)]G, made by someone who knows s:");
+    println!(
+        "    = {} {}",
+        show_big(&c.hide(&ps)),
+        if c.hide(&ps) == peggy {
+            "equal"
+        } else {
+            "DIFFERENT"
+        }
+    );
+    let (two, three) = (&c1, &c2);
+    let six = c.hide(&n64(6));
+    println!(
+        "  the wall again: [2]G + [3]G = [5]G: {}",
+        c.add(two, three) == c0
+    );
+    if let (Point::At(x1, y1), Point::At(x2, y2)) = (two, three) {
+        let pc = &c.clock;
+        let prod = Point::At(pc.mul(x1, x2), pc.mul(y1, y2));
+        println!(
+            "    x times x, y times y: on the curve: {}, [6]G: {}",
+            c.on_curve(&prod),
+            prod == six
+        );
+    }
+}
+
+/// Median, min and max of timings given in microseconds, in ms.
+fn spread_ms(us: Vec<f64>) -> String {
+    let mut ms: Vec<f64> = us.iter().map(|u| u / 1000.0).collect();
+    ms.sort_by(f64::total_cmp);
+    format!(
+        "{:.2} ms (min {:.2}, max {:.2}, {} runs)",
+        ms[ms.len() / 2],
+        ms[0],
+        ms[ms.len() - 1],
+        ms.len()
+    )
+}
+
+/// 7.2e64 as "7 * 10^64".
+fn power_of_ten(v: f64) -> String {
+    let e = v.log10().floor();
+    format!("{:.0} * 10^{e:.0}", v / 10f64.powf(e))
+}
+
+fn median(v: &[f64]) -> f64 {
+    let mut v = v.to_vec();
+    v.sort_by(f64::total_cmp);
+    v[v.len() / 2]
+}
+
+fn bn254_cmd() {
+    let c = Curve::bn254();
+    let (p, r) = (&c.clock.n, &c.r);
+    println!("BN254's points: y^2 = x^3 + 3 on a clock of p hours");
+    println!("  p ({} bits):", p.bits());
+    println!("  {}", p.to_dec());
+    println!(
+        "  G = (1, 2): 2^2 = 4 = 1^3 + 3, on the curve: {}",
+        c.on_curve(&c.g)
+    );
+    println!(
+        "  r ({} bits), the number of points, chapter 4's clock:",
+        r.bits()
+    );
+    println!("  {}", r.to_dec());
+    println!("  p - r = {}", p.sub(r).expect("p > r").to_dec());
+    println!(
+        "  [r]G = {}: G's walk is back at O after r steps",
+        show_big(&c.hide(r))
+    );
+    let minus = c.hide(&r.sub(&n64(1)).expect("r > 1"));
+    println!(
+        "  [r - 1]G = {}, G's mirror image: {}",
+        show_big(&minus),
+        minus == c.neg(&c.g)
+    );
+    println!("  [2]G = {}", show_big(&c.hide(&n64(2))));
+
+    let mut seeded = Seeded::new(SEED);
+    let k = Clock::new(r.clone()).hour(&Big::from_limbs(
+        (0..4).map(|_| seeded.next_u64()).collect(),
+    ));
+    let ones = (0..k.bits()).filter(|&i| k.bit(i)).count();
+    println!(
+        "Time on this machine (release build), k = {} (seed {SEED})",
+        dec8(&k)
+    );
+    println!(
+        "  k has {} bits, {ones} of them 1: {} doublings and {ones} \
+              additions",
+        k.bits(),
+        k.bits()
+    );
+    let g2 = c.hide(&n64(2));
+    let mut adds = Vec::new();
+    for _ in 0..11 {
+        let t = Instant::now();
+        for _ in 0..200 {
+            std::hint::black_box(c.add(&g2, &c.g));
+        }
+        adds.push(t.elapsed().as_secs_f64() * 1e6 / 200.0);
+    }
+    let add_us = median(&adds);
+    let add_s = spread_us(adds);
+    println!("  one addition, P + Q:     {add_s}");
+    let mut muls = Vec::new();
+    let mut want = Point::Infinity;
+    for _ in 0..11 {
+        let t = Instant::now();
+        want = c.mul(&k, &c.g);
+        muls.push(t.elapsed().as_secs_f64() * 1e6);
+    }
+    let mul_s = spread_ms(muls);
+    println!("  [k]G, double-and-add:    {mul_s}");
+    let mut fast = Vec::new();
+    for _ in 0..11 {
+        let t = Instant::now();
+        let got = c.mul_fast(&k, &c.g);
+        fast.push(t.elapsed().as_secs_f64() * 1e6);
+        assert_eq!(got, want);
+    }
+    let fast_s = spread_ms(fast);
+    println!("  [k]G, divisions put off: {fast_s} (same point)");
+    let per_s = 1e6 / add_us;
+    let year = 365.25 * 24.0 * 3600.0;
+    let r_f = r.bits() as f64;
+    println!("Going back, by walking G, [2]G, [3]G, ... ({per_s:.0} steps/s)");
+    println!(
+        "  half of r, about 2^{:.0} steps: {} years",
+        r_f - 1.0,
+        power_of_ten(2f64.powf(r_f - 1.0) / per_s / year)
+    );
+    println!(
+        "  the best known way for a curve in general, about 2^127 \
+              steps:"
+    );
+    println!("    {} years", power_of_ten(2f64.powi(127) / per_s / year));
+}
+
+fn vectors_cmd(dir: &str) -> Result<(), String> {
+    use mum::eip196::{ecadd, ecmul, read_vectors};
+    let read = |f: &str| {
+        let path = format!("{dir}/{f}");
+        let text = std::fs::read_to_string(&path).map_err(|e| {
+            format!("{path}: {e} (run `sh lab/setup.sh vectors` once)")
+        })?;
+        read_vectors(&text).map_err(|e| format!("{path}: {e}"))
+    };
+    println!(
+        "The published test values (the EIP-196 set, go-ethereum's \
+              files)"
+    );
+    let c = Curve::bn254();
+    type Op = fn(&[u8]) -> Result<[u8; 64], String>;
+    let ops: [(&str, Op, usize, &str); 2] = [
+        ("bn256Add.json", ecadd, 128, "additions"),
+        ("bn256ScalarMul.json", ecmul, 96, "multiplications"),
+    ];
+    for (file, op, len, name) in ops {
+        let cases = read(file)?;
+        let mut same = 0;
+        let (mut short, mut long, mut zero) = (0, 0, 0);
+        for v in &cases {
+            short += (v.input.len() < len) as usize;
+            long += (v.input.len() > len) as usize;
+            let got = op(&v.input);
+            let ok = matches!(&got, Ok(b) if b[..] == v.expected[..]);
+            same += ok as usize;
+            if v.expected.iter().all(|&b| b == 0) {
+                zero += 1;
+            }
+            if !ok {
+                println!("  {file} {}: DIFFERENT {got:?}", v.name);
+            }
+        }
+        println!(
+            "  {file}: {} cases, {name} equal: {same} of {}",
+            cases.len(),
+            cases.len()
+        );
+        println!(
+            "    inputs shorter than {len} bytes: {short}, longer: \
+                  {long}; answers that are O: {zero}"
+        );
+        let bad = cases
+            .iter()
+            .filter(|v| {
+                let mut b = v.input.clone();
+                b.resize(len, 0);
+                (0..len / 64).take(if len == 96 { 1 } else { 2 }).any(|i| {
+                    let pt: [u8; 64] =
+                        b[64 * i..64 * i + 64].try_into().unwrap();
+                    c.decode(&pt).is_err()
+                })
+            })
+            .count();
+        println!("    inputs with a point that is not on the curve: {bad}");
+    }
+    println!("Inputs that must be refused (EIP-196), made here:");
+    let g = c.encode(&c.g);
+    let mut off = g;
+    off[63] = 3; // (1, 3): 3^2 = 9 is not 1^3 + 3 = 4
+    let mut big = g;
+    let p1 = c.clock.n.add(&n64(1)).to_be_bytes(32).expect("p + 1 fits");
+    big[..32].copy_from_slice(&p1); // (p + 1, 2): the hour 1, written wrong
+    let mut k2 = [0u8; 32];
+    k2[31] = 2;
+    let cases: [(&str, Vec<u8>, bool); 4] = [
+        ("G + G (a valid one, for comparison)", [g, g].concat(), true),
+        ("(1, 3) + G", [off, g].concat(), true),
+        ("(p + 1, 2) + G", [big, g].concat(), true),
+        ("2 * (1, 3)", [&off[..], &k2[..]].concat(), false),
+    ];
+    for (what, input, is_add) in cases {
+        let got = if is_add { ecadd(&input) } else { ecmul(&input) };
+        match got {
+            Ok(b) => println!("  {what:<36} accepted: {}...", &hex(&b)[..16]),
+            Err(e) => println!("  {what:<36} refused: {e}"),
+        }
+    }
+    Ok(())
+}
+
+fn point_anatomy_cmd() {
+    let c = Curve::bn254();
+    let five = c.hide(&n64(5));
+    let bytes = c.encode(&five);
+    println!("The number 5, and the number 5 hidden as [5]G");
+    println!(
+        "  5 as 32 bytes:  {}",
+        hex(&n64(5).to_be_bytes(32).unwrap())
+    );
+    println!("  [5]G, 64 bytes:");
+    println!("    x  bytes  0-31  {}", hex(&bytes[..32]));
+    println!("    y  bytes 32-63  {}", hex(&bytes[32..]));
+    for k in [6u64, 0] {
+        let b = c.encode(&c.hide(&n64(k)));
+        println!(
+            "  [{k}]G: x starts {}..., y starts {}...",
+            hex(&b[..8]),
+            hex(&b[32..40])
+        );
+    }
+    let same: usize = c
+        .encode(&c.hide(&n64(6)))
+        .iter()
+        .zip(&bytes)
+        .map(|(a, b)| (a ^ b).count_ones() as usize)
+        .sum();
+    println!("  [5]G and [6]G differ in {same} of 512 bits");
+    println!("Change one part, and decoding says:");
+    let mut tries: Vec<(String, [u8; 64])> = Vec::new();
+    tries.push(("nothing changed".into(), bytes));
+    let mut b = bytes;
+    b[63] ^= 1;
+    tries.push(("the last bit of y".into(), b));
+    let mut b = bytes;
+    b[0] ^= 0x80;
+    tries.push(("the top bit of x".into(), b));
+    if let Point::At(x, y) = &five {
+        let my = c.clock.sub(&Big::zero(), y);
+        let mut b = [0u8; 64];
+        b[..32].copy_from_slice(&x.to_be_bytes(32).unwrap());
+        b[32..].copy_from_slice(&my.to_be_bytes(32).unwrap());
+        tries.push(("y replaced by p - y".into(), b));
+    }
+    tries.push(("all 64 bytes zero".into(), [0u8; 64]));
+    for (what, b) in tries {
+        let said = match c.decode(&b) {
+            Err(e) => format!("refused: {e}"),
+            Ok(p) if p == five => "[5]G".to_string(),
+            Ok(Point::Infinity) => "O, the hidden 0".to_string(),
+            Ok(p) if p == c.hide(&c.r.sub(&n64(5)).unwrap()) => {
+                "[r - 5]G, the hidden -5".to_string()
+            }
+            Ok(p) => format!("another point {}", show_big(&p)),
+        };
+        println!("  {what:<22} {said}");
+    }
 }

@@ -1,0 +1,21 @@
+# cargo run -q --release -- curve bn254
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+BN254's points: y^2 = x^3 + 3 on a clock of p hours
+  p (254 bits):
+  21888242871839275222246405745257275088696311157297823662689037894645226208583
+  G = (1, 2): 2^2 = 4 = 1^3 + 3, on the curve: true
+  r (254 bits), the number of points, chapter 4's clock:
+  21888242871839275222246405745257275088548364400416034343698204186575808495617
+  p - r = 147946756881789318990833708069417712966
+  [r]G = O: G's walk is back at O after r steps
+  [r - 1]G = (1, 21888242...), G's mirror image: true
+  [2]G = (13680151..., 99181100...)
+Time on this machine (release build), k = 94857937... (seed 20261210)
+  k has 253 bits, 130 of them 1: 253 doublings and 130 additions
+  one addition, P + Q:     152 us (min 151, max 155, 11 runs)
+  [k]G, double-and-add:    58.02 ms (min 56.94, max 58.73, 11 runs)
+  [k]G, divisions put off: 1.90 ms (min 1.89, max 1.91, 11 runs) (same point)
+Going back, by walking G, [2]G, [3]G, ... (6573 steps/s)
+  half of r, about 2^253 steps: 7 * 10^64 years
+  the best known way for a curve in general, about 2^127 steps:
+    8 * 10^26 years

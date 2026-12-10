@@ -300,7 +300,7 @@ D = sub(AB, C, P)
 print(f"§6.7 minus C = {text(C)}: x^2: 6 − 12 = −6, so {(6 - 12) % P}; x: 10 − 16 = −6, so "
       f"{(10 - 16) % P}; plain: 0 − 15 = −15, so {-15 % P}")
 print(f"§6.7 A × B − C = {text(D)}; at the hours 1, 2, 3: {[ev(D, x, P) for x in (1, 2, 3)]}")
-print(f"§6.7 (x − 1)(x − 2) = x^2 − 2x − x + 2 = x^2 − 3x + 2; times (x − 3): x^3 − 3x^2 + 2x − 3x^2 + 9x − 6 = "
+print(f"§6.7 (x − 1)(x − 2) = x^2 − 3x + 2; times (x − 3): x^3 − 3x^2 + 2x − 3x^2 + 9x − 6 = "
       f"x^3 − 6x^2 + 11x − 6")
 Z = mul(mul([-1 % P, 1], [-2 % P, 1], P), [-3 % P, 1], P)
 print(f"§6.7 on the clock −6 = {-6 % P}, 11 stays 11: Z = {text(Z)}")

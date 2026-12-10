@@ -1,0 +1,16 @@
+# cargo run -q --release -- curve anatomy
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The number 5, and the number 5 hidden as [5]G
+  5 as 32 bytes:  0000000000000000000000000000000000000000000000000000000000000005
+  [5]G, 64 bytes:
+    x  bytes  0-31  17c139df0efee0f766bc0204762b774362e4ded88953a39ce849a8a7fa163fa9
+    y  bytes 32-63  01e0559bacb160664764a357af8a9fe70baa9258e0b959273ffc5718c6d4cc7c
+  [6]G: x starts 09f4ca411a3f52f4..., y starts 0d8ef3d795acd4b3...
+  [0]G: x starts 0000000000000000..., y starts 0000000000000000...
+  [5]G and [6]G differ in 252 of 512 bits
+Change one part, and decoding says:
+  nothing changed        [5]G
+  the last bit of y      refused: not on the curve: y^2 is not x^3 + 3
+  the top bit of x       refused: a coordinate is not below p
+  y replaced by p - y    [r - 5]G, the hidden -5
+  all 64 bytes zero      O, the hidden 0

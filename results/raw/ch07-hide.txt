@@ -1,0 +1,40 @@
+# cargo run -q --release -- curve hide
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Hidden numbers on the tiny curve: k becomes [k]G
+  (G's walk has 13 steps, so k counts on the 13-hour clock)
+  hide 2: [2]G = (6, 3)    hide 3: [3]G = (2, 2)
+  [2]G + [3]G = (3, 3) = [5]G: the hidden 2 + 3
+  [8]G + [9]G = (4, 5) = [4]G: 8 + 9 = 17 -> 4 on the 13-hour clock
+  4 * [3]G = (1, 5) = [12]G: a public 4 times a hidden 3
+Peggy hides her curve A(x) = 3x^2 + 2x + 5
+  hidden coefficients: [5]G = (3, 3), [2]G = (6, 3), [3]G = (2, 2)
+  anyone, at the public hour 4: [5]G + 4 * [2]G + 16 * [3]G
+    4 * [2]G = (3, 4) = [8]G   16 * [3]G = (4, 2) = [9]G
+    sum: (4, 2) = [9]G   (5 + 8 + 9 = 22 -> 9)
+  Peggy's own A(4) = 3 * 16 + 2 * 4 + 5 = 61 -> 9: [9]G = (4, 2)
+Victor hides the hour 4 instead: [1]G, [4]G, [16]G
+  = (1, 2), (4, 5), (2, 2)
+  Peggy: 5 * [1]G + 2 * [4]G + 3 * [16]G = (4, 2) = [9]G
+The wall: Victor holds [2]G and [3]G and wants [6]G = (5, 3)
+  add them:              (3, 3) = [5]G
+  multiply x by x, y by y: (6 * 2, 3 * 2) = (5, 6); on the curve: false
+  2 * [3]G = (5, 3) = [6]G, but that needs the 2 itself
+  the 2, found by walking: [2]G is met after 2 steps
+At real size: BN254 (k counts on the 254-bit clock of r hours)
+  Peggy's hidden 5, 2, 3:
+    [5]G = (10744596..., 84867743...)
+    [2]G = (13680151..., 99181100...)
+    [3]G = (33530312..., 19321533...)
+  at the public hour 4: (14960043..., 13577027...)
+  [61]G               = (14960043..., 13577027...): the same point, A(4) = 61
+  Victor's secret hour s = 94857937... (seed 20261210)
+  he publishes [1]G, [s]G, [s^2]G:
+    [1]G    (1, 2)
+    [s]G    (14217963..., 87778884...)
+    [s^2]G  (55979398..., 17188997...)
+  Peggy, without s: 5 * [1]G + 2 * [s]G + 3 * [s^2]G
+    = (20324363..., 19773274...)
+  [A(s)]G, made by someone who knows s:
+    = (20324363..., 19773274...) equal
+  the wall again: [2]G + [3]G = [5]G: true
+    x times x, y times y: on the curve: false, [6]G: false

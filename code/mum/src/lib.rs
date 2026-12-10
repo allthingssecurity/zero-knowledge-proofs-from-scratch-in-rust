@@ -14,6 +14,8 @@ pub mod claims;
 pub mod clock;
 pub mod colouring;
 pub mod commit;
+pub mod curve;
+pub mod eip196;
 pub mod login;
 pub mod poly;
 pub mod qap;
