@@ -15,6 +15,9 @@
 //!   mum circuit toolbox|claims|lie|between
 //!   mum circuit referee bits8|lessthan32|iszero|select|factor|cubic|between
 //!     PATH (circom's files for chapter 5's circuits)
+//!   mum poly
+//!   mum qap cubic|wall
+//!   mum qap sudoku [--trials N] [--seed S] [--save FILE]
 
 use mum::cards::{self, Layout};
 use mum::cave;
@@ -24,6 +27,8 @@ use mum::clock::{self, Setting};
 use mum::colouring::{self, Challenge, Map, Round};
 use mum::commit::{self, hex};
 use mum::login::{self, Server};
+use mum::poly::{self, Poly};
+use mum::qap::{Curves, Qap};
 use mum::r1cs::{R1cs, Row, Sum};
 use mum::schnorr::{self, About, Hashing, Proof};
 use mum::seeded::Seeded;
@@ -77,8 +82,13 @@ fn main() {
         Some("login") => opts(&args[1..]).map(|o| login_cmd(&o)),
         Some("proof") => opts(&args[1..]).and_then(|o| proof_cmd(&o)),
         Some("circuit") => circuit_cmd(&args[1..]),
+        Some("poly") => {
+            poly_cmd();
+            Ok(())
+        }
+        Some("qap") => qap_cmd(&args[1..]),
         _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
-                  schnorr|forge|login|proof|circuit [--rounds N] \
+                  schnorr|forge|login|proof|circuit|poly|qap [--rounds N] \
                   [--trials N] \
                   [--fake N] [--repeat N] [--seed S] [--save FILE]"
             .to_string()),
@@ -2199,5 +2209,611 @@ fn referee_cmd(which: &str, path: &str) -> Result<(), String> {
     if !same || !theirs_ok || !mine_ok || equal != mine.wires() {
         return Err("circom and mum disagree".into());
     }
+    Ok(())
+}
+
+// ---- Chapter 6: polynomials, thousands of checks in one ---------------
+
+fn c17() -> clock::Clock {
+    clock::Clock::new(n(17))
+}
+
+fn hours_of(v: &[u64]) -> Vec<Big> {
+    v.iter().map(|&k| n(k)).collect()
+}
+
+/// A long hour as its first 8 decimal digits: "12345678...".
+fn dec8(v: &Big) -> String {
+    let d = v.to_dec();
+    if d.len() > 12 {
+        format!("{}...", &d[..8])
+    } else {
+        d
+    }
+}
+
+/// One line of a table over the hours 0 to 16: a label, then a value per
+/// hour, 3 characters each.
+fn hour_line(label: &str, cells: &[String]) {
+    let cells: Vec<String> = cells.iter().map(|c| format!("{c:>3}")).collect();
+    println!("  {label:<7}{}", cells.join("").trim_end());
+}
+
+fn values_at(c: &clock::Clock, p: &Poly, hours: &[u64]) -> Vec<String> {
+    hours.iter().map(|&h| p.eval(c, &n(h)).to_dec()).collect()
+}
+
+/// r / d as "6.4e72": how many hours of the clock per hour where two
+/// curves of degree d can agree.
+fn one_in(r: &Big, d: u64) -> String {
+    let q = r.divrem(&n(d)).expect("d is not 0").0.to_dec();
+    format!("{}.{}e{}", &q[..1], &q[1..2], q.len() - 1)
+}
+
+fn poly_cmd() {
+    let c = c17();
+    let all: Vec<u64> = (0..17).collect();
+    let head: Vec<String> = all.iter().map(u64::to_string).collect();
+    println!("On the 17-hour clock: the line through (1, 2) and (2, 5)");
+    let line = poly::interpolate(&c, &hours_of(&[1, 2]), &hours_of(&[2, 5]));
+    println!(
+        "  {}   (3x - 1, written on the clock: -1 is 16)",
+        line.text(&c)
+    );
+    hour_line("hour", &head);
+    hour_line("line", &values_at(&c, &line, &all));
+
+    println!("A bend through (1, 2), (2, 5) and (3, 10): a helper per hour");
+    let xs = hours_of(&[1, 2, 3]);
+    let helpers: Vec<Poly> = (0..3).map(|j| poly::helper(&c, &xs, j)).collect();
+    for (j, h) in helpers.iter().enumerate() {
+        let at = values_at(&c, h, &[1, 2, 3]).join(" ");
+        println!(
+            "  helper {} = {:<16}  at the hours 1, 2, 3: {at}",
+            j + 1,
+            h.text(&c)
+        );
+    }
+    let mut bend = Poly::default();
+    for (h, y) in helpers.iter().zip([2, 5, 10]) {
+        bend = bend.add(&c, &h.scale(&c, &n(y)));
+    }
+    println!(
+        "  2 * helper 1 + 5 * helper 2 + 10 * helper 3 = {}",
+        bend.text(&c)
+    );
+    hour_line("hour", &head);
+    hour_line("x^2+1", &values_at(&c, &bend, &all));
+    let roots: Vec<String> = all
+        .iter()
+        .filter(|&&h| bend.eval(&c, &n(h)).is_zero())
+        .map(u64::to_string)
+        .collect();
+    println!("  where x^2 + 1 is 0 on this clock: {}", roots.join(" "));
+
+    println!("Two lists that differ in one place: 2 5 10 and 2 5 11");
+    let q = poly::interpolate(&c, &xs, &hours_of(&[2, 5, 11]));
+    println!("  P = {}", bend.text(&c));
+    println!("  Q = {}", q.text(&c));
+    hour_line("hour", &head);
+    hour_line("P", &values_at(&c, &bend, &all));
+    hour_line("Q", &values_at(&c, &q, &all));
+    let same: Vec<u64> = all
+        .iter()
+        .copied()
+        .filter(|&h| bend.eval(&c, &n(h)) == q.eval(&c, &n(h)))
+        .collect();
+    let marks: Vec<String> = all
+        .iter()
+        .map(|h| if same.contains(h) { "=" } else { "" }.to_string())
+        .collect();
+    hour_line("same", &marks);
+    let list: Vec<String> = same.iter().map(u64::to_string).collect();
+    println!(
+        "  they agree at {} of 17 hours: {}",
+        same.len(),
+        list.join(" ")
+    );
+    let diff = q.sub(&c, &bend);
+    println!("  Q - P = {}, which is helper 3", diff.text(&c));
+
+    // Peggy's row 1, and a cheat's with one cell changed
+    let grid = grid_of(PEGGY, 9).expect("the book's grid");
+    let row: Vec<u64> = grid[..9].iter().map(|&d| d as u64).collect();
+    let mut cheat = row.clone();
+    cheat[1] = 7;
+    let text =
+        |r: &[u64]| r.iter().map(u64::to_string).collect::<Vec<_>>().join(" ");
+    println!(
+        "Peggy's row 1, {}, at the hours 1 to 9 (degree 8),",
+        text(&row)
+    );
+    println!("and a cheat's, {}: r1c2 changed from 5 to 7", text(&cheat));
+    let nine = hours_of(&(1..=9).collect::<Vec<u64>>());
+    let agree = |k: &clock::Clock, hours: &[Big]| {
+        let p = poly::interpolate(k, &nine, &hours_of(&row));
+        let q = poly::interpolate(k, &nine, &hours_of(&cheat));
+        hours
+            .iter()
+            .filter(|h| p.eval(k, h) == q.eval(k, h))
+            .map(|h| h.to_dec())
+            .collect::<Vec<String>>()
+    };
+    let on17 = agree(&c, &hours_of(&all));
+    println!(
+        "  on the 17-hour clock they agree at {} of 17 hours: {}",
+        on17.len(),
+        on17.join(" ")
+    );
+    let big = circuit::clock254();
+    let mut rng = Seeded::new(SEED);
+    let tries = 100_000;
+    let random: Vec<Big> = (0..tries)
+        .map(|_| poly::random_hour(&big, &mut rng))
+        .collect();
+    let hits = agree(&big, &random).len();
+    let at_rows = agree(&big, &nine);
+    println!(
+        "  on the 254-bit clock: at {} of the hours 1 to 9 ({}),",
+        at_rows.len(),
+        at_rows.join(" ")
+    );
+    println!(
+        "    and at {hits} of {} random hours (seed {SEED})",
+        commas(tries)
+    );
+
+    println!("A random hour lands where two different curves agree");
+    println!("with a chance of at most (degree) / (hours on the clock):");
+    println!("  degree 2, the 17-hour clock:      2 in 17");
+    let r = &big.n;
+    println!("  degree 8, the 254-bit clock:      1 in {}", one_in(r, 8));
+    println!(
+        "  degree 3,400, the 254-bit clock:  1 in {}",
+        one_in(r, 3400)
+    );
+}
+
+fn qap_cmd(args: &[String]) -> Result<(), String> {
+    match args.first().map(String::as_str) {
+        Some("cubic") if args.len() == 1 => {
+            qap_cubic_cmd();
+            Ok(())
+        }
+        Some("sudoku") => qap_sudoku_cmd(&opts(&args[1..])?),
+        Some("wall") => qap_wall_cmd(&opts(&args[1..])?),
+        _ => Err("usage: mum qap cubic|wall, mum qap sudoku [--trials N] \
+                  [--seed S] [--save FILE]"
+            .to_string()),
+    }
+}
+
+/// The three totals of every row, printed as three lines over the hours.
+fn show_totals(q: &Qap, b: &Builder, p: &Curves) {
+    let k = &q.clock;
+    let [ta, tb, tc] = Qap::totals(&b.r1cs, &b.values);
+    let line = |name: &str, t: &[Big], c: &Poly, letter: &str| {
+        let vals: Vec<String> =
+            t.iter().map(|v| format!("{:>3}", v.to_dec())).collect();
+        println!("  {name:<7}{}   -> {letter} = {}", vals.join(""), c.text(k));
+    };
+    println!("  hour     1  2  3");
+    line("first", &ta, &p.a, "A");
+    line("second", &tb, &p.b, "B");
+    line("third", &tc, &p.c, "C");
+}
+
+fn qap_cubic_cmd() {
+    let c = c17();
+    let all: Vec<u64> = (0..17).collect();
+    let b = circuit::cubic(c.clone(), 3, 35);
+    println!("x^3 + x + 5 = 35 on the 17-hour clock (35 is hour 1), x = 3");
+    show_wires(&b);
+    show_rows(&b);
+    let q = Qap::new(&b.r1cs);
+    let p = q.curves(&b.r1cs, &b.values);
+    println!("Row j sits at the hour j; its three totals become three curves");
+    show_totals(&q, &b, &p);
+    let top = p.a.mul(&c, &p.b).sub(&c, &p.c);
+    println!("  A * B = {}", p.a.mul(&c, &p.b).text(&c));
+    println!("  A * B - C = {}", top.text(&c));
+    println!(
+        "    at the hours 1, 2, 3: {}",
+        values_at(&c, &top, &[1, 2, 3]).join(" ")
+    );
+    println!("Z = (x - 1)(x - 2)(x - 3) = {}", q.z.text(&c));
+    println!(
+        "(A * B - C) / Z: H = {}, remainder {}",
+        p.h.text(&c),
+        p.rest.text(&c)
+    );
+    let pass = |p: &Curves| -> Vec<u64> {
+        all.iter()
+            .copied()
+            .filter(|&s| q.check_at(p, &n(s)))
+            .collect()
+    };
+    println!("Victor checks A(s) * B(s) - C(s) = H(s) * Z(s) at every hour s");
+    println!("  Peggy passes at {} of 17 hours", pass(&p).len());
+
+    let cb = circuit::cubic(c.clone(), 4, 35);
+    let failing = cb.r1cs.failing(&cb.values);
+    let row = &cb.r1cs.rows[failing[0]];
+    println!(
+        "A cheat with x = 4: row {} fails, {}",
+        failing[0] + 1,
+        row_check(&cb.r1cs, row, &cb.values)
+    );
+    show_wires(&cb);
+    let cq = q.curves(&cb.r1cs, &cb.values);
+    show_totals(&q, &cb, &cq);
+    println!(
+        "  (A * B - C) / Z: H = {}, remainder {}",
+        cq.h.text(&c),
+        cq.rest.text(&c)
+    );
+    let hours: Vec<String> = pass(&cq).iter().map(u64::to_string).collect();
+    println!(
+        "  she passes at {} of 17 hours: {}",
+        hours.len(),
+        hours.join(" ")
+    );
+    let mut rng = Seeded::new(SEED);
+    let tries = 17_000;
+    let caught = (0..tries)
+        .filter(|_| !q.check_at(&cq, &n(rng.below(17) as u64)))
+        .count();
+    println!(
+        "  {} random hours: caught {} times = {:.3} (15/17 = {:.3})",
+        commas(tries),
+        commas(caught as u64),
+        caught as f64 / tries as f64,
+        15.0 / 17.0
+    );
+
+    println!("The QAP of this circuit: each wire's own curves (any witness)");
+    println!("  wire  first             second          third");
+    let r = &b.r1cs;
+    for i in 0..r.wires() {
+        let [wa, wb, wc] = q.wire_curves(r, i);
+        println!(
+            "  {:<4}  {:<16}  {:<14}  {}",
+            r.names[i],
+            wa.text(&c),
+            wb.text(&c),
+            wc.text(&c)
+        );
+    }
+    let per: Vec<Poly> = (0..r.wires())
+        .map(|i| q.wire_curves(r, i)[0].clone())
+        .collect();
+    println!(
+        "  1 * one + 1 * out + 3 * x + 9 * x2 + 10 * x3, first curves: {}",
+        q.combine(&per, &b.values).text(&c)
+    );
+}
+
+/// Median, min and max of timings in microseconds, as "12.3 us (min ...".
+fn spread_us(mut us: Vec<f64>) -> String {
+    us.sort_by(f64::total_cmp);
+    let f = |v: f64| {
+        if v >= 100.0 {
+            format!("{v:.0}")
+        } else {
+            format!("{v:.2}")
+        }
+    };
+    format!(
+        "{} us (min {}, max {}, {} runs)",
+        f(us[us.len() / 2]),
+        f(us[0]),
+        f(us[us.len() - 1]),
+        us.len()
+    )
+}
+
+/// Times one job 11 times, `reps` repetitions each: microseconds per
+/// repetition.
+fn time_us(reps: u32, mut job: impl FnMut()) -> String {
+    let runs: Vec<f64> = (0..11)
+        .map(|_| {
+            let t = Instant::now();
+            for _ in 0..reps {
+                job();
+            }
+            t.elapsed().as_secs_f64() * 1e6 / reps as f64
+        })
+        .collect();
+    spread_us(runs)
+}
+
+fn secs(t: Instant) -> String {
+    format!("{:.2} s", t.elapsed().as_secs_f64())
+}
+
+fn deg(p: &Poly) -> String {
+    p.degree()
+        .map_or("none (the curve 0)".to_string(), |d| commas(d as u64))
+}
+
+fn save_qap(
+    path: &str,
+    q: &Qap,
+    b: &Builder,
+    p: &Curves,
+) -> Result<(), String> {
+    let k = &q.clock;
+    let [ta, tb, tc] = Qap::totals(&b.r1cs, &b.values);
+    let mut out = format!(
+        "# Peggy's Sudoku as curves, written by mum {} (chapter 6)\n\
+         clock {}\nrows {}\n",
+        mum::VERSION,
+        k.n.to_dec(),
+        q.rows()
+    );
+    for j in 0..q.rows() {
+        out += &format!(
+            "{} {} {}\n",
+            ta[j].to_hex(),
+            tb[j].to_hex(),
+            tc[j].to_hex()
+        );
+    }
+    for (name, c) in [("A", &p.a), ("B", &p.b), ("C", &p.c), ("H", &p.h)] {
+        out += &format!("{name} {}\n", c.0.len());
+        for v in &c.0 {
+            out += &v.to_hex();
+            out.push('\n');
+        }
+    }
+    if let Some(dir) = std::path::Path::new(path).parent() {
+        std::fs::create_dir_all(dir).map_err(|e| format!("{path}: {e}"))?;
+    }
+    std::fs::write(path, out).map_err(|e| format!("{path}: {e}"))
+}
+
+fn qap_sudoku_cmd(o: &Opts) -> Result<(), String> {
+    let b = book_sudoku(9)?;
+    let r = &b.r1cs;
+    let k = &r.clock;
+    let rows = r.rows.len() as u64;
+    println!(
+        "Peggy's Sudoku: {} rows at the hours 1 to {}, on the 254-bit clock",
+        commas(rows),
+        commas(rows)
+    );
+    let t = Instant::now();
+    let q = Qap::new(r);
+    println!(
+        "  Z = (x - 1)(x - 2)...(x - {}): degree {}, {}",
+        rows,
+        deg(&q.z),
+        secs(t)
+    );
+    println!("Peggy's curves (release build, one run each)");
+    let t = Instant::now();
+    let [a, bb, cc] = q.abc(r, &b.values);
+    println!(
+        "  A, B, C through the row totals: degree {}, {}, {}; {}",
+        deg(&a),
+        deg(&bb),
+        deg(&cc),
+        secs(t)
+    );
+    let t = Instant::now();
+    let top = a.mul(k, &bb).sub(k, &cc);
+    println!("  A * B - C: degree {}; {}", deg(&top), secs(t));
+    let t = Instant::now();
+    let (h, rest) = top.divrem(k, &q.z).expect("Z is not 0");
+    println!(
+        "  divided by Z: H of degree {}, remainder {}; {}",
+        deg(&h),
+        rest.text(k),
+        secs(t)
+    );
+    let p = Curves {
+        a,
+        b: bb,
+        c: cc,
+        h,
+        rest,
+    };
+    let mut rng = Seeded::new(o.seed);
+    let s = poly::random_hour(k, &mut rng);
+    println!(
+        "Victor picks a random hour s = {} (seed {})",
+        dec8(&s),
+        o.seed
+    );
+    let (left, right) = q.sides_at(&p, &s);
+    println!("  A(s) * B(s) - C(s) = {}", dec8(&left));
+    println!("  H(s) * Z(s)        = {}", dec8(&right));
+    println!(
+        "  equal, degrees within bounds: {}",
+        if q.check_at(&p, &s) {
+            "Victor accepts"
+        } else {
+            "REJECTED"
+        }
+    );
+    let five = [&p.a, &p.b, &p.c, &p.h, &q.z].map(|c| c.eval(k, &s));
+    println!("Victor's time on this machine (release build):");
+    println!(
+        "  the 5 curves at s:        {}",
+        time_us(1, || {
+            let _ = q.sides_at(&p, &s);
+        })
+    );
+    println!(
+        "  the check on 5 numbers:   {}",
+        time_us(10_000, || {
+            let l = k.sub(&k.mul(&five[0], &five[1]), &five[2]);
+            assert_eq!(l, k.mul(&five[3], &five[4]));
+        })
+    );
+    println!(
+        "  the 1,701 rows one by one: {}",
+        time_us(1, || assert!(r.failing(&b.values).is_empty()))
+    );
+    if let Some(path) = &o.save {
+        save_qap(path, &q, &b, &p)?;
+        println!("Saved for the referee: {path}");
+    }
+
+    let puzzle = grid_of(PUZZLE, 9)?;
+    let stuck = circuit::sudoku(9, &puzzle, &grid_of(STUCK, 9)?);
+    let failing = stuck.r1cs.failing(&stuck.values);
+    println!(
+        "Chapter 1's stuck grid: {} rows fail ({})",
+        failing.len(),
+        failing
+            .iter()
+            .map(|f| format!("row {}", commas(*f as u64 + 1)))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    let cp = q.curves(&stuck.r1cs, &stuck.values);
+    println!(
+        "  (A * B - C) / Z leaves a remainder of degree {}",
+        deg(&cp.rest)
+    );
+    let tries = o.trials.unwrap_or(1000);
+    let caught = (0..tries)
+        .filter(|_| !q.check_at(&cp, &poly::random_hour(k, &mut rng)))
+        .count() as u64;
+    println!(
+        "  Victor's random hours: caught at {} of {}",
+        commas(caught),
+        commas(tries)
+    );
+    let at_rows = (1..=rows).filter(|&j| q.check_at(&cp, &n(j))).count();
+    println!(
+        "  at the row hours she passes {} of {}: the rows that hold",
+        commas(at_rows as u64),
+        commas(rows)
+    );
+
+    println!("The QAP, counted (each hour is 32 bytes)");
+    let coeffs = |c: &Poly| c.0.len() as u64;
+    println!(
+        "  Z: degree {}, {} coefficients, {} bytes (every 9-by-9 puzzle)",
+        deg(&q.z),
+        commas(coeffs(&q.z)),
+        commas(coeffs(&q.z) * 32)
+    );
+    let [na, nb, nc] = Qap::nonzero_wire_curves(r);
+    let total = (na + nb + nc) as u64;
+    println!(
+        "  the circuit's own curves: {} wires * 3 = {}",
+        commas(r.wires() as u64),
+        commas(3 * r.wires() as u64),
+    );
+    println!(
+        "    not 0: {} first + {} second + {} third = {}",
+        commas(na as u64),
+        commas(nb as u64),
+        commas(nc as u64),
+        commas(total)
+    );
+    println!(
+        "    each {} coefficients: {} * {} * 32 = {} bytes",
+        commas(rows),
+        commas(total),
+        commas(rows),
+        commas(total * rows * 32)
+    );
+    let peggy = coeffs(&p.a) + coeffs(&p.b) + coeffs(&p.c) + coeffs(&p.h);
+    println!(
+        "  Peggy's A, B, C, H: {} + {} + {} + {} = {} coefficients",
+        commas(coeffs(&p.a)),
+        commas(coeffs(&p.b)),
+        commas(coeffs(&p.c)),
+        commas(coeffs(&p.h)),
+        commas(peggy),
+    );
+    println!("    {} * 32 = {} bytes", commas(peggy), commas(peggy * 32));
+    println!(
+        "  her witness, for comparison: {} * 32 = {} bytes",
+        commas(r.wires() as u64),
+        commas(r.wires() as u64 * 32)
+    );
+    if caught != tries || !p.rest.is_zero() {
+        return Err("the one-point check misbehaved".into());
+    }
+    Ok(())
+}
+
+fn qap_wall_cmd(o: &Opts) -> Result<(), String> {
+    let puzzle = grid_of(PUZZLE, 9)?;
+    let stuck = circuit::sudoku(9, &puzzle, &grid_of(STUCK, 9)?);
+    let r = &stuck.r1cs;
+    let k = &r.clock;
+    let q = Qap::new(r);
+    let mut rng = Seeded::new(o.seed);
+    let s = poly::random_hour(k, &mut rng);
+    println!(
+        "1. A cheat who knows Victor's hour s = {} in advance",
+        dec8(&s)
+    );
+    println!("  her grid: chapter 1's stuck grid, 2 rows fail");
+    let [a, b, c] = q.abc(r, &stuck.values);
+    let top = a.mul(k, &b).sub(k, &c);
+    let (_, rest) = top.divrem(k, &q.z).expect("Z is not 0");
+    println!(
+        "  A * B - C divided by Z leaves a remainder of degree {}",
+        deg(&rest)
+    );
+    let at = |p: &Poly| p.eval(k, &s);
+    let want = k.sub(&k.mul(&at(&a), &at(&b)), &at(&c));
+    let one_number = k.div(&want, &at(&q.z)).expect("Z(s) is not 0");
+    println!("  she sends H = (A(s) * B(s) - C(s)) / Z(s), one number:");
+    println!("    H = {}, a curve of degree 0", dec8(&one_number));
+    let forged = Curves {
+        a,
+        b,
+        c,
+        h: Poly::new(vec![one_number]),
+        rest: Poly::default(),
+    };
+    println!(
+        "  Victor checks at s: {}",
+        if q.check_at(&forged, &s) {
+            "accepted"
+        } else {
+            "rejected"
+        }
+    );
+    let tries = o.trials.unwrap_or(1000);
+    let caught = (0..tries)
+        .filter(|_| !q.check_at(&forged, &poly::random_hour(k, &mut rng)))
+        .count() as u64;
+    println!(
+        "  at {} other random hours: caught {} times",
+        commas(tries),
+        commas(caught)
+    );
+
+    println!("2. Victor, holding Peggy's curve A, reads her grid off it");
+    let b = book_sudoku(9)?;
+    let [ta, _, _] = Qap::totals(&b.r1cs, &b.values);
+    let a = poly::interpolate(k, &q.hours, &ta);
+    println!("  cell i's first range row is row 8i + 1; its first total is");
+    println!("  (digit - 1), so the digit is A(8i + 1) + 1:");
+    let peggy = grid_of(PEGGY, 9)?;
+    let mut right = 0;
+    for row in 0..9 {
+        let digits: Vec<String> = (0..9)
+            .map(|col| {
+                let i = (row * 9 + col) as u64;
+                let d = k.add(&a.eval(k, &n(8 * i + 1)), &n(1));
+                if d == n(peggy[row * 9 + col] as u64) {
+                    right += 1;
+                }
+                d.to_dec()
+            })
+            .collect();
+        println!("    {}", digits.join(" "));
+    }
+    println!("  {right} of 81 digits equal Peggy's grid");
     Ok(())
 }

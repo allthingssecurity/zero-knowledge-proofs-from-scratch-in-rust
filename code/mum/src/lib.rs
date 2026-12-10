@@ -15,6 +15,8 @@ pub mod clock;
 pub mod colouring;
 pub mod commit;
 pub mod login;
+pub mod poly;
+pub mod qap;
 pub mod r1cs;
 pub mod schnorr;
 pub mod seeded;
