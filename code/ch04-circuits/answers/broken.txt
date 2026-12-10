@@ -1,0 +1,5 @@
+# Exercise 2: the two broken witnesses.
+# (a) the wire that holds a wrong value
+t3
+# (b) the left side of the row that catches the cheat: t3 * (x - 7)
+720

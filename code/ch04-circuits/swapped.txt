@@ -1,0 +1,12 @@
+# A solved Sudoku, but not Peggy's puzzle: her grid with every 1 and
+# every 2 swapped. Every row, column and box still holds 1 to 9; five
+# givens (three 1s and two 2s) disagree.
+753891462
+891426573
+264735891
+175249638
+346587129
+982613745
+419368257
+528974316
+637152984

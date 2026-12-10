@@ -1,0 +1,11 @@
+# Peggy's grid with one cell left empty: r5c5 (row 5, column 5), which
+# the puzzle leaves empty too. An empty cell counts as 0.
+753892461
+892416573
+164735892
+275149638
+3465.7219
+981623745
+429368157
+518974326
+637251984

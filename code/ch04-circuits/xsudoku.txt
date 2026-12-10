@@ -1,0 +1,11 @@
+# A diagonal Sudoku for "Your turn": besides the 27 usual groups,
+# both long diagonals must hold 1 to 9. 28 given digits, . for empty.
+..39....5
+.......19
+..95.83..
+.7.6.....
+..8.4....
+2.6....4.
+43.2..8.1
+....8.4..
+6.1.745..

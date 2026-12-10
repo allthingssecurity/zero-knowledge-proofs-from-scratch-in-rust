@@ -1,0 +1,10 @@
+# Exercise 1: "I know x and y with x * y = 91, and x is one of 2 to 7".
+# Wires, in this order: one n x y t0 t1 t2 t3. One row per line:
+# the weights of a | the weights of b | the weights of c.
+#  one n x y t0 t1 t2 t3
+     0  0 1 0  0  0  0  0 |  0 0 0 1 0 0 0 0 |  0 1 0 0 0 0 0 0
+    -2  0 1 0  0  0  0  0 | -3 0 1 0 0 0 0 0 |  0 0 0 0 1 0 0 0
+     0  0 0 0  1  0  0  0 | -4 0 1 0 0 0 0 0 |  0 0 0 0 0 1 0 0
+     0  0 0 0  0  1  0  0 | -5 0 1 0 0 0 0 0 |  0 0 0 0 0 0 1 0
+     0  0 0 0  0  0  1  0 | -6 0 1 0 0 0 0 0 |  0 0 0 0 0 0 0 1
+     0  0 0 0  0  0  0  1 | -7 0 1 0 0 0 0 0 |  0 0 0 0 0 0 0 0

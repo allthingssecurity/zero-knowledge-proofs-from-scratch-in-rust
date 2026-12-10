@@ -9,13 +9,19 @@
 //!   mum forge [--seed S]
 //!   mum login [--seed S]
 //!   mum proof [--repeat N] [--seed S] [--save FILE]
+//!   mum circuit cubic|sudoku|wrong|anatomy
+//!   mum circuit input cubic|4|9 FILE.json
+//!   mum circuit compare cubic|4|9 PATH (circom's PATH.r1cs, .wtns, .sym)
 
 use mum::cards::{self, Layout};
 use mum::cave;
+use mum::circom;
+use mum::circuit::{self, Builder};
 use mum::clock::{self, Setting};
 use mum::colouring::{self, Challenge, Map, Round};
 use mum::commit::{self, hex};
 use mum::login::{self, Server};
+use mum::r1cs::{R1cs, Row, Sum};
 use mum::schnorr::{self, About, Hashing, Proof};
 use mum::seeded::Seeded;
 use mum::sudoku::{Grid, units_of};
@@ -38,6 +44,8 @@ const NEVADA_CHEAT: &str =
     include_str!("../../ch02-envelopes/nevada-cheat.txt");
 const MINI: &str = include_str!("../../ch02-envelopes/mini.txt");
 const MINI_PEGGY: &str = include_str!("../../ch02-envelopes/mini-peggy.txt");
+const SWAPPED: &str = include_str!("../../ch04-circuits/swapped.txt");
+const UNFINISHED: &str = include_str!("../../ch04-circuits/unfinished.txt");
 
 struct Opts {
     rounds: usize,
@@ -65,8 +73,10 @@ fn main() {
         Some("forge") => opts(&args[1..]).map(|o| forge_cmd(&o)),
         Some("login") => opts(&args[1..]).map(|o| login_cmd(&o)),
         Some("proof") => opts(&args[1..]).and_then(|o| proof_cmd(&o)),
+        Some("circuit") => circuit_cmd(&args[1..]),
         _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
-                  schnorr|forge|login|proof [--rounds N] [--trials N] \
+                  schnorr|forge|login|proof|circuit [--rounds N] \
+                  [--trials N] \
                   [--fake N] [--repeat N] [--seed S] [--save FILE]"
             .to_string()),
     };
@@ -1319,5 +1329,451 @@ fn proof_cmd(o: &Opts) -> Result<(), String> {
     println!("  prove         {}", spread(prove_ms));
     println!("  verify        {}", spread(verify_ms));
     println!("  verify short  {}", spread(short_ms));
+    Ok(())
+}
+
+// ---- Chapter 4: circuits ----
+
+fn circuit_cmd(args: &[String]) -> Result<(), String> {
+    let arg = |i: usize| args.get(i).map(String::as_str);
+    match (arg(0), arg(1), arg(2)) {
+        (Some("cubic"), None, None) => {
+            cubic_cmd();
+            Ok(())
+        }
+        (Some("sudoku"), None, None) => sudoku_circuit_cmd(),
+        (Some("wrong"), None, None) => wrong_cmd(),
+        (Some("anatomy"), None, None) => anatomy_cmd(),
+        (Some("input"), Some(which), Some(file)) => input_cmd(which, file),
+        (Some("compare"), Some(which), Some(path)) => compare_cmd(which, path),
+        _ => Err("usage: mum circuit cubic|sudoku|wrong|anatomy, \
+                  mum circuit input cubic|4|9 FILE, \
+                  mum circuit compare cubic|4|9 PATH"
+            .to_string()),
+    }
+}
+
+/// An hour, as a person would write it: on the 254-bit clock, an hour
+/// just below the top is a negative number (r - 6 is -6), and a long
+/// number is cut to its first 8 digits.
+fn num(clock: &clock::Clock, v: &Big) -> String {
+    let n = &clock.n;
+    let (minus, v) = if n.bits() > 64 && v.add(v) > *n {
+        ("-", n.sub(v).expect("v is an hour"))
+    } else {
+        ("", v.clone())
+    };
+    let d = v.to_dec();
+    if d.len() > 20 {
+        format!("{minus}{}...", &d[..8])
+    } else {
+        format!("{minus}{d}")
+    }
+}
+
+/// A sum as text: "x3 + x + 5", "cell[0] - 1", "0".
+fn sum_text(r: &R1cs, s: &Sum) -> String {
+    let mut out = String::new();
+    for (w, weight) in &s.0 {
+        let k = num(&r.clock, weight);
+        let (neg, k) = match k.strip_prefix('-') {
+            Some(k) => (true, k.to_string()),
+            None => (false, k),
+        };
+        let term = match (*w, k.as_str()) {
+            (0, _) => k.clone(),
+            (_, "1") => r.names[*w].clone(),
+            _ => format!("{k} {}", r.names[*w]),
+        };
+        if out.is_empty() {
+            out = if neg { format!("-{term}") } else { term };
+        } else {
+            out += &format!(" {} {term}", if neg { "-" } else { "+" });
+        }
+    }
+    if out.is_empty() { "0".to_string() } else { out }
+}
+
+fn row_text(r: &R1cs, row: &Row) -> String {
+    format!(
+        "({}) * ({}) = ({})",
+        sum_text(r, &row.a),
+        sum_text(r, &row.b),
+        sum_text(r, &row.c)
+    )
+}
+
+/// "3 x 3 = 9  holds", or "73 x 1 = 73, not 35  FAILS".
+fn row_check(r: &R1cs, row: &Row, w: &[Big]) -> String {
+    let [a, b, c] = r.sides(row, w);
+    let prod = r.clock.mul(&a, &b);
+    let n = |v: &Big| num(&r.clock, v);
+    if prod == c {
+        format!("{} * {} = {}  holds", n(&a), n(&b), n(&prod))
+    } else {
+        let (a, b, p, c) = (n(&a), n(&b), n(&prod), n(&c));
+        format!("{a} * {b} = {p}, not {c}  FAILS")
+    }
+}
+
+fn show_wires(b: &Builder) {
+    let r = &b.r1cs;
+    let vals: Vec<String> = b.values.iter().map(|v| num(&r.clock, v)).collect();
+    let widths: Vec<usize> = (0..r.wires())
+        .map(|i| r.names[i].len().max(vals[i].len()))
+        .collect();
+    let line = |cells: &[String]| {
+        let parts: Vec<String> = cells
+            .iter()
+            .zip(&widths)
+            .map(|(c, w)| format!("{c:>w$}"))
+            .collect();
+        parts.join("  ")
+    };
+    println!("  wires   {}", line(&r.names));
+    println!("  values  {}", line(&vals));
+}
+
+fn show_rows(b: &Builder) {
+    let r = &b.r1cs;
+    let texts: Vec<String> =
+        r.rows.iter().map(|row| row_text(r, row)).collect();
+    let w = texts.iter().map(String::len).max().unwrap_or(0);
+    for (i, (row, t)) in r.rows.iter().zip(&texts).enumerate() {
+        println!("  row {}  {t:<w$}  {}", i + 1, row_check(r, row, &b.values));
+    }
+}
+
+fn cubic_cmd() {
+    println!("x^3 + x + 5 = 35, and Peggy's x is 3");
+    println!("On the 23-hour clock (35 = 23 + 12, so 35 is hour 12 there)");
+    let b = circuit::cubic(clock::Clock::new(Big::from_u64(23)), 3, 35);
+    show_wires(&b);
+    show_rows(&b);
+    println!("On the 254-bit clock (nothing wraps)");
+    let b = circuit::cubic(circuit::clock254(), 3, 35);
+    show_wires(&b);
+    show_rows(&b);
+    println!("A cheat who does not know x tries x = 4");
+    let mut b = circuit::cubic(circuit::clock254(), 4, 35);
+    show_wires(&b);
+    show_rows(&b);
+    println!("She writes 27 into x3 to rescue row 3");
+    b.values[4] = Big::from_u64(27);
+    show_wires(&b);
+    show_rows(&b);
+}
+
+fn grid_of(text: &str, n: usize) -> Result<Vec<u8>, String> {
+    circuit::read_grid(text, n)
+}
+
+/// The book's two Sudoku circuits with Peggy's grids.
+fn book_sudoku(n: usize) -> Result<Builder, String> {
+    let (puzzle, peggy) = if n == 4 {
+        (MINI, MINI_PEGGY)
+    } else {
+        (PUZZLE, PEGGY)
+    };
+    Ok(circuit::sudoku(
+        n,
+        &grid_of(puzzle, n)?,
+        &grid_of(peggy, n)?,
+    ))
+}
+
+fn sudoku_circuit_cmd() -> Result<(), String> {
+    for (n, files) in [
+        (4, "mini.txt, Peggy's mini-peggy.txt"),
+        (9, "sudoku.txt, Peggy's peggy.txt"),
+    ] {
+        let b = book_sudoku(n)?;
+        let r = &b.r1cs;
+        let cells = n * n;
+        let pairs = n * (n - 1) / 2;
+        println!("The {n}-by-{n} Sudoku circuit ({files})");
+        let line = |what: &str, how: String, count: usize| {
+            println!("  {what:<15}{how:<26}= {:>5}", commas(count as u64));
+        };
+        line(
+            "range checks",
+            format!("{cells} cells * {} rows", n - 1),
+            cells * (n - 1),
+        );
+        line(
+            "all different",
+            format!("{} groups * {pairs} pairs", 3 * n),
+            3 * n * pairs,
+        );
+        line("givens", format!("{cells} cells * 1 row"), cells);
+        let private = r.wires() - 1 - r.public;
+        println!(
+            "  rows: {}   wires: {} (1 one, {} public, {} private)",
+            commas(r.rows.len() as u64),
+            commas(r.wires() as u64),
+            r.public,
+            commas(private as u64)
+        );
+        if n == 4 {
+            println!("  one row of each kind, as mum wrote them:");
+            let pick = [0, 3 * cells, r.rows.len() - cells];
+            for i in pick {
+                let row = &r.rows[i];
+                println!("    row {:>3}  {}", i + 1, row_text(r, row));
+                println!("             {}", row.what);
+            }
+        }
+        let bad = r.failing(&b.values);
+        println!(
+            "  Peggy's grid: {} of {} rows hold",
+            commas((r.rows.len() - bad.len()) as u64),
+            commas(r.rows.len() as u64)
+        );
+    }
+    Ok(())
+}
+
+fn show_failing(b: &Builder) {
+    let r = &b.r1cs;
+    let bad = r.failing(&b.values);
+    println!(
+        "  {} of {} rows hold; {} {}:",
+        commas((r.rows.len() - bad.len()) as u64),
+        commas(r.rows.len() as u64),
+        bad.len(),
+        if bad.len() == 1 { "fails" } else { "fail" }
+    );
+    for i in bad {
+        let row = &r.rows[i];
+        println!("  row {:<5} {}", commas(i as u64 + 1), row.what);
+        println!("            {}", row_text(r, row));
+        println!("            {}", row_check(r, row, &b.values));
+    }
+}
+
+fn wrong_cmd() -> Result<(), String> {
+    let puzzle = grid_of(PUZZLE, 9)?;
+    for (title, text) in [
+        ("1. Chapter 1's stuck grid (ch01-cave/stuck.txt)", STUCK),
+        (
+            "2. A solved grid for another puzzle: every 1 and 2 swapped \
+             (ch04-circuits/swapped.txt)",
+            SWAPPED,
+        ),
+        (
+            "3. Peggy's grid with r5c5 left empty \
+             (ch04-circuits/unfinished.txt)",
+            UNFINISHED,
+        ),
+    ] {
+        println!("{title}");
+        show_failing(&circuit::sudoku(9, &puzzle, &grid_of(text, 9)?));
+    }
+    Ok(())
+}
+
+/// How many rows fail after one wire value is changed.
+fn fails_after(b: &Builder, wire: usize, value: Big) -> usize {
+    let mut w = b.values.clone();
+    w[wire] = value;
+    b.r1cs.failing(&w).len()
+}
+
+fn anatomy_cmd() -> Result<(), String> {
+    let b = book_sudoku(9)?;
+    let r = &b.r1cs;
+    let count =
+        |prefix: &str| r.names.iter().filter(|n| n.starts_with(prefix)).count();
+    let (puzzle, cells) = (count("puzzle["), count("cell["));
+    let (helpers, inverses) = (count("t["), count("inv["));
+    let bytes = r.clock.n.bits().div_ceil(8);
+    println!("The 9-by-9 Sudoku circuit, laid out");
+    println!(
+        "  rows  {}  (weights that are not 0: {})",
+        commas(r.rows.len() as u64),
+        commas(r.weights() as u64)
+    );
+    println!("  wires {}", commas(r.wires() as u64));
+    let line = |what: &str, k: usize, who: &str| {
+        println!("    {what:<28}{:>5}  {who}", commas(k as u64));
+    };
+    line("wire 0, the number 1", 1, "public");
+    line("the puzzle (0 = empty)", puzzle, "public");
+    line("Peggy's digits", cells, "private");
+    line("range-check helpers", helpers, "private");
+    line("inverses", inverses, "private");
+    println!(
+        "  each value: an hour below r ({} bits), {bytes} bytes",
+        r.clock.n.bits()
+    );
+    let total = r.wires() * bytes;
+    let public = (1 + r.public) * bytes;
+    println!(
+        "  the witness: {} * {bytes} = {} bytes ({:.1} KiB)",
+        commas(r.wires() as u64),
+        commas(total as u64),
+        total as f64 / 1024.0
+    );
+    println!(
+        "    Victor knows {} * {bytes} = {} bytes; Peggy's alone: {} * {bytes} = {} bytes",
+        1 + r.public,
+        commas(public as u64),
+        commas((r.wires() - 1 - r.public) as u64),
+        commas((total - public) as u64)
+    );
+    let biggest = |prefix: &str| {
+        (0..r.wires())
+            .filter(|&i| r.names[i].starts_with(prefix))
+            .map(|i| b.values[i].bits())
+            .max()
+            .unwrap_or(0)
+    };
+    println!(
+        "  the largest value, in bits: digits {}, helpers {}, inverses {}",
+        biggest("cell["),
+        biggest("t["),
+        biggest("inv[")
+    );
+    let at = |name: &str| r.names.iter().position(|n| n == name).expect("wire");
+    let two = r.clock.inv(&Big::from_u64(2)).expect("2 has an inverse");
+    println!("    (1/2 on this clock is {})", two.to_dec());
+    println!("Change one value, and Victor's check says:");
+    let n = |v: u64| Big::from_u64(v);
+    let r1c1 = at("cell[0]");
+    for (what, wire, value) in [
+        ("nothing changed", 0, n(1)),
+        ("Peggy's r1c1, 7 -> 8", r1c1, n(8)),
+        ("one range helper, t[0][0]", at("t[0][0]"), n(1)),
+        ("one inverse, inv[0][0]", at("inv[0][0]"), n(1)),
+        ("a given, puzzle[2], 3 -> 4", at("puzzle[2]"), n(4)),
+        ("wire 0, the 1, -> 2", 0, n(2)),
+    ] {
+        let k = fails_after(&b, wire, value);
+        let rows = if k == 1 { "row fails" } else { "rows fail" };
+        println!("  {what:<30} {} {rows}", commas(k as u64));
+    }
+    Ok(())
+}
+
+/// mum's circuit for `which` (cubic, 4 or 9) with Peggy's input.
+fn book_circuit(which: &str) -> Result<Builder, String> {
+    match which {
+        "cubic" => Ok(circuit::cubic(circuit::clock254(), 3, 35)),
+        "4" => book_sudoku(4),
+        "9" => book_sudoku(9),
+        _ => Err(format!("{which}: expected cubic, 4 or 9")),
+    }
+}
+
+/// circom's input file for Peggy's witness: every input signal by name.
+fn input_cmd(which: &str, file: &str) -> Result<(), String> {
+    let b = book_circuit(which)?;
+    let r = &b.r1cs;
+    let text = if which == "cubic" {
+        "{\"x\": \"3\"}\n".to_string()
+    } else {
+        let list = |p: &str| {
+            let v: Vec<String> = (0..r.wires())
+                .filter(|&i| r.names[i].starts_with(p))
+                .map(|i| format!("\"{}\"", b.values[i].to_dec()))
+                .collect();
+            v.join(", ")
+        };
+        format!(
+            "{{\"puzzle\": [{}],\n \"cell\": [{}]}}\n",
+            list("puzzle["),
+            list("cell[")
+        )
+    };
+    std::fs::write(file, text).map_err(|e| format!("{file}: {e}"))
+}
+
+fn read(path: &str) -> Result<Vec<u8>, String> {
+    std::fs::read(path).map_err(|e| format!("{path}: {e}"))
+}
+
+fn compare_cmd(which: &str, path: &str) -> Result<(), String> {
+    let b = book_circuit(which)?;
+    let mine = &b.r1cs;
+    let base = path.rsplit('/').next().unwrap_or(path);
+    let theirs = circom::read_r1cs(&read(&format!("{path}.r1cs"))?, base)?;
+    let (prime, witness) =
+        circom::read_wtns(&read(&format!("{path}.wtns"))?, base)?;
+    let sym = read(&format!("{path}.sym"))?;
+    let names = circom::read_sym(&String::from_utf8_lossy(&sym))?;
+    println!("circom's {base}.r1cs and mum's circuit");
+    let same = |ok: bool| if ok { "the same" } else { "DIFFERENT" };
+    println!(
+        "  prime:          {}",
+        same(theirs.prime == mine.clock.n && prime == mine.clock.n)
+    );
+    let row = |what: &str, c: usize, m: usize| {
+        let mark = if c == m { "" } else { "  DIFFERENT" };
+        println!(
+            "  {what:<15} circom {:>5}   mum {:>5}{mark}",
+            commas(c as u64),
+            commas(m as u64)
+        );
+    };
+    row("rows:", theirs.r1cs.rows.len(), mine.rows.len());
+    row("wires:", theirs.wires, mine.wires());
+    row(
+        "public:",
+        theirs.public_outputs + theirs.public_inputs,
+        mine.public,
+    );
+    // circom's witness, put in mum's wire order by name
+    let mut by_name = vec![Big::from_u64(1)];
+    for name in &mine.names[1..] {
+        let w = names
+            .get(name)
+            .ok_or(format!("circom has no wire {name}"))?;
+        by_name.push(witness.get(*w).ok_or("witness too short")?.clone());
+    }
+    let equal = (0..mine.wires())
+        .filter(|&i| by_name[i] == b.values[i])
+        .count();
+    let in_order = witness.len() == b.values.len() && witness == b.values;
+    println!("circom's witness ({base}.wtns) for Peggy's input");
+    println!(
+        "  {} values; by name, equal to mum's: {} of {}{}",
+        commas(witness.len() as u64),
+        commas(equal as u64),
+        commas(mine.wires() as u64),
+        if in_order {
+            " (and in the same order)"
+        } else {
+            ""
+        }
+    );
+    let verdict = |bad: Vec<usize>, total: usize| {
+        if bad.is_empty() {
+            format!("all {} hold", commas(total as u64))
+        } else {
+            format!("{} of {} FAIL", bad.len(), commas(total as u64))
+        }
+    };
+    println!(
+        "  mum's rows on circom's witness:   {}",
+        verdict(mine.failing(&by_name), mine.rows.len())
+    );
+    // mum's witness, put in circom's wire order by name
+    let mut theirs_order = vec![Big::zero(); theirs.wires];
+    theirs_order[0] = Big::from_u64(1);
+    for (i, name) in mine.names.iter().enumerate().skip(1) {
+        theirs_order[names[name]] = b.values[i].clone();
+    }
+    let n = theirs.r1cs.rows.len();
+    println!(
+        "  circom's rows on mum's witness:   {}",
+        verdict(theirs.r1cs.failing(&theirs_order), n)
+    );
+    if equal != mine.wires()
+        || !mine.failing(&by_name).is_empty()
+        || !theirs.r1cs.failing(&theirs_order).is_empty()
+        || theirs.r1cs.rows.len() != mine.rows.len()
+    {
+        return Err("circom and mum disagree".into());
+    }
     Ok(())
 }

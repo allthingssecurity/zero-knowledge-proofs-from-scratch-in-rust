@@ -1,0 +1,11 @@
+# A solution of xsudoku.txt: every row, column, box and both
+# diagonals hold 1 to 9.
+143962785
+852437619
+769518324
+374629158
+598741236
+216853947
+437295861
+925186473
+681374592

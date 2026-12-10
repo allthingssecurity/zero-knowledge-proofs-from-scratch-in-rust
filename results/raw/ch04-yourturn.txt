@@ -1,0 +1,22 @@
+# cargo run -q --release --example ch04_yourturn (the answers)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+1. Rows for x * y = 91 with x one of 2 to 7. Wires:
+   one n x y t0 t1 t2 t3
+   Peggy's values: 1, 91, 7, 13, and the four helpers you work out
+   write them in a file, then: -- rows FILE
+2. Two broken witnesses for the same wires:
+   (a) [1, 91, 7, 13, 20, 60, 120, 100]: which wire is wrong? -- broken a WIRE
+   (b) [1, 91, 1, 91, 2, -6, 24, -120]: the failing row's left side? -- broken b N
+3. Your diagonal rule (my_rule)
+  rows added: 0 (1,701 before)
+  a diagonal Sudoku (xsudoku-solution.txt): 0 rows fail
+  Peggy's grid, whose diagonals repeat digits: 0 rows fail
+  no rows yet: write my_rule
+right: 6 rows; Peggy's witness passes them all, and the cheats x = 1, 91 and 13, and x = 7 with y = 12, each fail one
+right: t2 * (x - 6) = 120 * 1 = 120, but t3 holds 100, so the row that defines t3 fails
+right: t3 * (x - 7) = -120 * -6 = 720, not 0: x = 1 is not one of 2 to 7
+The answer's rule (answers/diagonal.rs)
+  rows added: 72 (1,701 before)
+  a diagonal Sudoku (xsudoku-solution.txt): 0 rows fail
+  Peggy's grid, whose diagonals repeat digits: 6 rows fail
+  right: the diagonal grid passes and Peggy's is caught

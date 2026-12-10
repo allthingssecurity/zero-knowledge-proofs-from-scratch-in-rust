@@ -1,0 +1,32 @@
+# cargo run -q --release -- circuit wrong
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+1. Chapter 1's stuck grid (ch01-cave/stuck.txt)
+  1,699 of 1,701 rows hold; 2 fail:
+  row 656   row 1: r1c1 and r1c9 differ
+            (cell[0] - cell[8]) * (inv[0][7]) = (1)
+            0 * 0 = 0, not 1  FAILS
+  row 700   row 2: r2c3 and r2c4 differ
+            (cell[11] - cell[12]) * (inv[1][15]) = (1)
+            0 * 0 = 0, not 1  FAILS
+2. A solved grid for another puzzle: every 1 and 2 swapped (ch04-circuits/swapped.txt)
+  1,696 of 1,701 rows hold; 5 fail:
+  row 1,647 r3c9 agrees with the puzzle
+            (puzzle[26]) * (cell[26] - puzzle[26]) = (0)
+            2 * -1 = -2, not 0  FAILS
+  row 1,651 r4c4 agrees with the puzzle
+            (puzzle[30]) * (cell[30] - puzzle[30]) = (0)
+            1 * 1 = 1, not 0  FAILS
+  row 1,664 r5c8 agrees with the puzzle
+            (puzzle[43]) * (cell[43] - puzzle[43]) = (0)
+            1 * 1 = 1, not 0  FAILS
+  row 1,668 r6c3 agrees with the puzzle
+            (puzzle[47]) * (cell[47] - puzzle[47]) = (0)
+            1 * 1 = 1, not 0  FAILS
+  row 1,676 r7c2 agrees with the puzzle
+            (puzzle[55]) * (cell[55] - puzzle[55]) = (0)
+            2 * -1 = -2, not 0  FAILS
+3. Peggy's grid with r5c5 left empty (ch04-circuits/unfinished.txt)
+  1,700 of 1,701 rows hold; 1 fails:
+  row 328   r5c5 holds 1 to 9: step 8 of 8
+            (t[40][6]) * (cell[40] - 9) = (0)
+            40320 * -9 = -362880, not 0  FAILS

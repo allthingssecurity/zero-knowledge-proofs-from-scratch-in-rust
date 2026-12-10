@@ -1,0 +1,56 @@
+# sh ch04-circuits/circom.sh (circom compiler 2.2.3, node v22.16.0)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+== cubic.circom
+template instances: 1
+non-linear constraints: 2
+linear constraints: 1
+public inputs: 0
+private inputs: 1
+public outputs: 1
+wires: 5
+labels: 5
+circom's cubic.r1cs and mum's circuit
+  prime:          the same
+  rows:           circom     3   mum     3
+  wires:          circom     5   mum     5
+  public:         circom     1   mum     1
+circom's witness (cubic.wtns) for Peggy's input
+  5 values; by name, equal to mum's: 5 of 5 (and in the same order)
+  mum's rows on circom's witness:   all 3 hold
+  circom's rows on mum's witness:   all 3 hold
+== sudoku4.circom
+template instances: 1
+non-linear constraints: 136
+linear constraints: 0
+public inputs: 16
+private inputs: 16
+public outputs: 0
+wires: 137
+labels: 137
+circom's sudoku4.r1cs and mum's circuit
+  prime:          the same
+  rows:           circom   136   mum   136
+  wires:          circom   137   mum   137
+  public:         circom    16   mum    16
+circom's witness (sudoku4.wtns) for Peggy's input
+  137 values; by name, equal to mum's: 137 of 137 (and in the same order)
+  mum's rows on circom's witness:   all 136 hold
+  circom's rows on mum's witness:   all 136 hold
+== sudoku9.circom
+template instances: 1
+non-linear constraints: 1701
+linear constraints: 0
+public inputs: 81
+private inputs: 81
+public outputs: 0
+wires: 1702
+labels: 1702
+circom's sudoku9.r1cs and mum's circuit
+  prime:          the same
+  rows:           circom 1,701   mum 1,701
+  wires:          circom 1,702   mum 1,702
+  public:         circom    81   mum    81
+circom's witness (sudoku9.wtns) for Peggy's input
+  1,702 values; by name, equal to mum's: 1,702 of 1,702 (and in the same order)
+  mum's rows on circom's witness:   all 1,701 hold
+  circom's rows on mum's witness:   all 1,701 hold
