@@ -1,0 +1,5 @@
+# referee: cargo test --test ch12_kzg (arkworks 0.6.0)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+test arkworks_agrees_on_commit_open_check ... ok
+test arkworks_agrees_on_one_receipt_for_three_curves ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.63s

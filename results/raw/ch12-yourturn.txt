@@ -1,0 +1,4 @@
+# cargo run -q --release --example ch12_yourturn (as shipped, then the answers)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+not yet: 2a: give your curve at least four coefficients
+2 right: your curve of degree 3 opened at three hours, and your check catches three wrong claims

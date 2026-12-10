@@ -1,0 +1,10 @@
+# python3 ch12-kzg/byhand.py --referee lab/out/ch12/kzg-open.txt lab/ptau/powersOfTau28_hez_final_12.ptau
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+byhand.py --referee: a curve of degree 255 from mum's run
+  read 256 powers [s^i]G1 and [1]G2, [s]G2 from powersOfTau28_hez_final_12.ptau
+  the first power is BN254's starting point (1, 2): True
+  the commitment, worked out again: equal to mum's: True
+  f(z) by Python's own arithmetic: equal to mum's y: True
+  the receipt from the quotient, worked out again: equal to mum's: True
+  e(C - [y]G1 + z·W, [1]G2) = e(W, [s]G2), with chapter 9's Python pairing: True
+  the same with y + 1: False

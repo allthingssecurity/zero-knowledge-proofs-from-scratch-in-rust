@@ -1,6 +1,6 @@
 [package]
 name = "mum"
-version = "0.11.0"
+version = "0.12.0"
 description = "Zero-knowledge proofs from scratch, for learning: never for real secrets"
 edition.workspace = true
 rust-version.workspace = true

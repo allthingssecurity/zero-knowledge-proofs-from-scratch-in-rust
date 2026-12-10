@@ -283,7 +283,6 @@ fn ceremony(f: &Flags) -> Result<(), String> {
     println!("  Victor checks: {}", if good { "OK!" } else { "rejected" });
     ok &= good;
     if let Some(dir) = &f.out {
-        std::fs::create_dir_all(dir).map_err(|e| format!("{dir}: {e}"))?;
         let w = |name: &str, text: String| {
             let path = format!("{dir}/{name}");
             std::fs::write(&path, text).map_err(|e| format!("{path}: {e}"))

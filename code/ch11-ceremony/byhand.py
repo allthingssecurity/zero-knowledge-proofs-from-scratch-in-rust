@@ -245,9 +245,6 @@ def main():
     line(f"§11.6 points per person: (2 * 256 - 1) + 256 + 256 + 256 + 1 = {2 * n - 1} + 256 + 256 + 256 + 1 = {2 * n - 1 + 3 * n + 1:,}")
     m = 136 + 16 + 1
     line(f"§11.6 the 4-by-4 Sudoku: 136 rows + 16 public rows + 1 for the constant = {m} rows, at most 256; H needs powers up to 2 * {m} - 2 = {2 * m - 2}, at most {2 * n - 2}")
-    line(f"§11.6 why not the 9-by-9: 1,702 rows need the 2^11 lists, 2,048 rows, {2048 // n} times the 256 of this run")
-    run_s = 3 * (3.56 + 3.13) + 8.34 + 3 * 0.561 + 0.996
-    line(f"§11.6 the run, from its own times (Asha's): 3 * (3.56 + 3.13) + 8.34 + 3 * 0.561 + 0.996 = {run_s:.1f} s, about half a minute")
     # §11.7 the forger with two of three
     line(f"§11.7 the forger knows 2 and 3: his best s is 2 * 3 = 6, the true s is 5; Chen's 15 is one of 16 numbers on the toy clock")
     r = 21888242871839275222246405745257275088548364400416034343698204186575808495617

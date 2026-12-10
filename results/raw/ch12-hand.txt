@@ -1,0 +1,38 @@
+# cargo run -q --release -- kzg hand
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+KZG by hand on chapter 8's 67-hour curve
+  P = (62, 65); hidden numbers count on the 17-hour clock
+The toolbox (chapter 10's, made with s = 5, then thrown away):
+  for the curve: [1]P = (62, 65), [s]P = (17, 21), [s^2]P = (64, 29)
+  for the check: [1]P = (62, 65), [s]P = (17, 21)
+Peggy's curve: A(x) = 10x^2 + 10x (chapter 6's)
+Peggy seals it: 10 * [s^2]P + 10 * [s]P
+  10 * (64, 29) = (17, 46)   10 * (17, 21) = (62, 2)
+  sum: (59, 4), the commitment: [11]P (A(5) = 11, but Peggy never used the 5)
+Victor asks: what is A at the hour 8?
+  Peggy: A(8) = 10 * 64 + 10 * 8 = 720 -> 6
+  A(x) - 6 = 10x^2 + 10x + 11, divided by (x - 8): 10x + 5, remainder 0
+  the receipt: 10 * [s]P + 5 * [1]P = (21, 6) = [4]P
+Victor's check: e(C - [6]P, [1]P) = e(receipt, [s]P - [8]P)
+  C - [6]P = (17, 21) = [5]P   [s]P - [8]P = (9, 66) = [14]P
+  left:  e((17, 21), (62, 65)) = 65 + 8i
+  right: e((21, 6), (9, 66)) = 65 + 8i
+  equal: accepted
+A lie: Peggy claims A(8) = 7
+  A(x) - 7 divided by (x - 8): 10x + 5, remainder 16: it does not divide
+  she sends [4]P anyway: left 11 + 9i, right 65 + 8i  different: caught
+  all 17 points tried as her receipt: 1 passes, [10]P
+    (11 - 7) / (5 - 8) on the 17-hour clock: it takes the 5
+Two curves at the hour 8, one receipt: A, and B(x) = 16x^2 + 3x + 1
+  commitments: C_A = [11]P, C_B = [8]P; Peggy says A(8) = 6, B(8) = 12
+  Victor picks the weight 3:
+    A + 3 * B = 7x^2 + 2x + 3, at 8: 6 + 3 * 12 = 42 -> 8
+    minus 8, divided by (x - 8): 7x + 7, remainder 0
+    one receipt: [8]P
+    (the two receipts mixed: 10x + 5 + 3 * (16x + 12) = 7x + 7)
+  Victor mixes the seals: C_A + 3 * C_B = [1]P
+    left 7 + 35i, right 7 + 35i   equal: both accepted
+Two lies at once: A(8) = 7 and B(8) = 11 (one up, one down)
+  weight 1: mixed value 7 + 1 * 11 -> 1, the lies cancel: accepted
+  weight 3: mixed value 7 + 3 * 11 -> 6, caught
+  of the 17 weights Victor could pick, 1 lets the two lies through

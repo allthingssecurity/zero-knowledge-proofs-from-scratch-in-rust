@@ -21,6 +21,7 @@ pub mod eip196;
 pub mod groth16;
 pub mod json;
 pub mod keyfiles;
+pub mod kzg;
 pub mod login;
 pub mod poly;
 pub mod ptau;

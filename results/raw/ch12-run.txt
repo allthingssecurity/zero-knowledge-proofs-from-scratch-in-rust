@@ -1,0 +1,25 @@
+# cargo run -q --release -- kzg run lab/ptau/powersOfTau28_hez_final_12.ptau --out lab/out/ch12
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The setup: powersOfTau28_hez_final_12.ptau
+  read with chapter 11's reader in 74 ms
+  8,191 hidden powers [s^i]G1, and [1]G2 and [s]G2
+  enough for curves up to degree 8,190
+Peggy's curve: degree 255, 256 coefficients from the seed 20261210
+  f(x) = 15440218...x^255 + ... + 27343663...
+Peggy commits: C = (64610183..., 13644502...), 64 bytes, 470 ms
+Victor picks the hour z = 75960610... (seeded)
+Peggy opens: y = f(z) = 43683873...
+  the receipt W = (15957170..., 17613846...), 64 bytes, 462 ms
+Victor checks e(C - [y]G1 + z * W, [1]G2) = e(W, [s]G2)
+  yes (164 ms)
+Three wrong openings:
+  the value y + 1, same receipt: no
+  the right value with the receipt for the hour z + 1: no
+  the hour z + 1's value and receipt, checked at z: no
+Three more curves of degree 255, opened at z with one receipt:
+  values 14727255..., 13641832..., 12917812...
+  Victor's weight v = 20108143... (seeded)
+  one receipt W = (26998937..., 11457236...), 64 bytes, 468 ms
+  Victor mixes and checks: yes (166 ms)
+  the second value plus 1: no
+written: lab/out/ch12/kzg-open.txt (for byhand.py --referee)

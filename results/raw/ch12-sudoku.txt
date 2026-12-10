@@ -1,0 +1,22 @@
+# cargo run -q --release -- kzg sudoku lab/ptau/powersOfTau28_hez_final_12.ptau
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The setup: powersOfTau28_hez_final_12.ptau
+  read with chapter 11's reader in 78 ms
+  8,191 hidden powers [s^i]G1, and [1]G2 and [s]G2
+  enough for curves up to degree 8,190
+Peggy's 9-by-9 Sudoku: chapter 4's 1,701 rows, chapter 6's curves (9.31 s)
+  her curve A: 1,701 coefficients, degree 1,700
+  sent whole, 32 bytes each: 1,701 * 32 = 54,432 bytes
+Peggy seals A: C = (10479022..., 20103742...), 64 bytes, 3.23 s
+Victor picks a random hour z = 14680320... (seeded)
+Peggy: A(z) = 14711453..., and a receipt
+  W = (85177186..., 51462922...), 64 bytes, 3.22 s
+Victor checks: yes (167 ms)
+A wrong claim, A(z) + 1: no
+What travels:
+  the commitment C  64 bytes  172aeaa959894c21...
+  the value A(z)    32 bytes  20866328f483cf60...
+  the receipt W     64 bytes  12d4db9f5844725b...
+  64 + 32 + 64 = 160 bytes, against 54,432 for the whole curve
+  the receipt with its last bit flipped: refused,
+    not on the curve: y^2 is not x^3 + 3

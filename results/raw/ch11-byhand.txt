@@ -38,8 +38,6 @@
 §11.5 the box: 153 rows * 256 hidden powers = 39,168 big multiplications
 §11.6 points per person: (2 * 256 - 1) + 256 + 256 + 256 + 1 = 511 + 256 + 256 + 256 + 1 = 1,280
 §11.6 the 4-by-4 Sudoku: 136 rows + 16 public rows + 1 for the constant = 153 rows, at most 256; H needs powers up to 2 * 153 - 2 = 304, at most 510
-§11.6 why not the 9-by-9: 1,702 rows need the 2^11 lists, 2,048 rows, 8 times the 256 of this run
-§11.6 the run, from its own times (Asha's): 3 * (3.56 + 3.13) + 8.34 + 3 * 0.561 + 0.996 = 31.1 s, about half a minute
 §11.7 the forger knows 2 and 3: his best s is 2 * 3 = 6, the true s is 5; Chen's 15 is one of 16 numbers on the toy clock
 §11.7 on BN254 Chen's number is one of r - 1 = 21888242871839275222246405745257275088548364400416034343698204186575808495616 (254 bits)
 §11.8 a toy key: g1_s = [2]P, g1_sx = [2 * 15 = 30 -> 13]P; e([13]P, old [6]P) = 7 + 35i (13 * 6 = 78 = 4 * 17 + 10 notches); e([2]P, new [5]P) = 7 + 35i (10 notches): equal

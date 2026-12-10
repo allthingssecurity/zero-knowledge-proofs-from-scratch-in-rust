@@ -1,0 +1,14 @@
+# cargo run -q --release -- kzg times lab/ptau/powersOfTau28_hez_final_12.ptau --runs 3
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The setup: powersOfTau28_hez_final_12.ptau
+  read with chapter 11's reader in 73 ms
+  8,191 hidden powers [s^i]G1, and [1]G2 and [s]G2
+  enough for curves up to degree 8,190
+3 runs of each, release build: the median (fastest to slowest)
+  degree  commit                open                  check
+     255  0.47 s (0.47 to 0.47) 0.47 s (0.46 to 0.47) 0.17 s (0.16 to 0.17)
+     511  0.95 s (0.93 to 0.95) 0.94 s (0.93 to 0.94) 0.16 s (0.16 to 0.17)
+   1,023  1.88 s (1.86 to 1.91) 1.87 s (1.86 to 1.90) 0.16 s (0.16 to 0.16)
+   2,047  3.74 s (3.73 to 3.81) 3.75 s (3.71 to 3.76) 0.17 s (0.16 to 0.17)
+   4,095  7.60 s (7.45 to 7.77) 7.63 s (7.48 to 7.80) 0.17 s (0.17 to 0.17)
+  the commitment and the receipt: 64 bytes each, at every degree

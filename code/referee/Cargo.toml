@@ -20,6 +20,9 @@ publish = false
 # mum (and veil under it), by path: the code under test. Only bytes and
 # numbers cross between it and arkworks, never shared Rust types.
 mum = { path = "../mum" }
+# veil (mum's one dependency) only to name its whole numbers, `Big`, which
+# mum's KZG functions take and return (chapter 12).
+veil = { path = "../veil" }
 # arkworks 0.6.0 (MIT OR Apache-2.0), pinned exactly; ARKWORKS_VERSION in
 # code/lab/env.sh names the same version. ark-std gives the tests a seeded
 # random source (test_rng), so every run draws the same "random" values;
