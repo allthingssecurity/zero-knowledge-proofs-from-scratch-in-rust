@@ -1,0 +1,17 @@
+# cargo run -q --release -- colour --trials 100000
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+A cheat on the Nevada map: 100,000 games of up to 132 rounds, seed 20261210
+caught in round   1:   9,886   expected   10000.0
+caught in round   2:   8,878   expected    9000.0
+caught in round   3:   8,110   expected    8100.0
+caught in round   4:   7,402   expected    7290.0
+caught in round   5:   6,615   expected    6561.0
+...
+caught in round  10:   3,881   expected    3874.2
+...
+caught in round  20:   1,362   expected    1350.9
+...
+caught in round  50:      53   expected      57.3
+survived all 132:        0   expected       0.1
+caught in round 1: 0.0989 of games (theory 1/10)
+average round caught: 10.04 (theory 10)

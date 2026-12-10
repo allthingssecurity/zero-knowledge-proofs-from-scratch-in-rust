@@ -1,0 +1,81 @@
+# python3 code/ch02-envelopes/byhand.py (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+§2.2 SHA-256('abc')   = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+§2.2 SHA-256('abd')   = a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+§2.2 'abc' and 'abd' fingerprints differ in 122 of 256 bits
+§2.2 SHA-256('green') = ba4788b226aa8dc2e6dc74248bb9f618cfa8c959e0c26c147be48f6839a0b088
+§2.2 32 bytes = 32 · 8 = 256 bits; 2^256 = 1.158e+77, a number with 78 digits
+§2.2 Victor's guess red   -> b1f51a511f1da0cd...
+§2.2 Victor's guess green -> ba4788b226aa8dc2...
+§2.2 Victor's guess blue  -> 16477688c0e00699...
+§2.2 salt (seed 20261210) = e5a77d960b8044ba65a91e9c19e9308a8ffdbadd641f2a04455d134e404a79f6
+§2.2 SHA-256(salt + 'green') = 99ad3d4e45a245526cfeddaf0981052704e12d77b5c159b252c9684581b3a604
+§2.2 Victor would need to guess 2^256 salts for each colour
+§2.2 1,000,000 tries: expect a best match of about log2(1,000,000) = 19.93 leading bits
+§2.2 one salt matches the first k bits with chance 1/2^k: k = 1: 1/2, k = 2: 1/4, k = 3: 1/8, k = 20: 1/1,048,576; so among 2^20 = 1,048,576 tries, about one matches 20 bits
+§2.2 a match of all 256 bits: 1 in 2^256 per try
+§2.3 Australia: 8 regions, 10 borders
+§2.3 3^8 = 6561 colourings to try; proper ones: 36
+§2.3 by hand: WA, NT, SA all different: 3 · 2 · 1 = 6; then QLD, NSW, VIC forced; ACT 2 ways; TAS 3 ways: 6 · 2 · 3 = 36
+§2.3 Nevada map: 10 borders; 3^6 = 729 colourings, 0 proper, the best has 1 bad border
+§2.4 a cheat with 1 bad border of 10: caught 1/10, passes 9/10 a round
+§2.4 0.9^1 = 0.9
+§2.4 0.9^2 = 0.81
+§2.4 0.9^3 = 0.729
+§2.4 0.9^4 = 0.6561
+§2.4 0.9^5 = 0.59049
+§2.4 0.9^6 = 0.531441
+§2.4 0.9^7 = 0.4782969
+§2.4 0.9^7 < 1/2: every 7 rounds at least halve the cheat's chance
+§2.4 7 · 20 = 140 rounds: 0.9^140 < (1/2)^20 = 1/1,048,576
+§2.4 fewest rounds for 1 in a million: 132 (0.9^131 = 1.013e-06, 0.9^132 = 9.120e-07)
+§2.4 one round on the wire: 8 · 32 + 4 + 2 · 33 = 326 bytes
+§2.6 of 100,000 games, expected caught in round 1: 10000.0
+§2.6 of 100,000 games, expected caught in round 2: 9000.0
+§2.6 of 100,000 games, expected caught in round 3: 8100.0
+§2.6 of 100,000 games, expected caught in round 4: 7290.0
+§2.6 of 100,000 games, expected caught in round 5: 6561.0
+§2.6 of 100,000 games, expected caught in round 10: 3874.2
+§2.6 of 100,000 games, expected caught in round 20: 1350.9
+§2.6 of 100,000 games, expected caught in round 50: 57.3
+§2.6 expected to survive all 132: 0.09
+§2.6 average round a cheat is caught: 1 / (1/10) = 10
+§2.7 a sly Victor: the faker guesses his border right 1 time in 10, so about 10 tries a round
+§2.7 60,000 rounds: expected 6,000 per border, 10,000 per ordered colour pair (3 · 2 = 6 pairs)
+§2.7 a fake border: first colour 3 ways, second 2 ways: 6 pairs, 1/6 each
+§2.8 4 · 4: a cell has 3 + 3 + 1 = 7 neighbours; 16 · 7 / 2 = 56 borders
+§2.8 9 · 9: a cell has 8 + 8 + 4 = 20 neighbours; 81 · 20 / 2 = 810 borders
+§2.8 challenges 56: rounds for 1 in a million 767, for 1 in 2^40 1,539
+§2.8 challenges 57: rounds for 1 in a million 781, for 1 in 2^40 1,567
+§2.8 challenges 810: rounds for 1 in a million 11,184, for 1 in 2^40 22,445
+§2.8 challenges 811: rounds for 1 in a million 11,198, for 1 in 2^40 22,472
+§2.8 2^40 = 1,099,511,627,776, about 1.1e+12 (one in a trillion is 1 in 10^12)
+§2.8 from §2.4: 7 rounds halve a cheat with 1 bad border in 10: 7 / 10 = 0.7 rounds per border
+§2.8 ln 2 = 0.6931, a little under 0.7
+§2.8 halving rule: (810/811)^562 = 0.4999, 0.69 · 811 = 560
+§2.8 9 · 9: 81 · 20 = 1620, counted twice: 1620 / 2 = 810
+§2.8 40 halvings: 40 · 0.69 · 811 = 22383.6
+§2.8 givens checks expected in 22,472 rounds: 22,472 / 811 = 27.7
+§2.8 mini round: 16 · 32 + 4 + 2 · 33 = 582; givens check: 16 · 32 + 4 + 5 · 33 = 681
+§2.8 mini transcript, 1,567 rounds with 25 givens checks: 914,469 bytes
+§2.8 9 · 9 round: 81 · 32 + 4 + 2 · 33 = 2662; givens check: 81 · 32 + 4 + 24 · 33 = 3388
+§2.8 22,445 · 2,662 = 59,748,590; 27 · 3,388 = 91,476; sum 59,840,066
+§2.8 9 · 9 transcript, 22,472 rounds with 27 givens checks: 59,840,066 bytes = 57.1 MiB
+§2.8 envelopes sealed: 81 · 22,472 = 1,820,232
+§2.8 the stuck grid: 2 bad borders of 811, caught 2/811 a round, on average in round 405.5
+§2.9 if each round trip took 50 ms: 22,472 · 0.05 = 1123.6 s = 18.7 minutes
+§2.9 3-colour map of the 9 · 9 grid: 38,397 regions, 87,834 borders, 2,435,262 rounds
+§2.9 one round: 38,397 · 32 + 4 + 66 = 1,228,774 bytes; all: 2,992,386,628,788 bytes = 2.72 TiB
+§2.9 envelopes sealed: 38,397 · 2,435,262 = 93,506,755,014
+§2.9 sealing alone at 273 ns an envelope (measured, §2.8): 93,506,755,014 · 273 ns = 25,527 s = 7.1 hours
+§2.9 a TiB is 2^40 = 1,099,511,627,776 bytes; a MiB is 2^20 = 1,048,576 bytes
+§2.9 compared with the direct map: 108 times the rounds, 50,006 times the bytes
+§2.10 exercise 1: Victor's envelope 2d03a7082f6eb65d10a98be4466725393b9e171bfa92a016afed8911cfe0fb3c
+§2.10 exercise 1: opening 1: db9c559891948d23... blue: no
+§2.10 exercise 1: opening 2: caa69c1e0798ff49... red: no
+§2.10 exercise 1: opening 3: caa69c1e0798ff49... blue: gives the envelope
+§2.10 exercise 2: a cheat with 1 bad border of 7 passes 6/7 a round: (6/7)^1 = 0.8571; (6/7)^2 = 0.7347; (6/7)^3 = 0.6297; (6/7)^4 = 0.5398; (6/7)^5 = 0.4627
+§2.10 exercise 2: (6/7)^5 < 1/2, so 5 rounds halve; 5 · 20 = 100 rounds are safe: (6/7)^100 = 0.202 in a million
+§2.10 exercise 2: (6/7)^89 = 1.101e-06 = 1.10 in a million
+§2.10 exercise 2: (6/7)^90 = 9.436e-07 = 0.94 in a million
+§2.10 New England, 7 borders: rounds for 1 in a million = 90

@@ -1,0 +1,9 @@
+# Peggy's colouring of australia.txt: her secret. Never shown to Victor.
+WA red
+NT green
+SA blue
+QLD red
+NSW green
+VIC red
+ACT red
+TAS blue

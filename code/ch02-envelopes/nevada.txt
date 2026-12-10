@@ -1,0 +1,15 @@
+# Nevada and the five states around it, cut out of the map of the USA as a
+# map of its own: Nevada borders all five, and the five form a ring
+# (Oregon, Idaho, Utah, Arizona, California, and back to Oregon).
+#   NV Nevada, OR Oregon, ID Idaho, UT Utah, AZ Arizona, CA California
+colours red green blue
+NV OR
+NV ID
+NV UT
+NV AZ
+NV CA
+OR ID
+ID UT
+UT AZ
+AZ CA
+CA OR

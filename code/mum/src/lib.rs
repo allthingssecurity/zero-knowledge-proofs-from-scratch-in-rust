@@ -8,6 +8,8 @@
 
 pub mod cards;
 pub mod cave;
+pub mod colouring;
+pub mod commit;
 pub mod seeded;
 pub mod sudoku;
 

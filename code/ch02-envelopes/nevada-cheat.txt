@@ -1,0 +1,9 @@
+# A cheating Peggy's colouring of nevada.txt. No colouring of this map with
+# three colours exists; this one gets 9 of the 10 borders right and has the
+# same colour on both sides of the California-Oregon border.
+NV red
+OR green
+ID blue
+UT green
+AZ blue
+CA green

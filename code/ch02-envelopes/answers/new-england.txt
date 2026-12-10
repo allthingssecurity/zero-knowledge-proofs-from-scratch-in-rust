@@ -1,0 +1,11 @@
+# The six New England states as a map of their own (borders with New York
+# and Canada left out). ME Maine, NH New Hampshire, VT Vermont,
+# MA Massachusetts, RI Rhode Island, CT Connecticut.
+colours red green blue
+ME NH
+NH VT
+NH MA
+VT MA
+MA RI
+MA CT
+CT RI

@@ -1,0 +1,5 @@
+# Peggy's solution of mini.txt: her secret.
+2143
+4321
+1432
+3214

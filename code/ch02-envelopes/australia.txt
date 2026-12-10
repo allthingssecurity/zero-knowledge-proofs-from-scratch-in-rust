@@ -1,0 +1,19 @@
+# Australia's six states and two mainland territories, as a map for
+# colouring: one line per land border between two regions. Regions that
+# meet only at a single point do not count as neighbours. Tasmania is an
+# island with no land border, so it is listed on its own.
+#   WA Western Australia, NT Northern Territory, SA South Australia,
+#   QLD Queensland, NSW New South Wales, VIC Victoria,
+#   ACT Australian Capital Territory (inside NSW), TAS Tasmania
+colours red green blue
+WA NT
+WA SA
+NT SA
+NT QLD
+SA QLD
+SA NSW
+SA VIC
+QLD NSW
+NSW VIC
+NSW ACT
+TAS

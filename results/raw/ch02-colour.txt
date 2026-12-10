@@ -1,0 +1,48 @@
+# cargo run -q --release -- colour
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Australia: 8 regions, 10 borders, 3 colours, seed 20261210
+
+Peggy colours the map, 132 rounds
+round 1: Peggy shuffles the colour names and sends
+  WA   73b031a0c315320af166c32d1ccbd436282ed8e03d4d28300a8a51875e3c487e
+  NT   e9efbdde29241968c670458eeccc4c995f2fa7d9f8b74ba6b677392e4dbfffc4
+  SA   ca783fc4b1901bcb2b713d54f388c1f3c3418c2b2234afc0e5763b80d3b00bac
+  QLD  84dcc5e18c26ce34ec63e61a3823e782387228d3bfba2cf786d2b2eec1451a4b
+  NSW  bc029225d8fec86ee9ee80a405ab08acd3913662aed8b77512bbbde517a86da5
+  VIC  e0a606775b2ff6df0a7cd50e97793332f3e0fef95704f137d67fbcd09f838c39
+  ACT  0881ce2b37199d96b5fa64dd994bda08b2cdf918856226d676e9afad259304a8
+  TAS  87d68bf1f68ab8065c8d11a9e9a7cab477047cb6b5dd0bbf007c7d4d70b8b8d1
+  Victor picks the border SA-QLD
+  Peggy opens SA: green
+    salt 2d0dc51b47d6da3cdc4e527e4429ab5f00ea691b6d81b76f9d2809b33f5b593d
+  Peggy opens QLD: red
+    salt 6dfecb6991744876f293733b0e20764770e74289b16ca59ead64b3265278ca05
+  Victor: pass (326 bytes: 8 envelopes · 32 + 4 + 2 openings · 33)
+  change one part of round 1, and Victor says:
+  one bit of the first salt          an envelope does not open to what she says
+  the first opened colour            an envelope does not open to what she says
+  one bit of that region's envelope  an envelope does not open to what she says
+  an envelope Victor did not open    pass
+round 2: Victor picks WA-NT    opened WA green, NT red  pass
+round 3: Victor picks WA-NT    opened WA red, NT green  pass
+round 4: Victor picks SA-QLD   opened SA green, QLD red pass
+...
+round 132: Victor picks NT-SA    opened NT red, SA green  pass
+passed 132 of 132 rounds
+
+A cheat colours Nevada and its neighbours (10 borders, bad: CA-OR)
+round 1: Victor picks AZ-CA  opened AZ blue, CA green pass
+round 2: Victor picks NV-UT  opened NV blue, UT green pass
+round 3: Victor picks NV-CA  opened NV green, CA blue pass
+round 4: Victor picks ID-UT  opened ID red, UT green pass
+round 5: Victor picks NV-ID  opened NV red, ID blue  pass
+round 6: Victor picks NV-AZ  opened NV blue, AZ green pass
+round 7: Victor picks AZ-CA  opened AZ green, CA red pass
+round 8: Victor picks UT-AZ  opened UT green, AZ red pass
+round 9: Victor picks NV-OR  opened NV blue, OR red  pass
+round 10: Victor picks ID-UT  opened ID blue, UT red  pass
+round 11: Victor picks CA-OR  opened CA green, OR green CAUGHT
+
+Peggy forgets to shuffle the colour names
+after round 7 Victor knows 7 of 8:
+  WA red, NT green, SA blue, QLD red, NSW green, VIC red, ACT red

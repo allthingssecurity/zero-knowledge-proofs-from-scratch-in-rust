@@ -1,0 +1,8 @@
+# One colouring with three colours. Massachusetts touches four states, so
+# start there; there are others.
+MA red
+NH green
+VT blue
+ME red
+RI green
+CT blue

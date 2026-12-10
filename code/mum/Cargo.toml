@@ -1,15 +1,15 @@
 [package]
 name = "mum"
-version = "0.1.0"
+version = "0.2.0"
 description = "Zero-knowledge proofs from scratch, for learning: never for real secrets"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish = false
 
-# No cryptography crates, ever (WRITERS.md, mum: the design). The chapter that
-# first needs SHA-256 or big numbers (chapter 2) adds the vendored veil:
-#   veil = { path = "../veil" }
+# No cryptography crates, ever (WRITERS.md, mum: the design). The one
+# dependency is the vendored veil (SHA-256, random bytes; from chapter 2).
 # arkworks is never a dependency of mum: it lives only in the referee's tests
 # (../referee). code/tools/mum-check.sh checks both rules.
 [dependencies]
+veil = { path = "../veil" }
