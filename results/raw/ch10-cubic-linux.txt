@@ -1,0 +1,36 @@
+# sh ch10-groth16/prove.sh cubic
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), node v18.19.1, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+== circom: cubic.circom into rows, and Peggy's witness
+non-linear constraints: 2
+linear constraints: 1
+wires: 5
+== mum: the setup, Peggy's proof, Victor's check
+Groth16 setup for cubic.r1cs: 3 rows, 5 wires, 1 public
+  plus "wire j times 0 is 0" for wire 0 and each public wire: 5 rows
+  the toxic waste s, alpha, beta, gamma, delta: seeded, so the run repeats
+  proving key: 20 G1 and 7 G2 points, 2,200 bytes -> cubic.pk
+  verification key: 4 points and 2 IC points -> cubic-vk.json
+  the waste: KEPT in cubic-waste.txt (for the forgery)
+  time: 56 ms
+Peggy proves cubic.r1cs with cubic.wtns: 5 wires
+  1 public: 35
+  her masks m and n: seeded, so the run repeats
+  A: x = 11818569...
+  B: x = 20049416... + 17825390...·i
+  C: x = 13273150...
+  proof: 256 bytes -> cubic-proof.json, cubic-public.json
+  time: 27 ms
+Victor checks e(A, B) = e(alpha, beta) · e(public, gamma) · e(C, delta)
+  points on their curves, B in G2, 1 public number below r: yes
+  the four pairings, asked as one product equal to 1: true
+OK!
+  time: 257 ms
+== snarkjs checks mum's proof, with mum's verification key
+[INFO]  snarkJS: OK!
+== snarkjs's own setup and proof, checked by mum
+snarkjs: its own setup for cubic and its own proof, written
+Victor checks e(A, B) = e(alpha, beta) · e(public, gamma) · e(C, delta)
+  points on their curves, B in G2, 1 public number below r: yes
+  the four pairings, asked as one product equal to 1: true
+OK!
+  time: 256 ms

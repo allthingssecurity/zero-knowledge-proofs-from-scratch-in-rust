@@ -1,0 +1,36 @@
+# sh ch10-groth16/prove.sh sudoku9
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), node v18.19.1, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+== circom: sudoku9.circom into rows, and Peggy's witness
+non-linear constraints: 1701
+linear constraints: 0
+wires: 1702
+== mum: the setup, Peggy's proof, Victor's check
+Groth16 setup for sudoku9.r1cs: 1,701 rows, 1,702 wires, 81 public
+  plus "wire j times 0 is 0" for wire 0 and each public wire: 1,783 rows
+  the toxic waste s, alpha, beta, gamma, delta: seeded, so the run repeats
+  proving key: 6,809 G1 and 1,704 G2 points, 653,912 bytes -> sudoku9.pk
+  verification key: 4 points and 82 IC points -> sudoku9-vk.json
+  the waste: KEPT in sudoku9-waste.txt (for the forgery)
+  time: 20.25 s
+Peggy proves sudoku9.r1cs with sudoku9.wtns: 1,702 wires
+  81 public: 0, 0, 3, 0, ...
+  her masks m and n: seeded, so the run repeats
+  A: x = 13134920...
+  B: x = 24294226... + 31953616...·i
+  C: x = 20392619...
+  proof: 256 bytes -> sudoku9-proof.json, sudoku9-public.json
+  time: 25.92 s
+Victor checks e(A, B) = e(alpha, beta) · e(public, gamma) · e(C, delta)
+  points on their curves, B in G2, 81 public numbers below r: yes
+  the four pairings, asked as one product equal to 1: true
+OK!
+  time: 265 ms
+== snarkjs checks mum's proof, with mum's verification key
+[INFO]  snarkJS: OK!
+== snarkjs's own setup and proof, checked by mum
+snarkjs: its own setup for sudoku9 and its own proof, written
+Victor checks e(A, B) = e(alpha, beta) · e(public, gamma) · e(C, delta)
+  points on their curves, B in G2, 81 public numbers below r: yes
+  the four pairings, asked as one product equal to 1: true
+OK!
+  time: 263 ms

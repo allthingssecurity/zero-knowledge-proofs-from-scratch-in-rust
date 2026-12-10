@@ -1,0 +1,32 @@
+# cargo run -q --release -- cave --trials 104857600
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+A cheating Peggy plays 104,857,600 games of 20 rounds, seed 20261210
+caught in round  1:  52,425,231
+caught in round  2:  26,219,625
+caught in round  3:  13,107,239
+caught in round  4:   6,554,256
+caught in round  5:   3,275,989
+caught in round  6:   1,636,837
+caught in round  7:     819,189
+caught in round  8:     408,953
+caught in round  9:     205,477
+caught in round 10:     102,511
+caught in round 11:      51,236
+caught in round 12:      25,498
+caught in round 13:      12,758
+caught in round 14:       6,297
+caught in round 15:       3,293
+caught in round 16:       1,588
+caught in round 17:         798
+caught in round 18:         408
+caught in round 19:         203
+caught in round 20:          95
+survived all 20:          119
+measured: 1 in 881,156
+theory:   1 in 2^20 = 1 in 1,048,576, about 100 survivors expected
+# the same with other seeds (survivors only)
+seed 1: survived all 20:           98
+seed 2: survived all 20:           87
+seed 3: survived all 20:          113
+seed 4: survived all 20:           91
+seed 5: survived all 20:           88

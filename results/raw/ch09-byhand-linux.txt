@@ -1,0 +1,54 @@
+# python3 code/ch09-real-pairing/byhand.py (Python 3.12.3), main branch at 047e21a
+# Ubuntu 24.04.4 LTS, aarch64, 2026-12-10
+§9.2 on the 11-hour clock: (5 + 3i) × (2 + 9i)
+§9.2   5 × 2 = 10; 5 × 9i = 45i; 3i × 2 = 6i; 3i × 9i = 27 × (i × i) = -27
+§9.2   plain: 10 - 27 = -17 -> 5; i part: 45 + 6 = 51 -> 7
+§9.2   (5 + 3i) × (2 + 9i) = 5 + 7i
+§9.2 one over 5 + 3i = (5 - 3i) / (5 × 5 + 3 × 3)
+§9.2   5 × 5 + 3 × 3 = 34 -> 1, so one over it is 1; 5 - 3i = 5 + 8i
+§9.2   check: (5 + 3i) × (5 + 8i) = 1 + 0i
+§9.2 p leaves 3 when divided by 4 (as 11 leaves 3)
+§9.2 p has 254 bits; a two-part number is 2 × 32 = 64 bytes
+§9.3 3 / (9 + i) = 19485874... + 26692979...i
+§9.3 G2 = (10857046... + 11559732...i, 84956539... + 40823678...i)
+§9.3 G2 on y^2 = x^3 + 3/(9 + i): True
+§9.3 [r]G2 = O: True
+§9.3 [2]G2 + G2 = [3]G2: True
+§9.3 at x = 1, x^3 + 3/(9 + i) is a square: True
+§9.3 a G2 point is 2 two-part numbers: 4 × 32 = 128 bytes
+§9.4 9 + i not a square on p: True; not a cube: True
+§9.4 on the 11-hour clock: (9 + i)^60 = 1 + 0i (a square there); (9 + i)^40 = 5 + 3i (not a cube)
+§9.4 (1 + v) × (1 + v^2) = 1 + v^2 + v + v^3 = 1 + (9 + i) + v + v^2 = (10 + i) + v + v^2
+§9.4 (1 + w) × (1 - w) = 1 - w + w - w × w = 1 - v
+§9.4 parts: 2 × 3 = 6 on floor 2; 6 × 2 = 12 on floor 3; 12 × 32 = 384 bytes
+§9.4 nine products on floor 2: 3 × 3; four on floor 3: 2 × 2; a floor-3 product is 4 × 9 × 4 = 144 clock products
+§9.5 u = 4965661367192848881; 6u + 2 = 29793968203157093288
+§9.5 6u + 2 has 65 bits, 37 of them 1
+§9.5 T's first steps: [3], [6], [12], [25], [51], [103]Q ...
+§9.5 lines: 64 tangents + 36 lines to Q = 100, plus 2 = 102
+§9.5 r has 254 bits; 6u + 2 has 65
+§9.5 on the 11-hour clock, the power 11 is the mirror: (10 + 3i)^11 = 10 + 8i
+§9.6 (p^12 - 1) / r has 2790 bits (840 digits)
+§9.6 the smallest k with r dividing p^k - 1 is 12 (the embedding degree), so (p^12 - 1) / r is whole
+§9.6 (p^6 - 1)(p^2 + 1)(p^4 - p^2 + 1) = p^12 - 1: True
+§9.6 r divides p^4 - p^2 + 1: True; the hard part has 761 bits
+§9.6 easy part (p^6 - 1)(p^2 + 1) has 2029 bits
+§9.6 on the 11-hour clock: 120 = (11 - 1) × (11 + 1) = 10 × 12, so 40 = 120 / 3 = 10 × 4: True
+§9.6   one over 10 + 3i: 100 + 9 = 109 -> 10, one over 10 is 10; (10 - 3i) × 10 = 1 + 3i
+§9.6   step 1, the power 10: mirror × one over = (10 + 8i) × (1 + 3i) = 8 + 5i; (10 + 3i)^10 = 8 + 5i
+§9.6   step 2, the power 4: (8 + 5i) squared = 6 + 3i; squared again = 5 + 3i
+§9.6   (10 + 3i)^40 = 5 + 3i, chapter 8's e(P, P)
+§9.7 e(G1, G2), w^0 part: 18443897...
+§9.7 equal to the published py_ecc value: True
+§9.7 its first two-part number in the floors: 84933343... + 37584358...i
+§9.7 e(G1, G2) is not 1: True; e^r = 1: True
+§9.7 arkworks's power 12u^3 + 6u^2 + 2u = 2u(6u^2 + 3u + 1) = 14693069... (190 bits): True; shares no factor with r: True
+§9.7 e([6]G1, [35]G2) = e(G1, G2)^210: True
+§9.7 on the 11-hour clock, every hand squared: 1 -> 1 + 0i, 5 + 3i -> 5 + 8i, 5 + 8i -> 5 + 3i
+§9.7 one notch forward, one back: (5 + 3i) × (5 + 8i) = 1 + 0i
+§9.8 G1 point 2 × 32 = 64 bytes; G2 point 4 × 32 = 128; pairing value 12 × 32 = 384
+§9.9 Peggy, x = 3: totals [3, 9, 35] [3, 3, 1] [9, 27, 35]; top power first: A = 10 -24 17, B = -1 3 1, C = -5 33 -19
+§9.9 the cheat, x = 4: totals [4, 16, 73] [4, 4, 1] [16, 64, 35]; top power first: A = 10944121... 10944121... 37, B = 10944121... 10944121... 1, C = 10944121... 10944121... -109
+§9.9 one half on the r-hour clock: 10944121... = (r + 1) / 2: True
+§9.11 (3 + 4i) × (8 + 2i) on the 11-hour clock: 24 - 8 = 16 -> 5; 6 + 32 = 38 -> 5: 5 + 5i
+§9.11 one over 3 + 4i on the 11-hour clock: 9 + 16 = 25 -> 3, one over 3 is 4; (3 - 4i) × 4 = 1 + 6i; check 1 + 0i

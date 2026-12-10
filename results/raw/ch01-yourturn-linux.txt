@@ -1,0 +1,35 @@
+# cargo run -q --release --example ch01_yourturn (as shipped, then --answers)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Your cheat
+  no cards changed yet: this is the stuck grid
+  Victor deals 90,000 times: passed 0 times (1 in 9 would be about 10,000)
+  every deal counted: 0 of 1 pass
+  caught on every deal
+
+Answer: one split cell
+  r1c1  cards 7 7 2
+  Victor deals 90,000 times: passed 0 times (1 in 9 would be about 10,000)
+  every deal counted: 0 of 6 pass
+  caught on every deal
+
+Answer: two split cells, the wrong way round
+  r1c1  cards 7 2 2
+  r2c4  cards 2 7 7
+  Victor deals 90,000 times: passed 0 times (1 in 9 would be about 10,000)
+  every deal counted: 0 of 36 pass
+  caught on every deal
+
+Answer: two split cells, section 1.9
+  r1c1  cards 7 7 2
+  r2c4  cards 2 2 7
+  Victor deals 90,000 times: passed 9,846 times, 1 in 9.14 (1 in 9 would be about 10,000)
+  every deal counted: 4 of 36 pass
+  1 in 9: as good as a cheat gets (section 1.9)
+
+Answer: a third digit on a cell
+  r1c1  cards 7 2 5
+  r2c4  cards 2 2 7
+  Victor deals 90,000 times: passed 0 times (1 in 9 would be about 10,000)
+  every deal counted: 0 of 36 pass
+  caught on every deal
+

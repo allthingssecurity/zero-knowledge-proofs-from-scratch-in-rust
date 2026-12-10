@@ -1,0 +1,24 @@
+# cargo run -q --release -- envelope
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+SHA-256: any bytes in, 32 bytes out
+  "abc"     ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+  "abd"     a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+  "green"   ba4788b226aa8dc2e6dc74248bb9f618cfa8c959e0c26c147be48f6839a0b088
+  puzzle    7454447d099cbbccb0cc9bde628fcdc06611f44074702e3ef3e24329094e6c33
+  (the puzzle file: 226 bytes in, 32 out)
+
+Attempt: Peggy seals her colour as its plain fingerprint
+  sent      ba4788b226aa8dc2e6dc74248bb9f618cfa8c959e0c26c147be48f6839a0b088
+  Victor tries red    no
+  Victor tries green  MATCH: Victor has peeked
+  Victor tries blue   no
+
+The fix: a salt, then the colour
+  salt      e5a77d960b8044ba65a91e9c19e9308a8ffdbadd641f2a04455d134e404a79f6
+  sent      99ad3d4e45a245526cfeddaf0981052704e12d77b5c159b252c9684581b3a604
+  Victor tries red    no
+  Victor tries green  no
+  Victor tries blue   no
+  Peggy opens: salt + green -> matches
+  Peggy tries to open it as blue: 1,000,000 salts, 0 match
+  (closest: the first 21 of 256 bits equal)

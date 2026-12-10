@@ -1,0 +1,17 @@
+# python3 ch09-real-pairing/byhand.py --vectors lab/vectors
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+jeff1: expected 1, byhand.py 1
+jeff2: expected 1, byhand.py 1
+jeff3: expected 1, byhand.py 1
+jeff4: expected 1, byhand.py 1
+jeff5: expected 1, byhand.py 1
+jeff6: expected 0, byhand.py 0
+empty_data: expected 1, byhand.py 1
+one_point: expected 0, byhand.py 0
+two_point_match_2: expected 1, byhand.py 1
+two_point_match_3: expected 1, byhand.py 1
+two_point_match_4: expected 1, byhand.py 1
+ten_point_match_1: expected 1, byhand.py 1
+ten_point_match_2: expected 1, byhand.py 1
+ten_point_match_3: expected 1, byhand.py 1
+byhand.py: 14 of 14 equal

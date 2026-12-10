@@ -1,0 +1,30 @@
+# cargo run -q --release -- circuit claims
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+1. "I know two numbers whose product is 91, neither of them 1"
+  rows: 19   wires: 20 (1 one, 1 public, 18 private)
+  x = 7, y = 13: 19 of 19 rows hold
+  x = 1, y = 91: 18 of 19 rows hold
+    fails, row 2: x is not 1
+      0 * 0 = 0, not 1  FAILS
+  x = 2, y = 91 / 2 on the clock = 10944121435919637611123202872628637544274182200208017171849102093287904247854
+    without the 7-bit checks: 3 of 3 rows hold
+    with them: 18 of 19 rows hold
+    fails, row 19: the bits of ybits add up to it
+      46 * 1 = 46, not -10944121...  FAILS
+2. "I know x with x^3 + x + 5 = 35"
+  rows: 3   wires: 5 (1 one, 1 public, 3 private)
+  x = 3: 3 of 3 rows hold
+  x = 4: 2 of 3 rows hold
+    fails, row 3: x3 + x + 5 is out
+      73 * 1 = 73, not 35  FAILS
+3. "My secret number is between 18 and 120"
+  rows: 28   wires: 27 (1 one, 2 public, 24 private)
+  x = 19: 28 of 28 rows hold
+  x = 18: 28 of 28 rows hold
+  x = 120: 28 of 28 rows hold
+  x = 17: 27 of 28 rows hold
+    fails, row 18: lo - 1 < x
+      0 * 1 = 0, not 1  FAILS
+  x = 121: 27 of 28 rows hold
+    fails, row 28: x < hi + 1
+      0 * 1 = 0, not 1  FAILS

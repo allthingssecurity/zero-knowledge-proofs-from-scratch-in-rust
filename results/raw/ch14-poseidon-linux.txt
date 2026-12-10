@@ -1,0 +1,12 @@
+# cargo run -q --release -- poll poseidon $POSEIDON_VECTORS (circomlib 2.0.5)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Poseidon for two inputs: t = 3 numbers of state, 8 full rounds and 57 partial, 81 fifth powers
+  made by Grain: 195 round constants and a 3 · 3 table
+  the first constant: ee9a592ba9a9518d...
+  the table's first number: 109b7f411ba0e4c9...
+circomlib's test values (poseidoncircuit.js):
+  Poseidon([1, 2, 0, 0, 0]) = 10183172... same (9 ms)
+  Poseidon([3, 4, 5, 10, 23]) = 13034429... same (1 ms)
+  Poseidon([1, 2]) = 78532001... same (411 us)
+  Poseidon([3, 4]) = 14763215... same (413 us)
+4 of 4 the same

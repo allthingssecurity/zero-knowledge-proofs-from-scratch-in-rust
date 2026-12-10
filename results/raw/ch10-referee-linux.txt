@@ -1,0 +1,6 @@
+# referee: cargo test --test ch10_groth16 (arkworks 0.6.0)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), node v18.19.1, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+test arkworks_accepts_mums_cubic_proof ... ok
+test arkworks_accepts_mums_mini_sudoku_proof ... ok
+test arkworks_also_accepts_the_forgery ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.71s

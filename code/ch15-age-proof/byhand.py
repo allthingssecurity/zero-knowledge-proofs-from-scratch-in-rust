@@ -132,7 +132,7 @@ print(f"§15.3 ECDSA P-256 in a circuit: {P256:,} rows / circomlib's signature "
 # 15.6: chapter 11's three walks, one step per row for each power
 sudoku = 153 * 256
 mia = 8192 * 8192
-print(f"§15.6 the 4 x 4 Sudoku: 153 * 256 = {sudoku:,} steps per walk; Mia: "
+print(f"§15.6 the 4-by-4 Sudoku: 153 * 256 = {sudoku:,} steps per walk; Mia: "
       f"8,192 * 8,192 = {mia:,}; {mia / sudoku:,.0f} times as many")
 
 # 15.9: what the door receives

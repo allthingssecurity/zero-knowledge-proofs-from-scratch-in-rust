@@ -1,0 +1,9 @@
+# cargo run -q --release --example ch01_check_vs_solve
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Checking Peggy's grid: 27 groups · 9 cells = 243 cells read
+  accepted; 0.105 us per check (median of 11 timings of
+  100,000 checks each; min 0.103, max 0.112)
+Solving the puzzle by trying digits: 89,132 digits written
+  found Peggy's grid; 3.4 ms per solve (median of 11;
+  min 3.4, max 3.7)
+Solving took about 32,822 times as long as checking

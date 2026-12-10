@@ -1,0 +1,22 @@
+# cargo run -q --release -- qap wall
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+1. A cheat who knows Victor's hour s = 27343663... in advance
+  her grid: chapter 1's stuck grid, 2 rows fail
+  A * B - C divided by Z leaves a remainder of degree 1,700
+  she sends H = (A(s) * B(s) - C(s)) / Z(s), one number:
+    H = 14404304..., a curve of degree 0
+  Victor checks at s: accepted
+  at 1,000 other random hours: caught 1,000 times
+2. Victor, holding Peggy's curve A, reads her grid off it
+  cell i's first range row is row 8i + 1; its first total is
+  (digit - 1), so the digit is A(8i + 1) + 1:
+    7 5 3 8 9 2 4 6 1
+    8 9 2 4 1 6 5 7 3
+    1 6 4 7 3 5 8 9 2
+    2 7 5 1 4 9 6 3 8
+    3 4 6 5 8 7 2 1 9
+    9 8 1 6 2 3 7 4 5
+    4 2 9 3 6 8 1 5 7
+    5 1 8 9 7 4 3 2 6
+    6 3 7 2 5 1 9 8 4
+  81 of 81 digits equal Peggy's grid

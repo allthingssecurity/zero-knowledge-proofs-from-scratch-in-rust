@@ -1,0 +1,33 @@
+# cargo run -q --release -- cave
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The cave, up to 20 rounds, seed 20261210
+
+Peggy knows the word
+round  Peggy goes in  Victor calls  Peggy comes out
+    1  left           left          left   pass
+    2  left           right         right  pass
+    3  right          left          left   pass
+    4  left           right         right  pass
+    5  left           right         right  pass
+    6  left           left          left   pass
+    7  left           right         right  pass
+    8  left           right         right  pass
+    9  left           right         right  pass
+   10  right          left          left   pass
+   11  right          right         right  pass
+   12  left           right         right  pass
+   13  right          left          left   pass
+   14  left           left          left   pass
+   15  right          right         right  pass
+   16  left           right         right  pass
+   17  right          right         right  pass
+   18  left           left          left   pass
+   19  left           left          left   pass
+   20  right          right         right  pass
+passed 20 of 20 rounds
+
+Peggy does not know the word
+round  Peggy goes in  Victor calls  Peggy comes out
+    1  left           left          left   pass
+    2  right          left          right  CAUGHT
+passed 1 of 20 rounds

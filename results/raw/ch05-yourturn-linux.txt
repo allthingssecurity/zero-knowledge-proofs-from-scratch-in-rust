@@ -1,0 +1,16 @@
+# cargo run -q --release --example ch05_yourturn (as shipped, then the answers)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+3. The shop's circuit as it stands: a cheat says member = 5
+   row 1: member * (80 - 100) = price - 100: 5 * -20 = -100  holds
+   row 2: pays the price: 0 * 1 = 0  holds
+   and pays 0
+not yet: 2a: no rows yet
+not yet: 2b: no rows yet
+not yet: 3: a cheat with member = 5 pays 0, and every row holds
+3. The shop's circuit as it stands: a cheat says member = 5
+   row 1: member * (80 - 100) = price - 100: 5 * -20 = -100  holds
+   row 2: pays the price: 0 * 1 = 0  holds
+   and pays 0
+2a right: 2 rows; x = 7 passes, x = 0, 1, 8 and 49 fail; x = -7 passes too: is that a bug? (see the answers)
+2b right: 11 rows; max is right on all 5 pairs
+3 right: 3 rows; the cheats who pay 0, 60 or 40 fail

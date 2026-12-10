@@ -1,0 +1,12 @@
+# cargo run -q --release -- clock
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Going backward by walking: g = 2, y = the last hour before 1
+  bits  hours (p)          steps walked       time   steps/s
+    16  65,063             32,530             0.000 s  3.07e8
+    20  1,048,343          524,170            0.002 s  3.11e8
+    24  16,774,679         8,387,338          0.027 s  3.10e8
+    28  268,434,263        134,217,130        0.477 s  2.81e8
+At 2.81e8 steps per second (the 28-bit run):
+  a 64-bit clock, about 2^63 steps: 1039 years
+  RFC 7919's 2048-bit clock, about 2^2047 steps: 10^600 years
+  RFC 7919's own estimate with the best known methods, 2^103 steps: 1.1e15 years

@@ -1,0 +1,13 @@
+# cargo run -q --release -- flaws leak lab/out/ch16
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+A setup for the mini Sudoku that publishes one point too many
+  the keys of chapter 10: 16 public numbers, 120 private ties
+  and, by mistake, given r1c3's tie over delta: (19816752..., 18138435...)
+  then the waste is thrown away
+Peggy proves her mini Sudoku and publishes the proof: Victor (mum): OK!
+The forger: wrong4.txt has two 1s in row 1, so no solution: 211. 4... ..3. .2..
+  he holds Peggy's proof and public numbers, and the extra point
+  only r1c3 differs, 0 -> 1: C moves back by 1 times the extra point
+  -> leak-vk.json, leak-public.json, leak-proof.json
+Victor (mum), with the key of Peggy's real setup: OK!
+The same forger, from a setup without the extra point: stuck, r1c3 has no leaked point

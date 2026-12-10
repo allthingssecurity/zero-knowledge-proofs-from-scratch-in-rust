@@ -1,0 +1,33 @@
+# cargo run -q --release -- bn254 floors
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The ground floor: the clock of p hours (chapter 7's p, 254 bits)
+  p leaves 3 when divided by 4, so no hour times itself is -1
+Floor 1: two-part numbers a + b·i, with i·i = -1
+  i * i = 21888242... + 0·i: p - 1, which is -1
+  a random one: a = 94857937... + 40274428...·i (seed 20261210)
+  one over a     = 11671370... + 11051428...·i
+  a * one over a = 1 + 0·i
+  a * (one over a) = 1 for 1000 of 1000 random a
+G2: points whose numbers are two-part numbers
+  the curve: y^2 = x^3 + 3 / (9 + i), and 3 / (9 + i) = 19485874... + 26692979...·i
+  G2's starting point: x = 10857046... + 11559732...·i
+                       y = 84956539... + 40823678...·i
+  on the curve: true
+  [2]G2 + G2 = [3]G2: true
+  [r]G2 = O: true
+  [r - 1]G2 = G2's mirror image: true
+  a point of the same curve with x = 1: [r] of it is O: false
+Floor 2: three two-part numbers, c0 + c1·v + c2·v^2, with v·v·v = 9 + i
+  v * v * v = 9 + 1·i + (0 + 0·i)·v + (0 + 0·i)·v^2
+  9 + i is not a square of a two-part number: true; not a cube: true
+  a * (one over a) = 1 for 100 of 100 random a
+Floor 3: two floor-2 numbers, c0 + c1·w, with w·w = v
+  w * w = v: true
+  a * (one over a) = 1 for 100 of 100 random a
+  (b * c) * b = b * (c * b) on random b, c: true
+  12 parts, each an hour below p: 384 bytes
+Time for one multiplication (release build):
+  floor 0 (the clock): 0.4 us (min 0.3, max 0.5, 101 runs)
+  floor 1:             1.6 us (min 1.5, max 3.4, 101 runs)
+  floor 2:             16.0 us (min 15.7, max 17.0, 101 runs)
+  floor 3:             65.3 us (min 63.7, max 71.2, 101 runs)

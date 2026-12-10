@@ -1,0 +1,22 @@
+# cargo run -q --release -- schnorr
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+RFC 7919's 2048-bit clock (ffdhe2048, appendix A.1)
+  p = ffffffffffffffff...ffffffffffffffff (2048 bits)
+  p rebuilt from the RFC's formula with e = 2.71828...: the same
+  q = (p - 1) / 2 = 7fffffffffffffff...ffffffffffffffff : the RFC's q
+  g = 2, g^q = 1: 2's walk visits q hours and returns to 1
+  Fermat's check, 3^(p-1) = 1 and 3^(q-1) = 1: both 1
+Peggy's secret x (2043 bits): 04aeeeac...12a72db0
+  y = g^x, public: 62dbb153...8ecc99d9
+One conversation, three moves
+  Peggy:  t = g^r      03433237...cd2c19cd
+  Victor: c            1db36b3bf0023bdf... (253 bits)
+  Peggy:  s = r + c·x  3cc9744c...96b56fb1
+  Victor: g^s = t·y^c?  yes
+Rewinding: the same t, a second challenge
+  Victor: c'           de55ff7102443680...
+  Peggy:  s'           25ca3c7e...72cb51c6
+  (s' - s) / (c' - c) = 04aeeeac...12a72db0: Peggy's x
+The simulator: c and s first, then t = g^s / y^c
+  t f1c78f58...9dcf39f3  c 6a4166aa...
+  Victor's check: yes, and no x was used

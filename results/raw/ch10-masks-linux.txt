@@ -1,0 +1,11 @@
+# cargo run -q --release -- groth16 masks
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), node v18.19.1, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+Masks at full size: x^3 + x + 5 = 35 on BN254, Peggy's x = 3
+  no masks         A's x = 41919225...  C's x = 77153049...  verifies: true
+  no masks, again  A's x = 41919225...  C's x = 77153049...  verifies: true
+  masks            A's x = 20666899...  C's x = 25838728...  verifies: true
+  masks, again     A's x = 11631448...  C's x = 14528895...  verifies: true
+Victor guesses x = 0, 1, ..., 20 with the proving key's pieces:
+  his A for a guess: [alpha]G1 + sum of w_j * [A_j(s)]G1
+  against the proof with no masks: x = 3 matches
+  against the proof with masks: no guess matches

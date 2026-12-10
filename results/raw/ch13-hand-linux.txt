@@ -1,0 +1,39 @@
+# cargo run -q --release -- plonk hand
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+PLONK rows by hand: x^3 + x + 5 = 35 (chapter 4's cubic), x = 3
+  row   qL  qR  qO  qM  qC    a   b   c   qL·a + qR·b + qO·c + qM·a·b + qC
+  0      1   0   0   0   0   35   0   0   35 - 35 (Victor's number) = 0
+  1      0   0  -1   1   0    3   3   9   3 · 3 - 9 = 0
+  2      0   0  -1   1   0    9   3  27   9 · 3 - 27 = 0
+  3      1   1  -1   0   5   27   3  35   27 + 3 - 35 + 5 = 0
+On the 17-hour clock, the rows sit at the powers of 4: 1, 4, 16, 13
+  4 · 13 = 52 = 3 · 17 + 1: four steps and back to 1
+  (x - 1)(x - 4)(x - 16)(x - 13) = x^4 + 16, which is x^4 - 1
+Seats: column a   1  4 16 13, b   2  8 15  9, c   3 12 14  5
+  out is in a0 (seat 1), c3 (seat 5)
+  x   is in a1 (seat 4), b1 (seat 8), b2 (seat 15), b3 (seat 9)
+  x2  is in c1 (seat 12), a2 (seat 16)
+  x3  is in c2 (seat 14), a3 (seat 13)
+The plan, each place's next seat: a   5  8 12 14, b   2 15  9  4, c   3 16 13  1
+Peggy, x = 3 (on the clock 27 is 10 and 35 is 1):
+  places: a   1  3  9 10, b   0  3  3  3, c   0  9 10  1
+  with beta = 2 and gamma = 3: value + 2 · seat + 3
+  row 0: top 6 · 7 · 9 -> 4, bottom 14 · 7 · 9 -> 15, product 1 · 4 / 15 -> 15
+  row 1: top 14 · 5 · 2 -> 4, bottom 5 · 2 · 10 -> 15, product 15 · 4 / 15 -> 4
+  row 2: top 10 · 2 · 7 -> 4, bottom 2 · 7 · 5 -> 2, product 4 · 4 / 2 -> 8
+  row 3: top 5 · 7 · 14 -> 14, bottom 7 · 14 · 6 -> 10, product 8 · 14 / 10 -> 1
+  all tops 12, all bottoms 12: the running product ends at 1
+A cheat: x = 2, so x^3 + x + 5 = 15, not 35
+  she writes 22 in row 3's b instead of 2: 2 · 2 = 4, 4 · 2 = 8, 8 + 22 - 35 + 5 = 0
+  rows that hold: 4 of 4
+The cheat's places (22 is 5 on the clock):
+  places: a   1  2  4  8, b   0  2  2  5, c   0  4  8  1
+  with beta = 2 and gamma = 3: value + 2 · seat + 3
+  row 0: top 6 · 7 · 9 -> 4, bottom 14 · 7 · 9 -> 15, product 1 · 4 / 15 -> 15
+  row 1: top 13 · 4 · 14 -> 14, bottom 4 · 1 · 5 -> 3, product 15 · 14 / 3 -> 2
+  row 2: top 5 · 1 · 5 -> 8, bottom 14 · 6 · 3 -> 14, product 2 · 8 / 14 -> 6
+  row 3: top 3 · 9 · 14 -> 4, bottom 5 · 16 · 6 -> 4, product 6 · 4 / 4 -> 6
+  all tops 7, all bottoms 4: the running product ends at 6
+Victor's 17 · 17 = 289 choices of beta and gamma, tried on the cheat:
+  beta = 0 (the seats drop out): 11 of 17 bring her product back to 1
+  any other beta: 0 of 272

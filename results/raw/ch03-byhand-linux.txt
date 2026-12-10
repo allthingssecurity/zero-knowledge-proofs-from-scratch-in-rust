@@ -1,0 +1,92 @@
+# python3 code/ch03-one-message/byhand.py (Python 3.12.3), main branch at 047e21a
+# Ubuntu 24.04.4 LTS, aarch64, 2026-12-10
+§3.1 chapter 2: 22,472 round trips at 0.05 s: 1123.6 s = 18.7 minutes
+§3.1 one round: cave 1/2, Sudoku map 1/811; rounds for 1 in 2^40 with 811 challenges: 22,472
+§3.2 12-hour clock: 9 + 5 = 14 = 1 · 12 + 2, so 2 on the 12-hour clock
+§3.2 15 + 12 = 27 = 1 · 23 + 4, so 4 on the 23-hour clock
+§3.2 27 mod 23 = 4
+§3.2 3 - 5: 3 + 23 - 5 = 21; check 21 + 5 = 26 = 23 + 3
+§3.2 5 · 7 = 35 = 1 · 23 + 12, so 12 on the 23-hour clock
+§3.2 2^5 = 32 = 1 · 23 + 9, so 9
+§3.2 one third: 3 · 8 = 24 = 1 · 23 + 1, so 1 on the 23-hour clock
+§3.2 12 / 3 = 12 · 8: 12 · 8 = 96 = 4 · 23 + 4, so 4 on the 23-hour clock
+§3.2 check: 3 · 4 = 12
+§3.2 12-hour clock, 2 · k for k = 1..11: [2, 4, 6, 8, 10, 0, 2, 4, 6, 8, 10] (never 1)
+§3.2 12-hour clock: 3 · 4 = 12 = 1 · 12 + 0, so 0
+§3.2 23-hour clock, 3 · k for k = 1..22: [3, 6, 9, 12, 15, 18, 21, 1, 4, 7, 10, 13, 16, 19, 22, 2, 5, 8, 11, 14, 17, 20]
+§3.2   every hour 1..22 once: True; 3 · 8 = 1
+§3.2 inverse of 7: 1 + 23k = [1, 24, 47, 70, 93] -> 70 = 7 · 10, so 1/7 = 10 (check 10)
+§3.2 7 · 10 = 70 = 3 · 23 + 1
+§3.2 every inverse on the 23-hour clock: {1: 1, 2: 12, 3: 8, 4: 6, 5: 14, 6: 4, 7: 10, 8: 3, 9: 18, 10: 7, 11: 21, 12: 2, 13: 16, 14: 5, 15: 20, 16: 13, 17: 19, 18: 9, 19: 17, 20: 15, 21: 11, 22: 22}
+§3.2 Fermat: 3^22 mod 23 = 1, 3^21 mod 23 = 8 = 1/3
+§3.3 2^1 = 1 · 2 = 2, so 2
+§3.3 2^2 = 2 · 2 = 4, so 4
+§3.3 2^3 = 4 · 2 = 8, so 8
+§3.3 2^4 = 8 · 2 = 16, so 16
+§3.3 2^5 = 16 · 2 = 32 = 1 · 23 + 9, so 9
+§3.3 2^6 = 9 · 2 = 18, so 18
+§3.3 2^7 = 18 · 2 = 36 = 1 · 23 + 13, so 13
+§3.3 2^8 = 13 · 2 = 26 = 1 · 23 + 3, so 3
+§3.3 2^9 = 3 · 2 = 6, so 6
+§3.3 2^10 = 6 · 2 = 12, so 12
+§3.3 2^11 = 12 · 2 = 24 = 1 · 23 + 1, so 1
+§3.3 powers of 2: [2, 4, 8, 16, 9, 18, 13, 3, 6, 12, 1] order 11
+§3.3 powers of 5: [5, 2, 10, 4, 20, 8, 17, 16, 11, 9, 22, 18, 21, 13, 19, 3, 15, 6, 7, 12, 14, 1] order 22
+§3.3 23 = 2 · 11 + 1; 2^13 = 2^(13 - 11) = 2^2 = 4
+§3.3 backward: 2^x = 13 -> x = 7
+§3.3 2^2047 steps: log10 = 616.2; a year is 10^7.499 s
+§3.3 at 1.6e+08 steps/s: 2^63 steps 1827 years; 2^2047 steps 10^601 years; 2^103 steps 2.0e+15 years
+§3.3 at 3.0e+08 steps/s: 2^63 steps 974 years; 2^2047 steps 10^600 years; 2^103 steps 1.1e+15 years
+§3.3 16-bit clock p = 65,063: q = 32,531, 2^q = 1: True; the hour before 1 is (p + 1)/2 = 32,532 = 2^32530: True
+§3.3 20-bit clock p = 1,048,343: q = 524,171, 2^q = 1: True; the hour before 1 is (p + 1)/2 = 524,172 = 2^524170: True
+§3.3 24-bit clock p = 16,774,679: q = 8,387,339, 2^q = 1: True; the hour before 1 is (p + 1)/2 = 8,387,340 = 2^8387338: True
+§3.3 28-bit clock p = 268,434,263: q = 134,217,131, 2^q = 1: True; the hour before 1 is (p + 1)/2 = 134,217,132 = 2^134217130: True
+§3.4 y = 2^7 = 13; t = 2^5 = 9
+§3.4 s = 5 + 3 · 7 = 26 = 2 · 11 + 4, so 4
+§3.4 left: 2^4 = 16
+§3.4 13^2 = 169 = 7 · 23 + 8; 13^3 = 8 · 13 = 104 = 4 · 23 + 12
+§3.4 right: 9 · 12 = 108 = 4 · 23 + 16; t·y^c = 16
+§3.4 2^26 = 2^4: 16 = 16
+§3.4 walk 3 steps, then 4 more: 2^3 · 2^4 = 8 · 16 = 128 = 5 · 23 + 13, so 13; 2^7 = 13
+§3.4 a walk of walks: (2^2)^3 = 4 · 4 · 4 = 64 = 2 · 23 + 18, so 18; 2^6 = 18
+§3.4 line 2: 2^5 · 2^21 = 9 · 12 = 16; line 3: 9 · (2^7)^3 = 9 · 13^3 = 9 · 12 = 16
+§3.5 s' = 5 + 8 · 7 = 61 = 5 · 11 + 6, so 6
+§3.5 check: 2^6 = 18; 13^8 = 2; 9 · 2 = 18 -> 18
+§3.5 s' - s = 6 - 4 = 2; c' - c = 8 - 3 = 5
+§3.5 1/5 on the 11-hour clock: 1 + 11k = [1, 12, 23, 34, 45] -> 45 = 5 · 9, so 9
+§3.5 x = 2 · 9 = 18 = 1 · 11 + 7, so 7
+§3.5 cheat guesses c: passes with 1/11; with 256-bit c: 1/2^256
+§3.5 g = 5, x = 7: y = 5^7 = 17; s - s' for c - c' = 2 on the 22-hour clock: 14
+§3.5 g = 5, x = 18: y = 5^18 = 6; s - s' for c - c' = 2 on the 22-hour clock: 14
+§3.6 13^6 = (13^3)^2 = 12^2 = 144 = 6 · 23 + 6, so 6
+§3.6 1/6: 6 · 4 = 24 = 23 + 1, so 4
+§3.6 t = 2^2 / 13^6 = 4 · 4 = 16
+§3.6 check: 2^2 = 4; 16 · 6 = 96 = 4 · 23 + 4
+§3.6 the real round with r = 4: t = 2^4 = 16, s = 4 + 6 · 7 = 46 -> 2
+§3.6 real triples 121, fake triples 121, the same list: True
+§3.7 p from RFC 7919's formula equals the printed p: True; 2048 bits, 617 decimal digits
+§3.7 p prime: True; q = (p - 1)/2 prime: True; 2^q mod p = 1
+§3.7 Fermat: 3^(p-1) mod p = 1, 3^(q-1) mod q = 1
+§3.7 RFC 7919's p mod 8 = 7 (7: 2 is on its own walk)
+§3.8 try 1: s = 0, t = 2^0 / 13^3 = 2, hash says c = 9
+§3.8 try 2: s = 1, t = 2^1 / 13^3 = 4, hash says c = 8
+§3.8 try 3: s = 2, t = 2^2 / 13^3 = 8, hash says c = 6
+§3.8 try 4: s = 3, t = 2^3 / 13^3 = 16, hash says c = 3
+§3.8 the squares on the 23-hour clock: [1, 2, 3, 4, 6, 8, 9, 12, 13, 16, 18]; the walk of 2: [1, 2, 3, 4, 6, 8, 9, 12, 13, 16, 18]; the same: True
+§3.8 5 is not on the walk (False); 5 · 5 = 25 = 23 + 2, so 2, on the walk (True)
+§3.8 SHA-256 of no bytes: e3b0c44298fc1c14...
+§3.8 each try hits 1 of 11; on average 11 tries
+§3.10 proof.txt: t 9be025be..., s 4b4caf6e...; c = ee9c36af1fae21774bb15d3b001f0081d56cf1213608c73c11f34619783dd97f
+§3.10 Python's check g^s = t·y^c on the same bytes: True
+§3.10 one bit of t: False; one bit of s: False; user victor: False
+§3.10 the short form: t rebuilt from (c, s) is the same t: True
+§3.10 sizes: t 256 + s 256 = 512 bytes; short form c 32 + s 256 = 288 bytes
+§3.10 chapter 2's Sudoku transcript / this proof: 59,840,066 / 512 = 116,875
+§3.10 Privacy Pass type 1: 2 · 48 = 96 bytes
+§3.10 the short form saves 512 - 288 = 224 bytes
+§3.10 q has 2047 bits, 1127 of them 1; this proof's c has 256 bits, 128 of them 1; q - c has 1099 ones
+§3.10 work in squarings: prove g^r 2,047; verify g^s 2,047 + y^q 2,047 + 1,127 + y^c 256 + 128 = 5,605; ratio 2.74
+§3.10 short form: g^s 2,047 + y^q 3,174 + y^(q-c) 3,146 = 8,367; ratio 4.09; measured 55.5 / 13.9 = 3.99
+§3.10 the author's Mac: verify / prove = 37.2 / 13.9 = 2.68; short 55.5 ms
+§3.12 ex. 1: y = 2^9 = 6, t = 2^4 = 16, s = 4 + 5 · 9 = 49 -> 5; 2^5 = 9, 16 · 6^5 = 9
+§3.12 ex. 2: on the 47-hour clock 2^23 = 1; answers pass: True True; x = 6 / 5 = 6 · 14 -> 15; 2^15 = 9

@@ -1,0 +1,48 @@
+# cargo run -q --release -- bn254 dark
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Multiplying in the dark on BN254
+Peggy claims a * b = c; she keeps a, b and c (seed 20261210):
+  a = 94857937..., b = 40274428..., c = 65917328...
+  she sends [a]G1 = (14217963..., 87778884...)
+            [b]G2 with x = 12352836... + 69124811...·i
+            [c]G1 = (20965839..., 49436990...)
+  Victor: e([a]G1, [b]G2) = 10956624... + 45043752...·i ...
+          e([c]G1, G2)    = 10956624... + 45043752...·i ...   equal: accepted
+  as one check: e([a]G1, [b]G2) * e(-[c]G1, G2) = 1: true
+A cheat claims c + 1 = 65917328...:
+  e([c + 1]G1, G2) = 20956781... + 71354164...·i ...   different: caught
+  time: hiding the three numbers 62 ms; Victor's two pairings 239 ms
+Chapter 6's check at a hidden hour, full size: x^3 + x + 5 = 35
+  on the r-hour clock, rows at the hours 1, 2, 3
+  Victor's secret hour s = 16104192... (seed 20261210)
+  he publishes [1]G1, [s]G1, [s^2]G1 and [1]G2, [s]G2, [s^2]G2:
+    [s]G1 = (14695156..., 20954345...)
+    [s]G2 with x = 67228196... + 18033565...·i
+  Peggy, x = 3: her curves on the r-hour clock (chapter 6)
+    A: coefficients, top power first: 10, -24, 17
+    B: coefficients, top power first: -1, 3, 1
+    C: coefficients, top power first: -5, 33, -19
+    H: coefficients, top power first: -10, -6
+    she sends [A(s)]G1 = (83855463..., 19498503...)
+              [B(s)]G2 with x = 31934202... + 20410543...·i
+              [C(s)]G1 = (17382959..., 18977269...)
+              [H(s)]G1 = (51278784..., 15612064...)
+    Victor: Z(s) = (s - 1)(s - 2)(s - 3) = 19004369...
+      [C]G1 + Z(s) * [H]G1 = (10741966..., 49443025...)
+      e([A]G1, [B]G2)       = 15802985... + 48146099...·i ...
+      e([C + Z(s) H]G1, G2) = 15802985... + 48146099...·i ...   equal: accepted
+    time: Peggy's four points 81 ms, Victor's check 250 ms
+  The cheat, x = 4: her curves on the r-hour clock (chapter 6)
+    A: coefficients, top power first: 10944121..., 10944121..., 37
+    B: coefficients, top power first: 10944121..., 10944121..., 1
+    C: coefficients, top power first: 10944121..., 10944121..., -109
+    H: coefficients, top power first: 16416182..., -18
+    she sends [A(s)]G1 = (13467073..., 10419135...)
+              [B(s)]G2 with x = 24307948... + 91189926...·i
+              [C(s)]G1 = (17765082..., 89331714...)
+              [H(s)]G1 = (20805994..., 35223361...)
+    Victor: Z(s) = (s - 1)(s - 2)(s - 3) = 19004369...
+      [C]G1 + Z(s) * [H]G1 = (70534349..., 18607083...)
+      e([A]G1, [B]G2)       = 19684705... + 10200207...·i ...
+      e([C + Z(s) H]G1, G2) = 14677800... + 80070727...·i ...   different: caught
+    time: Peggy's four points 134 ms, Victor's check 241 ms

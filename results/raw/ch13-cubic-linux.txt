@@ -1,0 +1,54 @@
+# sh ch13-plonk/prove.sh cubic (snarkjs 0.7.6, circom 2.2.3)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+== circom: cubic.circom into rows, and Peggy's witness
+non-linear constraints: 2
+linear constraints: 1
+wires: 5
+== mum: the key from the circuit and the Hermez file, the proof, the check
+PLONK setup for cubic.r1cs: 3 R1CS rows, 5 wires, 1 public
+  as PLONK rows: 1 public + 2 R1CS rows with a product + 1 without + 0 additions = 4
+  rows padded to n = 8 = 2^3, at the powers of w = 19540430...
+  the setup file: powersOfTau28_hez_final_08.ptau, 511 hidden powers (enough: 14 needed)
+  sealed: Qm, Ql, Qr, Qo, Qc (the switches) and S1, S2, S3 (the plan)
+  no secret in it: the same circuit and file give the same key
+  verification key: 8 points, [s]G2 and w -> cubic-vk.json
+  time: 122 ms
+Peggy proves cubic.r1cs with cubic.wtns: 4 rows of PLONK, n = 8
+  her random masks: seeded, so the run repeats
+  rows that hold: 4 of 4
+  round 1: A, B, C sealed; beta and gamma from the hash (55 ms)
+  the running product after the last row: 1
+  round 2: Z sealed; alpha from the hash (20 ms)
+  round 3: T1, T2, T3 sealed; xi from the hash (62 ms)
+  round 4: a, b, c, S1, S2 at xi and z at xi·w; v from the hash (0 ms)
+  round 5: the two receipts Wxi and Wxiw sealed (42 ms)
+  proof: 9 points and 6 numbers, 768 bytes -> cubic-proof.json, cubic-public.json
+  time: 195 ms
+Victor checks a PLONK proof: n = 8 rows, 1 public number
+  nine points on the curve, six numbers below r: yes
+  from the hash: beta 12268176..., gamma 11781300..., alpha 16842738..., xi 36357555..., v 15726142..., u 71881782...
+  two pairings, asked as one product equal to 1: true
+OK!
+  time: 200 ms
+== snarkjs checks mum's proof, with mum's verification key
+[INFO]  snarkJS: PLONK VERIFIER STARTED
+[INFO]  snarkJS: OK!
+== snarkjs's own setup and proof, from the same Hermez file, checked by mum
+[INFO]  snarkJS: Plonk constraints: 4
+snarkjs: its own key for cubic and its own proof, written
+Victor checks a PLONK proof: n = 8 rows, 1 public number
+  nine points on the curve, six numbers below r: yes
+  from the hash: beta 14689905..., gamma 20656768..., alpha 22891499..., xi 10502603..., v 72458053..., u 10666951...
+  two pairings, asked as one product equal to 1: true
+OK!
+  time: 200 ms
+== the hash numbers: mum's against snarkjs's -v log, for both proofs
+cubic-proof.json: the same 16 lines (beta, gamma, alpha, xi, five v's, u, L(xi), PI(xi), r0, D, F, E)
+  beta: 1b1f8ab05f910ad1f93e840a12108962ac5313d6b4b8d95617ea1ad1f78c9693
+  xi: 809c3c5b892ed85e4b164eaa18e26582b3fd92456d9116843bd41fd258bace4
+cubic-sj-proof.json: the same 16 lines (beta, gamma, alpha, xi, five v's, u, L(xi), PI(xi), r0, D, F, E)
+  beta: 207a312b9b9a39a5082e290c0b08dbdde91a31f3b26dea934a0fce7723bcddf7
+  xi: 1738435db47612dc4ab9bd0478c152e904fb876280b440b87a20e84020419430
+== a wrong public number: the first one plus 1
+Invalid proof
+[WARN]  snarkJS: Invalid Proof

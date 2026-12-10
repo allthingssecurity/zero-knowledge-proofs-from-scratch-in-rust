@@ -1,0 +1,6 @@
+# cargo run -q --release -- cards --trials 900000
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+900,000 runs of the card protocol, seed 20261210
+stuck grid   passed         0 times
+split cards  passed   100,228 times = 1 in 8.980
+theory: stuck grid never; split cards 1 in 9, about 100,000 passes

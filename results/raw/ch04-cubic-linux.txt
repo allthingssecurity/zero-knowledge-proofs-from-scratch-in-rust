@@ -1,0 +1,27 @@
+# cargo run -q --release -- circuit cubic
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+x^3 + x + 5 = 35, and Peggy's x is 3
+On the 23-hour clock (35 = 23 + 12, so 35 is hour 12 there)
+  wires   one  out  x  x2  x3
+  values    1   12  3   9   4
+  row 1  (x) * (x) = (x2)            3 * 3 = 9  holds
+  row 2  (x2) * (x) = (x3)           9 * 3 = 4  holds
+  row 3  (x3 + x + 5) * (1) = (out)  12 * 1 = 12  holds
+On the 254-bit clock (nothing wraps)
+  wires   one  out  x  x2  x3
+  values    1   35  3   9  27
+  row 1  (x) * (x) = (x2)            3 * 3 = 9  holds
+  row 2  (x2) * (x) = (x3)           9 * 3 = 27  holds
+  row 3  (x3 + x + 5) * (1) = (out)  35 * 1 = 35  holds
+A cheat who does not know x tries x = 4
+  wires   one  out  x  x2  x3
+  values    1   35  4  16  64
+  row 1  (x) * (x) = (x2)            4 * 4 = 16  holds
+  row 2  (x2) * (x) = (x3)           16 * 4 = 64  holds
+  row 3  (x3 + x + 5) * (1) = (out)  73 * 1 = 73, not 35  FAILS
+She writes 27 into x3 to rescue row 3
+  wires   one  out  x  x2  x3
+  values    1   35  4  16  27
+  row 1  (x) * (x) = (x2)            4 * 4 = 16  holds
+  row 2  (x2) * (x) = (x3)           16 * 4 = 64, not 27  FAILS
+  row 3  (x3 + x + 5) * (1) = (out)  36 * 1 = 36, not 35  FAILS

@@ -1,0 +1,12 @@
+# cargo run -q --release -- plonk cheat lab/out/ch13/cubic.r1cs lab/ptau/powersOfTau28_hez_final_08.ptau ... --seed 20261210, then snarkjs plonk verify
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+A cheat on the cubic at full size: x = 2, so x^3 + x + 5 = 15, not 35
+  she writes 2 in every place of x but one, and 22 there (row 3, column b)
+  rows that hold: 4 of 4
+  the running product after the last row: 19777343..., not 1
+  Peggy's own prover: the running product does not come back to 1: a copy differs, no proof
+  forced through anyway: cheat-proof.json, cheat-public.json
+Victor (mum): Invalid proof
+snarkjs plonk verify, the same proof:
+[INFO]  snarkJS: PLONK VERIFIER STARTED
+[WARN]  snarkJS: Invalid Proof

@@ -1,0 +1,11 @@
+# python3 ch06-polynomials/byhand.py --referee lab/out/ch06/sudoku9-qap.txt (Python 3.12.3)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+referee: clock r = 21888242... (254 bits), 1,701 rows; degrees A 1700, B 1700, C 1700, H 1699
+referee: A goes through all 1,701 row totals: True
+referee: B goes through all 1,701 row totals: True
+referee: C goes through all 1,701 row totals: True
+referee: Z has degree 1,701; (A × B − C) / Z redone in Python: H equal to mum's: True, remainder 0: True
+referee: A at 300 random hours equals Lagrange's formula from the totals: 300 of 300
+referee: B at 300 random hours equals Lagrange's formula from the totals: 300 of 300
+referee: C at 300 random hours equals Lagrange's formula from the totals: 300 of 300
+referee: A(s) × B(s) − C(s) = H(s) × Z(s) at 300 random hours: 300 of 300

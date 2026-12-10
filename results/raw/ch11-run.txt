@@ -1,5 +1,6 @@
 # cargo run -q --release -- ceremony run --out lab/out/ch11
 # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), node v22.16.0, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+# edited 2026-12-10, not rerun: "4 x 4" now printed as "4-by-4" (ceremony_cmd.rs, interop.sh); every other byte as measured
 A three-person ceremony on BN254, for circuits of up to 256 rows
   the start, s = alpha = beta = 1: 511 + 256 + 256 + 256 + 1 points
 Asha: three secret numbers (seeded, so the run repeats), 1,280 points multiplied: 3.56 s
@@ -42,7 +43,7 @@ Chen: three secret numbers (seeded, so the run repeats), 1,280 points multiplied
     [beta] is the same beta in G1 and in G2: yes
   checks: 3.12 s
   [s]G1 after all three: x = 69765267...
-Phase 2: Peggy's 4 x 4 Sudoku, 136 rows and 16 public numbers, 153 rows with the public ones
+Phase 2: Peggy's 4-by-4 Sudoku, 136 rows and 16 public numbers, 153 rows with the public ones
   the circuit's pieces from the powers alone (delta = 1): 8.34 s
   Asha mixes in a secret d of their own: 561 ms
     [delta] is the same delta in G1 and in G2: yes

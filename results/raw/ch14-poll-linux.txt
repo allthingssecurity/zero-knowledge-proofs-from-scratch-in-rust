@@ -1,0 +1,43 @@
+# cargo run -q --release -- poll run lab/ptau/powersOfTau28_hez_final_12.ptau lab/out/ch14 --seed 20261210
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The Sudoku club's poll 3: move puzzle night to Thursday? (1 yes, 0 no)
+Each member picks a secret and hands Victor only its leaf, Poseidon(secret):
+  Ana    leaf 48421286...
+  Ben    leaf 20180159...
+  Cleo   leaf 18369914...
+  Dev    leaf 12791219...
+  Peggy  leaf 23694333...
+  Femi   leaf 18686209...
+  Gus    leaf 28724116...
+  Hana   leaf 98854004...
+Victor builds the tree: 8 leaves, 15 hashes, 3 levels (5 ms; Poseidon's constants made once before that, 4 ms)
+  the root, published: 20140861286670876026648258959688381196865471261404773464527582092198911633821
+  for scale: 1,024 members, 2,047 hashes, 10 levels (653 ms)
+Victor's key for the circuit: 2,896 PLONK rows, n = 4,096, from powersOfTau28_hez_final_12.ptau (57.92 s)
+Peggy votes yes:
+  her stub for poll 3: 16632789...
+  circuit rows that hold: 2,096 of 2,096
+  PLONK proof: 768 bytes (67.89 s)
+Ana votes no:
+  circuit rows that hold: 2,096 of 2,096
+  PLONK proof: 768 bytes (68.26 s)
+Hana votes yes:
+  circuit rows that hold: 2,096 of 2,096
+  PLONK proof: 768 bytes (69.62 s)
+Peggy tries again, voting no:
+  circuit rows that hold: 2,096 of 2,096
+  PLONK proof: 768 bytes (70.70 s)
+Mallory, not a member, takes Peggy's path with her own secret:
+  circuit rows that hold: 2,095 of 2,096
+  no proof: Peggy's own prover refuses
+Mallory makes her own list, with her leaf in Dev's place:
+  circuit rows that hold: 2,096 of 2,096
+  PLONK proof: 768 bytes (69.14 s)
+What Victor sees, ballot by ballot (no names anywhere):
+  #  root        stub        vote  verdict
+  1  20140861...  16632789...  yes   counted (191 ms)
+  2  20140861...  59761404...  no    counted (191 ms)
+  3  20140861...  69416770...  yes   counted (191 ms)
+  4  20140861...  16632789...  no    refused: this stub has voted
+  5  12485914...  13620182...  yes   refused: not this poll's list
+Tally: yes 2, no 1; stubs kept: 3

@@ -1,0 +1,129 @@
+# python3 code/ch06-polynomials/byhand.py (Python 3.12.3), main branch at 047e21a
+# Ubuntu 24.04.4 LTS, aarch64, 2026-12-10
+§6.1 a random row catches a cheat with one bad row 1 time in 1701
+§6.1 rounds of one random row for 1 in 2^40: 47,148
+§6.1 errors that cancel: +5 at one row and −5 at another add up to 0
+§6.2 school: rise 5 − 2 = 3, run 2 − 1 = 1, slope 3; y = 3x − 1: at 1: 2, at 2: 5, at 3: 8
+§6.2 on the 17-hour clock −1 is 16: the line is 3x + 16
+§6.2 at 0: 3 × 0 − 1 = −1, so 16
+§6.2 at 6: 3 × 6 − 1 = 17 = 1 × 17 + 0, so 0
+§6.2 at 12: 3 × 12 − 1 = 35 = 2 × 17 + 1, so 1
+§6.2 the line at the hours 0..16: 16 2 5 8 11 14 0 3 6 9 12 15 1 4 7 10 13
+§6.2 spotlights: at 1, 2 × 1 + 5 × 0 = 2; at 2, 2 × 0 + 5 × 1 = 5
+§6.3 the line by helpers: (2 − x) is 1 at 1 and 0 at 2; (x − 1) is 0 at 1 and 1 at 2; 2(2 − x) + 5(x − 1) = 4 − 2x + 5x − 5 = 3x − 1
+§6.3 the line at 3 is 8, but the third point wants 10: a bend
+§6.3 one half on the 17-hour clock: 2 × 9 = 18 = 17 + 1, so 1/2 = 9; −1 = 16, and 1/(−1) = 16
+§6.3 school: (x − 2)(x − 3) = x^2 − 5x + 6; (x − 1)(x − 3) = x^2 − 4x + 3; (x − 1)(x − 2) = x^2 − 3x + 2
+§6.3 their values at their own hour: (1 − 2)(1 − 3) = 2, (2 − 1)(2 − 3) = −1, (3 − 1)(3 − 2) = 2
+§6.3 helper 1 = 9 × (x^2 − 5x + 6) = 9x^2 − 45x + 54: -45 + 51 = 6, 54 = 3 × 17 + 3, 9 -> 9x^2 + 6x + 3
+§6.3 helper 2 = 16 × (x^2 − 4x + 3) = 16x^2 − 64x + 48: -64 + 68 = 4, 48 = 2 × 17 + 14, 16 -> 16x^2 + 4x + 14
+§6.3 helper 3 = 9 × (x^2 − 3x + 2) = 9x^2 − 27x + 18: -27 + 34 = 7, 18 = 1 × 17 + 1, 9 -> 9x^2 + 7x + 1
+§6.3 helper 1 at 1: 9 × 1 + 6 × 1 + 3 × 1 = 18 = 1 × 17 + 1, so 1
+§6.3 helper 1 at 2: 9 × 4 + 6 × 2 + 3 × 1 = 51 = 3 × 17 + 0, so 0
+§6.3 helper 1 at 3: 9 × 9 + 6 × 3 + 3 × 1 = 102 = 6 × 17 + 0, so 0
+§6.3 helper 2 at 1: 16 × 1 + 4 × 1 + 14 × 1 = 34 = 2 × 17 + 0, so 0
+§6.3 helper 2 at 2: 16 × 4 + 4 × 2 + 14 × 1 = 86 = 5 × 17 + 1, so 1
+§6.3 helper 2 at 3: 16 × 9 + 4 × 3 + 14 × 1 = 170 = 10 × 17 + 0, so 0
+§6.3 helper 3 at 1: 9 × 1 + 7 × 1 + 1 × 1 = 17 = 1 × 17 + 0, so 0
+§6.3 helper 3 at 2: 9 × 4 + 7 × 2 + 1 × 1 = 51 = 3 × 17 + 0, so 0
+§6.3 helper 3 at 3: 9 × 9 + 7 × 3 + 1 × 1 = 103 = 6 × 17 + 1, so 1
+§6.3 x^2: 2 × 9 + 5 × 16 + 10 × 9 = 18 + 80 + 90 = 188 = 11 × 17 + 1
+§6.3 x: 2 × 6 + 5 × 4 + 10 × 7 = 12 + 20 + 70 = 102 = 6 × 17 + 0
+§6.3 plain number: 2 × 3 + 5 × 14 + 10 × 1 = 6 + 70 + 10 = 86 = 5 × 17 + 1
+§6.3 the bend: x^2 + 1
+§6.3 x^2 + 1 at the hours 0..16: 1 2 5 10 0 9 3 16 14 14 16 3 9 0 10 5 2
+§6.3 roots: 4 × 4 + 1 = 17 = 17, so 0; 13 × 13 + 1 = 170 = 10 × 17, so 0; all: [4, 13]
+§6.3 x^2 − 5x + 6 at 2: 4 − 10 + 6 = 0
+§6.3 the line 3x + 16 has its root at [6]
+§6.4 through 2 5 11: Q = 10x^2 + 7x + 2
+§6.4 Q at the hours 0..16: 2 2 5 11 3 15 13 14 1 8 1 14 13 15 3 11 5
+§6.4 P and Q agree at 2 of 17 hours: [1, 2]; differ at 15
+§6.4 Q − P = 9x^2 + 7x + 1 = helper 3: True; 9(x − 1)(x − 2) = 9x^2 − 27x + 18: −27 + 34 = 7, 18 = 1
+§6.4 Q − P at 4: 9 × (4 − 1) × (4 − 2) = 9 × 3 × 2 = 54 = 54 = 3 × 17 + 3
+§6.4 Q − P at 5: 9 × (5 − 1) × (5 − 2) = 9 × 4 × 3 = 108 = 108 = 6 × 17 + 6
+§6.4 a random hour of 17 lands on 1 or 2 with chance 2/17; catches the change with 15/17 = 0.882
+§6.4 Peggy's row 1 [7, 5, 3, 8, 9, 2, 4, 6, 1] and a cheat's [7, 7, 3, 8, 9, 2, 4, 6, 1]: degree 8; agree at [1, 3, 4, 5, 6, 7, 8, 9] of the 17 hours
+§6.4 r = 21,888,242,871,839,275,222,246,405,745,257,275,088,548,364,400,416,034,343,698,204,186,575,808,495,617 (77 digits, 254 bits)
+§6.4 degree 8: chance at most 8 / r = 1 in 2.74e+75 (between 1 in 2^250 and 2^251)
+§6.4 degree 3,400: chance at most 3400 / r = 1 in 6.44e+72 (between 1 in 2^241 and 2^242)
+§6.4 2^40 = 1,099,511,627,776 (chapter 2's one in a trillion)
+§6.4 roots on the 17-hour clock: 3x + 16 [6], x^2 + 1 [4, 13], Q − P [1, 2]
+§6.4 r is about 2.2e+76; r / 3,400 is about 6.4e+72
+§6.4 a 1-in-10^8 lottery: twice in a row 1 in 1e+16, nine times 1 in 1e+72; 10^72 is (10^12)^6: True
+§6.6 x = 3: x2 = 9, x3 = 27 = 17 + 10, out = 35 = 2 × 17 + 1
+§6.6 row 3: x3 + x + 5 = 10 + 3 + 5 = 18 = 17 + 1; times 1 is 1 = out
+§6.6 first totals [3, 9, 1], second [3, 3, 1], third [9, 10, 1]
+§6.6 rows: 3 × 3 = 9; 9 × 3 = 27 = 17 + 10; 1 × 1 = 1
+§6.6 A, x^2: 3 × 9 + 9 × 16 + 1 × 9 = 27 + 144 + 9 = 180 = 10 × 17 + 10
+§6.6 A, x: 3 × 6 + 9 × 4 + 1 × 7 = 18 + 36 + 7 = 61 = 3 × 17 + 10
+§6.6 A, plain number: 3 × 3 + 9 × 14 + 1 × 1 = 9 + 126 + 1 = 136 = 8 × 17 + 0
+§6.6 A = 10x^2 + 10x; at 1, 2, 3: [3, 9, 1]
+§6.6 B, x^2: 3 × 9 + 3 × 16 + 1 × 9 = 27 + 48 + 9 = 84 = 4 × 17 + 16
+§6.6 B, x: 3 × 6 + 3 × 4 + 1 × 7 = 18 + 12 + 7 = 37 = 2 × 17 + 3
+§6.6 B, plain number: 3 × 3 + 3 × 14 + 1 × 1 = 9 + 42 + 1 = 52 = 3 × 17 + 1
+§6.6 B = 16x^2 + 3x + 1; at 1, 2, 3: [3, 3, 1]
+§6.6 C, x^2: 9 × 9 + 10 × 16 + 1 × 9 = 81 + 160 + 9 = 250 = 14 × 17 + 12
+§6.6 C, x: 9 × 6 + 10 × 4 + 1 × 7 = 54 + 40 + 7 = 101 = 5 × 17 + 16
+§6.6 C, plain number: 9 × 3 + 10 × 14 + 1 × 1 = 27 + 140 + 1 = 168 = 9 × 17 + 15
+§6.6 C = 12x^2 + 16x + 15; at 1, 2, 3: [9, 10, 1]
+§6.6 at hour 1: A × B − C = 3 × 3 − 9 = 0 = 0
+§6.6 at hour 2: A × B − C = 9 × 3 − 10 = 17 = 0
+§6.6 at hour 3: A × B − C = 1 × 1 − 1 = 0 = 0
+§6.7 numbers: 156 / 12 = 13 remainder 0; 157 / 12 = 13 remainder 1
+§6.7 school: (x + 2)(x + 3) = x^2 + 5x + 6; x^2 + 5x + 6 − x × (x + 2) = 3x + 6; 3x + 6 − 3 × (x + 2) = 0
+§6.7 A × B: x^4: 10 × 16 = 160 = 9 × 17 + 7
+§6.7 A × B: x^3: 10 × 3 + 10 × 16 = 30 + 160 = 190 = 11 × 17 + 3
+§6.7 A × B: x^2: 10 × 1 + 10 × 3 = 10 + 30 = 40 = 2 × 17 + 6
+§6.7 A × B: x: 10 × 1 = 10; plain number: 0 × 1 = 0
+§6.7 A × B = 7x^4 + 3x^3 + 6x^2 + 10x
+§6.7 minus C = 12x^2 + 16x + 15: x^2: 6 − 12 = −6, so 11; x: 10 − 16 = −6, so 11; plain: 0 − 15 = −15, so 2
+§6.7 A × B − C = 7x^4 + 3x^3 + 11x^2 + 11x + 2; at the hours 1, 2, 3: [0, 0, 0]
+§6.7 (x − 1)(x − 2) = x^2 − 2x − x + 2 = x^2 − 3x + 2; times (x − 3): x^3 − 3x^2 + 2x − 3x^2 + 9x − 6 = x^3 − 6x^2 + 11x − 6
+§6.7 on the clock −6 = 11, 11 stays 11: Z = x^3 + 11x^2 + 11x + 11
+§6.7 step: 7x^1 times Z = 7 + 77 + 77 + 77 (coefficients, top first) = 7x^4 + 9x^3 + 9x^2 + 9x; left: 11x^3 + 2x^2 + 2x + 2
+§6.7 step: 11x^0 times Z = 11 + 121 + 121 + 121 (coefficients, top first) = 11x^3 + 2x^2 + 2x + 2; left: 0
+§6.7 7 × 11 = 77 = 4 × 17 + 9; 11 × 11 = 121 = 7 × 17 + 2
+§6.7 3 − 9 = −6, so 11; 11 − 9 = 2
+§6.7 H = 7x + 11, remainder 0; H × Z = 7x^4 + 3x^3 + 11x^2 + 11x + 2 = A × B − C: True
+§6.7 eggs: x = 10 in x^2 + 5x + 6 is 156, x + 2 is 12, x + 3 is 13
+§6.7 (x − 4)(x − 13) = x^2 − 17x + 52; −17 is 0, 52 = 3 × 17 + 1: x^2 + 1 = x^2 + 1: True
+§6.7 grid: 10x^2 × (16x^2, 3x, 1) = 160x^4, 30x^3, 10x^2; 10x × (16x^2, 3x, 1) = 160x^3, 30x^2, 10x
+§6.7 degrees, 3 rows: A, B, C 2; A × B 4; Z 3; H 1
+§6.8 s = 5: A(5) = 10 × 25 + 10 × 5 = 300 = 17 × 17 + 11
+§6.8 B(5) = 16 × 25 + 3 × 5 + 1 = 416 = 24 × 17 + 8
+§6.8 C(5) = 12 × 25 + 16 × 5 + 15 = 395 = 23 × 17 + 4
+§6.8 left: 11 × 8 − 4 = 84 = 4 × 17 + 16
+§6.8 H(5) = 7 × 5 + 11 = 46 = 2 × 17 + 12; Z(5) = (5 − 1)(5 − 2)(5 − 3) = 4 × 3 × 2 = 24 = 1 × 17 + 7
+§6.8 right: 12 × 7 = 84 = 4 × 17 + 16; equal: True
+§6.8 cheat x = 4: x2 = 16, x3 = 64 = 3 × 17 + 13; row 3: 13 + 4 + 5 = 22 = 17 + 5, not out = 1
+§6.8 cheat: A = 14x^2 + 4x + 3, B = 7x^2 + 13x + 1, C = 4x^2 + 2x + 10; H = 13x + 16, remainder 2x^2 + 11x + 4
+§6.8 the remainder at the hours 0..16: [4, 0, 0, 4, 12, 7, 6, 9, 16, 10, 8, 10, 16, 9, 6, 7, 12]
+§6.8 the cheat passes at [1, 2]: 2 of 17; caught at 15
+§6.8 cheat at s = 5: A(5) = 14 × 25 + 4 × 5 + 3 = 373 = 21 × 17 + 16; B(5) = 7 × 25 + 13 × 5 + 1 = 241 = 14 × 17 + 3; C(5) = 4 × 25 + 2 × 5 + 10 = 120 = 7 × 17 + 1
+§6.8 cheat at s = 5: left 16 × 3 − 1 = 47 = 2 × 17 + 13; H(5) = 13 × 5 + 16 = 81 = 4 × 17 + 13; right 13 × 7 = 91 = 5 × 17 + 6; equal: False
+§6.8 any H: A × B − C − H × Z has degree at most 4 and is not 0, so at most 4 of 17 hours
+§6.8 the degree rule: x^17 − x on the 17-hour clock is 0 at every hour: True; e.g. 2^17 = 131,072 = 7,710 × 17 + 2
+§6.9 1,701 rows: A, B, C of degree at most 1,700; A × B up to 3,400; H = 1,699; Z = 1,701
+§6.9 multiplications, school way: A × B is 1,701 × 1,701 = 2,893,401
+§6.9 the stuck grid fails 2 rows; she passes at 1,699 of the 1,701 row hours
+§6.10 Z: 1,702 coefficients × 32 = 54,464 bytes
+§6.10 circuit curves not 0: 730 + 1,135 + 568 = 2,433; × 1,701 × 32 = 132,433,056 bytes = 126.3 MiB
+§6.10 wires in first sums: 1 (one) + 81 (puzzle) + 81 (digits) + 567 (range helpers) = 730
+§6.10 second sums: 1 + 81 + 81 + 972 (inverses) = 1135; third sums: 1 + 567 = 568
+§6.10 Peggy's A, B, C, H: 3 × 1,701 + 1,700 = 6,803 × 32 = 217,696 bytes; witness 1,702 × 32 = 54,464
+§6.10 the five numbers at one hour: 5 × 32 = 160 bytes
+§6.10 the wire one's first curve: 5 × helper 3 = 11x^2 + x + 5
+§6.10 x's first curve: helper 1 + helper 3 = x^2 + 13x + 4
+§6.10 x's second curve: helper 1 + helper 2 = 8x^2 + 10x
+§6.10 1 × (11x^2 + x + 5) + 3 × (x^2 + 13x + 4) + 9 × helper 2 + 10 × helper 3 = 10x^2 + 10x = A: True
+§6.11 cell i's range rows are 8i + 1 to 8i + 8: cell 0 at row 1, cell 80 at row 641
+§6.11 the first range row's first total is digit − 1: A(1) = 6 means r1c1 holds 7
+§6.11 small clock: the cheat's left side at 5 is 13, Z(5) = 7; one seventh is 5 (7 × 5 = 35 = 2 × 17 + 1); H = 13 × 5 = 65 = 3 × 17 + 14
+§6.11 Victor at 5: 14 × 7 = 98 = 5 × 17 + 13, left 13: True
+§6.11 at 6: A(6) = 4, B(6) = 8, C(6) = 13; left 2, Z(6) = 9, 14 × 9 = 126 = 7 × 17 + 7: caught True
+§6.11 Victor reads x off A: A(1) = 10 + 10 = 20 = 1 × 17 + 3; 3
+§6.12 1. 13-hour clock: 1/2 = 7 (2 × 7 = 14 = 13 + 1), −1 = 12; helpers 7x^2 + 4x + 3, 12x^2 + 4x + 10, 7x^2 + 5x + 1
+§6.12 1. through (1, 3), (2, 7), (3, 0): x^2 + x + 1; at 1, 2, 3: [3, 7, 0]
+§6.12 2. x^2 + 3x + 1 and 2x + 7 agree at [2, 14]: P − Q = x^2 + x − 6 = (x + 3)(x − 2); P(2) = 11, P(14) = 1, Q(14) = 1
+§6.12 3. (x^3 + 2) / (x − 3): quotient x^2 + 3x + 9, remainder 12; 3^3 + 2 = 29 = 17 + 12; x^3 + c is divisible when c = −27 = 7
+§6.12 4. between 18 and 120: 28 rows; Z degree 28; A, B, C at most 27; H at most 26

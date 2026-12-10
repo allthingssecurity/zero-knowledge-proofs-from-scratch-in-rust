@@ -1,0 +1,13 @@
+# cargo run -q --release -- poll anatomy lab/out/ch14
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Ballot 1: four public numbers and a proof of 768 bytes
+  root  20140861...
+  stub  16632789...
+  poll  3
+  vote  1
+  as bytes: 4 · 32 = 128 public, 768 proof, 896 in all
+Unchanged: the proof checks: true
+  root plus 1: the proof checks: false
+  stub plus 1: the proof checks: false
+  poll plus 1: the proof checks: false
+  vote yes turned to no: the proof checks: false

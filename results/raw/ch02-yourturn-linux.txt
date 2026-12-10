@@ -1,0 +1,15 @@
+# cargo run --example ch02_yourturn (the answers in answers/)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+1. Victor holds this envelope:
+   2d03a7082f6eb65d10a98be4466725393b9e171bfa92a016afed8911cfe0fb3c
+   Peggy's friends offer three openings (salt, colour):
+   1: db9c559891948d2378bc927ded35455daad71e75cde2b88e6280938ad5a104f2 blue
+   2: caa69c1e0798ff49b9f5a07176645a03f3f8751c656739aecdf6c4e563d8e22d red
+   3: caa69c1e0798ff49b9f5a07176645a03f3f8751c656739aecdf6c4e563d8e22d blue
+   Which one is real?  -- open N
+2. Rounds for 1 in a million on a map with E borders: -- rounds E N
+3. Colour a map of your own:  -- map MAP-FILE COLOURING-FILE
+right: opening 3 gives the envelope, so it holds blue
+right: after 90 rounds a one-border cheat passes with probability 9.436e-7, and after 89 it would still be 1.101e-6
+right: 6 regions, 7 borders; Victor accepted all 90 rounds
+caught in round 5: both sides of the border have the same colour (1 bad border(s), the first CA-OR)

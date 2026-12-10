@@ -1,0 +1,21 @@
+# cargo run -q --release -- circuit sudoku
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The 4-by-4 Sudoku circuit (mini.txt, Peggy's mini-peggy.txt)
+  range checks   16 cells * 3 rows         =    48
+  all different  12 groups * 6 pairs       =    72
+  givens         16 cells * 1 row          =    16
+  rows: 136   wires: 137 (1 one, 16 public, 120 private)
+  one row of each kind, as mum wrote them:
+    row   1  (cell[0] - 1) * (cell[0] - 2) = (t[0][0])
+             r1c1 holds 1 to 4: step 1 of 3
+    row  49  (cell[0] - cell[1]) * (inv[0][0]) = (1)
+             row 1: r1c1 and r1c2 differ
+    row 121  (puzzle[0]) * (cell[0] - puzzle[0]) = (0)
+             r1c1 agrees with the puzzle
+  Peggy's grid: 136 of 136 rows hold
+The 9-by-9 Sudoku circuit (sudoku.txt, Peggy's peggy.txt)
+  range checks   81 cells * 8 rows         =   648
+  all different  27 groups * 36 pairs      =   972
+  givens         81 cells * 1 row          =    81
+  rows: 1,701   wires: 1,702 (1 one, 81 public, 1,620 private)
+  Peggy's grid: 1,701 of 1,701 rows hold

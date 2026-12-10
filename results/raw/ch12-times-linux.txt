@@ -1,0 +1,14 @@
+# cargo run -q --release -- kzg times lab/ptau/powersOfTau28_hez_final_12.ptau --runs 3
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The setup: powersOfTau28_hez_final_12.ptau
+  read with chapter 11's reader in 70 ms
+  8,191 hidden powers [s^i]G1, and [1]G2 and [s]G2
+  enough for curves up to degree 8,190
+3 runs of each, release build: the median (fastest to slowest)
+  degree  commit                open                  check
+     255  0.46 s (0.46 to 0.47) 0.46 s (0.46 to 0.48) 0.16 s (0.16 to 0.16)
+     511  0.93 s (0.92 to 0.93) 0.93 s (0.91 to 0.99) 0.16 s (0.16 to 0.16)
+   1,023  2.26 s (1.86 to 2.41) 2.05 s (1.96 to 2.29) 0.20 s (0.16 to 0.21)
+   2,047  3.64 s (3.64 to 3.65) 3.70 s (3.67 to 3.73) 0.16 s (0.16 to 0.16)
+   4,095  7.59 s (7.36 to 7.73) 7.47 s (7.45 to 7.58) 0.16 s (0.16 to 0.16)
+  the commitment and the receipt: 64 bytes each, at every degree

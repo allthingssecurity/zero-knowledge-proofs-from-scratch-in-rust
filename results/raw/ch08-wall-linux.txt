@@ -1,0 +1,11 @@
+# cargo run -q --release -- pairing wall
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Walking back on the 11-hour toy curve: P's walk has 3 steps
+  Peggy's hidden number: (5, 8); walk [0]P O [1]P (5, 3) [2]P (5, 8): met after 2 steps, the number is 2
+On the 67-hour toy curve: section 8.6's points, 17 steps at most
+  (9, 1)    met after 3 steps
+  (17, 21)  met after 5 steps
+  (36, 23)  met after 15 steps
+  the hand gives it away too: e([c]P, P) = 41 + 53i; turn e(P, P) until it matches: 15 turns
+At real size: BN254's walk has r steps, r = 21888242... (254 bits),
+  and its hand lives on numbers of 12 parts, each below a 254-bit p

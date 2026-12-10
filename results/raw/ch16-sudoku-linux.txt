@@ -1,0 +1,9 @@
+# cargo run -q --release -- flaws sudoku lab/out/ch16
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+A wrong grid: Peggy's mini Sudoku with r4c4 left empty (0)
+  2143 4321 1432 321.
+The full circuit: 135 of 136 rows hold; row 48 fails, "r4c4 holds 1 to 4: step 3 of 3"
+The circuit with the 3 rows "r4c4 holds 1 to 4" forgotten: 133 of 133 rows hold
+Groth16 for the forgetful circuit, seeded as in chapter 10: 256 bytes
+  -> hole-vk.json, hole-public.json, hole-proof.json
+Victor (mum): OK!

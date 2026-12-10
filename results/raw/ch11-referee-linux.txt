@@ -1,0 +1,5 @@
+# referee: cargo test --test ch11_ceremony (arkworks 0.6.0)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), node v18.19.1, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+test arkworks_accepts_a_proof_from_the_ceremonys_keys ... ok
+test arkworks_sees_the_powers_line_up ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.16s

@@ -1,0 +1,12 @@
+# cargo run -q --release -- pairing anatomy
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+A pairing value: e(P, P) = 5 + 3i on the 11-hour clock
+  plain part 5, i part 3: two hours below 11, 4 bits each
+  the 3 values a pairing can give here: 1, 5 + 3i, 5 + 8i
+Change one part, and its cube is no longer 1:
+  nothing changed          5 + 3i   cubed: 1        a value of the hand
+  the i part, 3 -> 4       5 + 4i   cubed: 6 + 5i   not a value of any pairing here
+  the plain part, 5 -> 6   6 + 3i   cubed: 10       not a value of any pairing here
+  the two parts swapped    3 + 5i   cubed: 10i      not a value of any pairing here
+On the 67-hour clock: e(P, P) = 50 + 39i, 7 bits a part; 17 values, each to the power 17 is 1: true
+At real size (BN254): 12 numbers below a 254-bit p, 12 * 32 = 384 bytes

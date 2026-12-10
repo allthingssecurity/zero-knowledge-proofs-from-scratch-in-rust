@@ -1,0 +1,16 @@
+# cargo run -q --release --example ch03_yourturn (the answers)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+1. On the 23-hour clock, g = 2: x = 9, r = 4, c = 5.
+   Work out t and s:          -- schnorr T S
+2. On the 47-hour clock, g = 2: y = 9, t = 37 twice,
+   (c, s) = (6, 8) and (11, 14). x?   -- rewind X
+3. Your forgery (my_forgery in this file):
+Your forgery
+  the careless server (hashes nothing): rejected
+  the full check (hashes g, t, y, who, ...): rejected
+right: t = 16, s = 5, and Victor's check 2^5 = 16 · 6^5 passes
+right: 2^15 = 9 on the 47-hour clock; x is 15
+The book's answer (answers/forgery.rs)
+  the careless server (hashes nothing): ACCEPTED
+  the full check (hashes g, t, y, who, ...): rejected
+  you logged in as Alice without her password

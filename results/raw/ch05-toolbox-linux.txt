@@ -1,0 +1,59 @@
+# cargo run -q --release -- circuit toolbox
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+1. "x is 0 or 1": the row (x) * (x - 1) = (0)
+  x = 0   0 * -1 = 0  holds
+  x = 1   1 * 0 = 0  holds
+  x = 2   2 * 1 = 2, not 0  FAILS
+  x = 13  13 * 12 = 156, not 0  FAILS
+2. "x fits in 4 bits", x = 13
+  wires   one   x  x[0]  x[1]  x[2]  x[3]
+  values    1  13     1     0     1     1
+  row 1  (x[0]) * (x[0] - 1) = (0)                      1 * 0 = 0  holds
+  row 2  (x[1]) * (x[1] - 1) = (0)                      0 * -1 = 0  holds
+  row 3  (x[2]) * (x[2] - 1) = (0)                      1 * 0 = 0  holds
+  row 4  (x[3]) * (x[3] - 1) = (0)                      1 * 0 = 0  holds
+  row 5  (x[0] + 2 x[1] + 4 x[2] + 8 x[3]) * (1) = (x)  13 * 1 = 13  holds
+  A cheat writes 13 into x[0] and 0 into the other bits
+    fails, row 1: x[0] is 0 or 1
+      13 * 12 = 156, not 0  FAILS
+  x = 20, with the bits of 20 written in: 4 of 5 rows hold
+    fails, row 5: the bits of x add up to it
+      4 * 1 = 4, not 20  FAILS
+3. "x < y" for 3-bit numbers: the bits of d = x + 8 - y,
+   lowest first, worth 1 2 4 8; the top bit 1 means "not less"
+  3 < 6: d = 3 + 8 - 6 = 5   bits 1 0 1 0  answer 1  (5 of 5 rows hold)
+  6 < 3: d = 6 + 8 - 3 = 11  bits 1 1 0 1  answer 0  (5 of 5 rows hold)
+  5 < 5: d = 5 + 8 - 5 = 8   bits 0 0 0 1  answer 0  (5 of 5 rows hold)
+4. Mia's door: born before 20081211? (dates of 32 bits)
+  rows: 68  wires: 68
+  born 20080314: 68 of 68 rows hold
+  born 20090101: 67 of 68 rows hold
+    fails, row 68: date < cutoff
+      0 * 1 = 0, not 1  FAILS
+  born -1 (the hour just below the top): 67 of 68 rows hold
+    fails, row 33: the bits of date add up to it
+      4026531840 * 1 = 4026531840, not -1  FAILS
+  the same, without the 33 rows that check the date:
+    d = -1 + 2^32 - 20081211 = 4274886084
+    d's bits, lowest first: 001000111010100110110011011111110
+  born -1: 35 of 35 rows hold
+5. "Is x zero?": (x) * (inv) = (1 - out) and (x) * (out) = (0)
+  x = 5: inv = 87552971..., out = 0
+  row 1  (x) * (z.inv) = (1 - z.out)  5 * 87552971... = 1  holds
+  row 2  (x) * (z.out) = (0)          5 * 0 = 0  holds
+  A cheat says out = 1 (helper 0)
+    row 1  5 * 0 = 0  holds
+    row 2  5 * 1 = 5, not 0  FAILS
+  x = 0: inv = 0, out = 1
+  row 1  (x) * (z.inv) = (1 - z.out)  0 * 0 = 0  holds
+  row 2  (x) * (z.out) = (0)          0 * 1 = 0  holds
+  A cheat says out = 0 (helper 0)
+    row 1  0 * 0 = 0, not 1  FAILS
+    row 2  0 * 0 = 0  holds
+6. "If admin then 1000, else 50": out = c * (1000 - 50) + 50
+  c = 1, limit = 1000: 2 of 2 rows hold
+  c = 0, limit = 50: 2 of 2 rows hold
+  c = 2, limit = 1950, no bit row for c: 1 of 1 rows hold
+  c = 2, limit = 1950: 1 of 2 rows hold
+    fails, row 1: c is 0 or 1
+      2 * 1 = 2, not 0  FAILS

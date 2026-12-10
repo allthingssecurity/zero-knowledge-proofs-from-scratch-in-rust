@@ -1,0 +1,6 @@
+# cargo run -q --release --example ch07_yourturn (as shipped, then the answers)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+not yet: 4a: (4, 4) is not a point, but passed
+not yet: 4b: B(2) hidden should be [11]G = (6, 4), got (1, 2)
+4a right: 5 points accepted, 5 impostors refused
+4b right: (6, 4) on the tiny curve, and 3 hidden cubics on BN254 at random hours

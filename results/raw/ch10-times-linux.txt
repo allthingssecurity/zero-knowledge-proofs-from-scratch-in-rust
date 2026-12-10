@@ -1,0 +1,18 @@
+# nice bash ch10-groth16/times.sh (release build, wall clock)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), node v18.19.1, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+cubic:
+  mum setup                               0.06 s  (min 0.06, max 0.06, 5 runs)
+  mum prove                               0.03 s  (min 0.03, max 0.03, 5 runs)
+  mum verify                              0.26 s  (min 0.25, max 0.26, 5 runs)
+  snarkjs setup (and one contribution)    0.56 s  (min 0.55, max 0.56, 5 runs)
+  snarkjs prove                           0.30 s  (min 0.30, max 0.32, 5 runs)
+  snarkjs verify                          0.27 s  (min 0.26, max 0.27, 5 runs)
+  node alone (start, nothing to do)       0.04 s  (min 0.04, max 0.04, 5 runs)
+sudoku9:
+  mum setup                              20.77 s  (min 20.14, max 20.86, 3 runs)
+  mum prove                              25.40 s  (min 25.34, max 25.68, 3 runs)
+  mum verify                              0.27 s  (min 0.26, max 0.27, 5 runs)
+  snarkjs setup (and one contribution)    1.61 s  (min 1.55, max 1.65, 3 runs)
+  snarkjs prove                           0.46 s  (min 0.45, max 0.46, 3 runs)
+  snarkjs verify                          0.26 s  (min 0.25, max 0.27, 5 runs)
+  node alone (start, nothing to do)       0.04 s  (min 0.04, max 0.04, 5 runs)

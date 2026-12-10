@@ -1,0 +1,54 @@
+# sh ch13-plonk/prove.sh sudoku9 (snarkjs 0.7.6, circom 2.2.3)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+== circom: sudoku9.circom into rows, and Peggy's witness
+non-linear constraints: 1701
+linear constraints: 0
+wires: 1702
+== mum: the key from the circuit and the Hermez file, the proof, the check
+PLONK setup for sudoku9.r1cs: 1,701 R1CS rows, 1,702 wires, 81 public
+  as PLONK rows: 81 public + 1,701 R1CS rows with a product + 0 without + 1,053 additions = 2,835
+  rows padded to n = 4,096 = 2^12, at the powers of w = 41588652...
+  the setup file: powersOfTau28_hez_final_12.ptau, 8,191 hidden powers (enough: 4,102 needed)
+  sealed: Qm, Ql, Qr, Qo, Qc (the switches) and S1, S2, S3 (the plan)
+  no secret in it: the same circuit and file give the same key
+  verification key: 8 points, [s]G2 and w -> sudoku9-vk.json
+  time: 58.35 s
+Peggy proves sudoku9.r1cs with sudoku9.wtns: 2,835 rows of PLONK, n = 4,096
+  her random masks: seeded, so the run repeats
+  rows that hold: 2,835 of 2,835
+  round 1: A, B, C sealed; beta and gamma from the hash (21.94 s)
+  the running product after the last row: 1
+  round 2: Z sealed; alpha from the hash (7.36 s)
+  round 3: T1, T2, T3 sealed; xi from the hash (24.99 s)
+  round 4: a, b, c, S1, S2 at xi and z at xi·w; v from the hash (12 ms)
+  round 5: the two receipts Wxi and Wxiw sealed (14.81 s)
+  proof: 9 points and 6 numbers, 768 bytes -> sudoku9-proof.json, sudoku9-public.json
+  time: 69.98 s
+Victor checks a PLONK proof: n = 4,096 rows, 81 public numbers
+  nine points on the curve, six numbers below r: yes
+  from the hash: beta 10839157..., gamma 21850203..., alpha 19269209..., xi 12597186..., v 14053632..., u 18767322...
+  two pairings, asked as one product equal to 1: true
+OK!
+  time: 213 ms
+== snarkjs checks mum's proof, with mum's verification key
+[INFO]  snarkJS: PLONK VERIFIER STARTED
+[INFO]  snarkJS: OK!
+== snarkjs's own setup and proof, from the same Hermez file, checked by mum
+[INFO]  snarkJS: Plonk constraints: 2835
+snarkjs: its own key for sudoku9 and its own proof, written
+Victor checks a PLONK proof: n = 4,096 rows, 81 public numbers
+  nine points on the curve, six numbers below r: yes
+  from the hash: beta 35246956..., gamma 16301666..., alpha 52916209..., xi 70726544..., v 16291287..., u 70070973...
+  two pairings, asked as one product equal to 1: true
+OK!
+  time: 212 ms
+== the hash numbers: mum's against snarkjs's -v log, for both proofs
+sudoku9-proof.json: the same 96 lines (beta, gamma, alpha, xi, five v's, u, L(xi), PI(xi), r0, D, F, E)
+  beta: 17f6bee4d2f83f4766d93ab472e1e0df1f8c932ca5caf8b78387a2b772275626
+  xi: 1bd9c13d90185c3e649ee27059bfecd11005c5c02e4c10ed88ab3cc1d4f4e475
+sudoku9-sj-proof.json: the same 96 lines (beta, gamma, alpha, xi, five v's, u, L(xi), PI(xi), r0, D, F, E)
+  beta: 7cae83209a5ce9dc38546178b79fa744e9f54597b54825d3ed429fcfbe22307
+  xi: fa2fb053bb69539ddf3b84cd43d6af08aca933b491ecfd690dec41a3e8bdb22
+== a wrong public number: the first one plus 1
+Invalid proof
+[WARN]  snarkJS: Invalid Proof

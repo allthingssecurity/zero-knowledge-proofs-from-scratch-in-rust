@@ -1,0 +1,10 @@
+# cargo run -q --release --example ch08_yourturn (as shipped, then the answers)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+not yet: on the 59-hour curve, a = 0, b = 0, c = 1 is false (0 * 0 = 0 on the 5-hour clock), but your check said the opposite
+4 right: 5065 claims on the 59-, 11- and 67-hour curves, every one judged correctly
+# ... --example ch08_yourturn -- --answers 2 3 7
+Your claim on the 59-hour toy curve: 2 * 3 = 7
+  hidden: [a]P = (25, 29), [b]P = (25, 30), [c]P = (25, 29)
+  e([a]P, [b]P) = 42 + 19i, e([c]P, P) = 46 + 3i
+  on the 5-hour clock 2 * 3 = 1, and c is 2: the claim is false
+  your check says reject: right

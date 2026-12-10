@@ -1,0 +1,42 @@
+# python3 code/ch15-age-proof/byhand.py (Python 3.12.3), main branch at 4b288b4
+# Ubuntu 24.04.4 LTS, aarch64, 2026-12-10
+§15.2 chapter 7's walk, the rows used: [1]G = (1, 2), [3]G = (2, 2), [5]G = (3, 3), [6]G = (5, 3), [9]G = (4, 2)
+§15.2 issuer's secret a = 3: public key A = [3]G = (2, 2)
+§15.2 issuer's nonce r = 5: R = [5]G = (3, 3)
+§15.2 toy challenge h = Rx + Ax + M = 3 + 2 + 4 = 9
+§15.2 S = r + h * a = 5 + 9 * 3 = 32 = 2 * 13 + 6, so 6
+§15.2 door, left: [S]G = [6]G = (5, 3)
+§15.2 door, right: R + [h]A = [5]G + [9 * 3]G = [5]G + [27 = 2 * 13 + 1, so 1]G = [6]G = (5, 3)
+§15.2 the two sides agree: True
+§15.2 the same (R, S) on M = 5: h = 3 + 2 + 5 = 10; R + [h]A = [5 + 30]G = (4, 2), not (5, 3)
+§15.3 r has 254 bits; l has 251 bits
+§15.3 points on the curve: 8 * l = 21888242871839275222246405745257275088614511777268538073601725287587578984328
+§15.3 a = 168700 is a square on r's clock: True; d = 168696 is not: True
+§15.3 B8 = 8 * G = (52996192..., 16950150...)
+§15.3 [l]B8 = (0, 1), the starting point
+§15.3 B8 on the curve: True
+§15.4 birth dates in 100 years: 100 * 365 + 25 leap days = 36,525
+§15.4 with 10,000 common names: 36,525 * 10,000 = 365,250,000 guesses, each one Poseidon: no time at all
+§15.4 with a salt of 254 bits: about 2^254 = 2.89e+76 more
+§15.5 step 2 adds: mum 7,167 - 6,582 = 585; circom 8,727 - 8,086 = 641
+§15.5 step 3 adds: mum 7,630 - 7,167 = 463; circom 9,274 - 8,727 = 547
+§15.5 fixed point [S]B8: 251 bits * (3 + 2) rows = 1,255
+§15.5 any point [h](8A): 254 bits * (6 + 2) + 253 doublings * 6 + 6 + 2 = 3,558
+§15.5 any point / fixed point: 3,558 / 1,255 = 2.8
+§15.5 S's bits and S < l: (251 + 1) + (252 + 1) + 1 = 506
+§15.5 8A: three doublings * 6 + 1 = 19
+§15.5 born before: 32 + 1 date bits rows, 33 + 1 less-than, 1 equal = 68; the nonce 1 = 69
+§15.5 the signature's share of step 3: 6,582 / 7,630 = 86 %
+§15.5 mum step 3 / circom step 3: 7,630 / 9,274 = 0.82
+§15.5 Groth16 rows: 7,630 + 5 public = 7,635, below 2^13 = 8,192; circom's 9,274 + 5 = 9,279 needs 2^14 = 16,384
+§15.5 PLONK: mum 16,888 rows, above 2^14 = 16,384: 2^15 = 32,768; snarkjs 23,626, also 2^15
+§15.3 ECDSA P-256 in a circuit: 1,972,905 rows / circomlib's signature check, 7,383 product rows = 267 times
+§15.6 the 4-by-4 Sudoku: 153 * 256 = 39,168 steps per walk; Mia: 8,192 * 8,192 = 67,108,864; 1,713 times as many
+§15.9 public: 4 numbers * 32 bytes = 128; proof: 64 + 128 + 64 = 256; in all 384 bytes
+§15.9 PLONK proof: 9 * 64 + 6 * 32 = 768 bytes
+§15.12 ex1 Mia born 9, cutoff 12: d = 9 + 16 - 12 = 13 = 01101; top bit 0: before, passes
+§15.12 ex1 Leo born 14, cutoff 12: d = 14 + 16 - 12 = 18 = 10010; top bit 1: not before, refused
+§15.12 ex1 on the day born 12, cutoff 12: d = 12 + 16 - 12 = 16 = 10000; top bit 1: not before, refused
+§15.12 ex1 Mia's real dates: 20070314 + 2^32 - 20081211 = 4,294,956,399, below 2^32 = 4,294,967,296: True
+§15.12 ex1 Leo's: 20090302 + 2^32 - 20081211 = 4,294,976,387, below 2^32: False
+§15.12 ex3 over 21 on 2026-12-10: born on or before 2005-12-10, cutoff 20051211

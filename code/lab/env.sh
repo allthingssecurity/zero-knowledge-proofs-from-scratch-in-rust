@@ -14,6 +14,17 @@ CODE=${CODE:-$BOOK/code}
 RESULTS=${RESULTS:-$BOOK/results}
 CACHE=${CACHE:-$BOOK/code/lab/cache}     # downloaded files: test vectors, .ptau (not in git)
 OUT=${OUT:-$BOOK/code/lab/out}           # scratch files made by run.sh (not in git)
+# A writer's git worktree has no downloads of its own (bin/, node/'s
+# node_modules/, ptau/): _lab NAME then names the main checkout's lab folder.
+# In a normal checkout it always answers $BOOK/code/lab.
+_lab() {
+  if [ ! -e "$BOOK/code/lab/$1" ]; then
+    _git_common=$(git -C "$BOOK" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+    _main_lab=${_git_common%/.git}/code/lab
+    if [ -n "$_git_common" ] && [ -e "$_main_lab/$1" ]; then echo "$_main_lab"; return; fi
+  fi
+  echo "$BOOK/code/lab"
+}
 
 # --- Pinned versions ---
 # Mac values from results/raw/lab-probe-mac.txt (the lab probe, run once
@@ -27,21 +38,21 @@ PYTHON_MIN=${PYTHON_MIN:-3.10}           # python3 for byhand.py (standard libra
 # All installed by `sh code/lab/setup.sh` into code/lab/ only (never
 # globally), each download checked by SHA-256; versions from research/facts.md
 # (§1, §2, §5, §6) and results/raw/lab-probe-mac.txt (`sh code/lab/probe.sh`).
-LAB_BIN=${LAB_BIN:-$BOOK/code/lab/bin}   # circom, anvil, cast (not in git)
+LAB_BIN=${LAB_BIN:-$(_lab bin)/bin}   # circom, anvil, cast (not in git)
 # snarkjs (iden3, JavaScript, GPL-3.0): Groth16 and PLONK prover and verifier
 # for BN254, and the reader of .r1cs, .wtns, .zkey and .ptau files. With
 # circomlib and solc-js in a local npm prefix (code/lab/node/: package.json,
 # package-lock.json and .npmrc in git, node_modules/ not), installed with
 # `npm ci` from the lockfile, which pins every package by its sha512.
 SNARKJS_VERSION=${SNARKJS_VERSION:-0.7.6}
-NODE_PREFIX=${NODE_PREFIX:-$BOOK/code/lab/node}
+NODE_PREFIX=${NODE_PREFIX:-$(_lab node/node_modules)/node}
 SNARKJS=${SNARKJS:-$NODE_PREFIX/node_modules/.bin/snarkjs}
 # snarkjs declares no minimum Node.js; its strictest dependency
 # (@noble/hashes) asks for 16 or newer. Run on 18.19.1 (Ubuntu 24.04's apt
 # version) and 22 (lab probe), so 18 is the floor the book states.
 NODE_MIN=${NODE_MIN:-18}                 # major version
 NODE_VERSION_MAC=${NODE_VERSION_MAC:-v22.16.0}   # nvm on the Mac (lab probe)
-NODE_VERSION_LINUX=${NODE_VERSION_LINUX:-}   # apt's nodejs on Ubuntu 24.04 (first verifier; 18.19.1 expected)
+NODE_VERSION_LINUX=${NODE_VERSION_LINUX:-v18.19.1}   # apt's nodejs on Ubuntu 24.04 (linux-box.sh create, 2026-12-10)
 # circom (iden3, Rust, GPL-3.0): compiles a circuit to R1CS. The release
 # binary on Apple silicon (the asset named macos-amd64 is really arm64) and on
 # Linux x86_64; built with cargo from the tag on Linux arm64 and Intel Macs.
@@ -106,7 +117,7 @@ BN254_PAIRING_SHA256=${BN254_PAIRING_SHA256:-1011b31345f6470ebc409b674f0f4a9318a
 # googleapis links in the 0.7.6 README are dead). 2^NN constraints at most;
 # use the smallest that fits. Downloaded into code/lab/ptau/ (not in git).
 PTAU_BASE_URL=${PTAU_BASE_URL:-https://circom.info}
-PTAU_DIR=${PTAU_DIR:-$BOOK/code/lab/ptau}
+PTAU_DIR=${PTAU_DIR:-$(_lab ptau)/ptau}
 PTAU_POWERS=${PTAU_POWERS:-08 09 10 11 12 14 15}
 PTAU_SHA256_08=${PTAU_SHA256_08:-f741f2ddee2875915c24db8aae90d021f51181533f1ee3b58baf64b042e91654}
 PTAU_SHA256_09=${PTAU_SHA256_09:-836d469885e77f362f78c6a2285d46834a6b1a8898f0e4fe456c3ac361988c5a}
@@ -120,8 +131,8 @@ PTAU_SHA256_12=${PTAU_SHA256_12:-dcf4ea473bf14b971ce5f7b7c1d6ce1c41a8ed042cdb75b
 #   15: 982372c867d229c236091f767e703253249a9b432c1710b4f326306bfa2428a17b06240359606cfe4d580b10a5a1f63fbed499527069c18ae17060472969ae6e
 PTAU_SHA256_14=${PTAU_SHA256_14:-489be9e5ac65d524f7b1685baac8a183c6e77924fdb73d2b8105e335f277895d}
 PTAU_SHA256_15=${PTAU_SHA256_15:-3ef2ecc5b75d687048cf2d59195119b42fb07c5af639c5f283d84bfa69829e7f}
-# The default: the 2^8 file, enough for the book's small circuits (the 4x4
-# Sudoku's 136 constraints); the 9x9 Sudoku under PLONK needs 2^12.
+# The default: the 2^8 file, enough for the book's small circuits (the 4-by-4
+# Sudoku's 136 constraints); the 9-by-9 Sudoku under PLONK needs 2^12.
 PTAU_POWER=${PTAU_POWER:-08}
 PTAU_URL=${PTAU_URL:-$PTAU_BASE_URL/powersOfTau28_hez_final_$PTAU_POWER.ptau}
 eval "PTAU_SHA256=\${PTAU_SHA256:-\$PTAU_SHA256_$PTAU_POWER}"

@@ -1,0 +1,11 @@
+# sh ch10-groth16/chain.sh (anvil 1.10.1, solc 0.8.39)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), node v18.19.1, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+local chain: anvil 1.10.1 on 127.0.0.1:8599, chain id 31337
+cubic: contract at 0x5fbdb231..., 1 public number(s)
+  verifyProof(mum's proof) = true
+  verifyProof(mum's proof, public number 1 plus 1) = false
+  gas for one check (cast estimate, with the 21,000 base): 214210
+sudoku9: contract at 0xe7f1725e..., 81 public number(s)
+  verifyProof(mum's proof) = true
+  verifyProof(mum's proof, public number 1 plus 1) = false
+  gas for one check (cast estimate, with the 21,000 base): 756486

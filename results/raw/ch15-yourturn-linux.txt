@@ -1,0 +1,6 @@
+# cargo run -q --release --example ch15_yourturn -- --answers
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+2: Sam, born 19950620: let in at the over-18 door
+3: cutoff 20051211: Sam at the over-21 door: let in
+3: Mia, born 20070314, at the over-21 door: refused
+2 right: your card passes the over-18 door, and your cutoff lets in exactly the people who are 21

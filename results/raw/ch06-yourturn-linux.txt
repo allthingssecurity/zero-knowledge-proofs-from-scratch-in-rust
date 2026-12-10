@@ -1,0 +1,7 @@
+# cargo run -q --release --example ch06_yourturn (as shipped, then the answers)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+4. "between 18 and 120": 28 rows at the hours 1 to 28; Z has degree 28
+not yet: 4: Peggy's x = 19 is rejected
+4. "between 18 and 120": 28 rows at the hours 1 to 28; Z has degree 28
+4 right: x = 19, 18, 120 and 77 pass at 5 random hours each;
+  17, 121, 0 and 127 are caught at every one

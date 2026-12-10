@@ -1,0 +1,94 @@
+# python3 code/ch05-your-circuits/byhand.py (Python 3.12.3), main branch at 047e21a
+# Ubuntu 24.04.4 LTS, aarch64, 2026-12-10
+§5.1 a week, a 7-day clock: Monday (0) to Friday (4) is 4 days; Friday to Monday is 3 days
+§5.1 23-hour clock: 20 + 5 = 25 = 1 × 23 + 2, so 2
+§5.1 from 3 forward to 20: 17 steps; from 20 forward to 3: 6 steps
+§5.1 3 − 6 on the 23-hour clock: 20
+§5.2 x = 0: x × (x − 1) = 0 × -1 = 0
+§5.2 x = 1: x × (x − 1) = 1 × 0 = 0
+§5.2 x = 2: x × (x − 1) = 2 × 1 = 2
+§5.2 x = 13: x × (x − 1) = 13 × 12 = 156
+§5.2 on the 23-hour clock, 13 × 12 = 156 = 6 × 23 + 18
+§5.3 13 = 1 + 4 + 8; bits lowest first 1 0 1 1
+§5.3 1 × 1 + 0 × 2 + 1 × 4 + 1 × 8 = 13
+§5.3 the largest 4-bit number: 1 + 2 + 4 + 8 = 15; there are 16 of them, 0 to 15
+§5.3 20 in 4 bits: no; its low 4 bits, lowest first, 0 0 1 0 give 4
+§5.3 a cheat's bits 13, 0, 0, 0 add up to 13; the bit row: 13 × 12 = 156
+§5.3 5 bits on the 23-hour clock reach 1 + 2 + 4 + 8 + 16 = 31, past 23: 8 + 16 = 24 = 23 + 1, so bits 0 0 0 1 1 would be 1
+§5.3 the 254-bit clock: 2^253 < r: True; 2^254 > r: True; r has 254 bits
+§5.3 bits(13, 4): 4 bit rows + 1 sum row = 5 rows
+§5.4 3 < 6? d = 3 + 8 − 6 = 5, bits worth 1 2 4 8: 1 0 1 0; top bit 0: answer 1
+§5.4 6 < 3? d = 6 + 8 − 3 = 11, bits worth 1 2 4 8: 1 1 0 1; top bit 1: answer 0
+§5.4 5 < 5? d = 5 + 8 − 5 = 8, bits worth 1 2 4 8: 0 0 0 1; top bit 1: answer 0
+§5.4 the till in coins: 5 = 4 + 1 = 5; 11 = 8 + 2 + 1 = 11; 8 = 8
+§5.4 3-bit numbers 0 to 7: d runs from 0 + 8 − 7 = 1 to 7 + 8 − 0 = 15, so 4 bits always fit
+§5.4 rows for n bits: (n + 1) bit rows + 1 sum row = n + 2; n = 3: 5; n = 32: 34
+§5.4 the wrap: 22 is −1 on the 23-hour clock; 22 + 8 − 6 = 24 = 23 + 1, so d = 1, bits 1 0 0 0: top bit 0, '22 < 6' passes
+§5.4 8 bits, float 2^8 = 256: 100 < 200? d = 100 + 256 − 200 = 156; top bit (256) 0: answer 1
+§5.4 8 bits, float 2^8 = 256: 200 < 100? d = 200 + 256 − 100 = 356; top bit (256) 1: answer 0
+§5.4 156 = 4 + 8 + 16 + 128 = 156; 356 = 256 + 100 = 356
+§5.4 8 bits: d from 0 + 256 − 255 = 1 to 255 + 256 − 0 = 511 = 2^9 − 1 = 511; 9 bit rows + 1 sum row = 10 = 8 + 2
+§5.4 dates: 2^24 = 16,777,216 < 20,081,211 < 2^25 = 33,554,432; 2^32 = 4,294,967,296; 99,991,231 < 2^32: True
+§5.4 born 20080314: 20080314 − 20081211 = -897; d = 4,294,966,399; top bit (2^32) 0: answer 1
+§5.4 born 20090101: 20090101 − 20081211 = 8890; d = 4,294,976,186; top bit (2^32) 1: answer 0
+§5.4 born −1: d = −1 + 2^32 − 20081211 = 4,274,886,084 = 2^32 − 20,081,212: True; below 2^32: True; lowest first 001000111010100110110011011111110
+§5.4 the wrap, step by step: r − 1 + 2^32 = r + 4,294,967,295, so 4,294,967,295; 4,294,967,295 − 20,081,211 = 4,274,886,084; below 2^32 = 4,294,967,296: True; answer 1 − 0 = 1
+§5.4 Mia's circuit: 33 rows (date's bits) + 34 (less than) + 1 (answer is 1) = 68
+§5.4 −1's low 32 bits add up to 4026531840
+§5.5 23-hour clock: 5 × 14 = 70 = 3 × 23 + 1, so 1/5 = 14
+§5.5 x = 5: out = 1 − 5 × 14 = 1 − 1 = 0; row 2: 5 × 0 = 0
+§5.5 x = 0: inv = 0, out = 1; row 1: 0 × 0 = 0 = 1 − 1; row 2: 0 × 1 = 0
+§5.5 cheat x = 5, out = 1, inv = 0: row 1: 5 × 0 = 0 = 1 − 1, holds; row 2: 5 × 1 = 5, not 0
+§5.5 cheat x = 0, out = 0: row 1: 0 × inv = 0, but 1 − 0 = 1
+§5.5 1/5 on the 254-bit clock starts 87552971
+§5.6 c = 1: 1 × 1000 + 0 × 50 = 1000
+§5.6 c = 0: 0 × 1000 + 1 × 50 = 50
+§5.6 the gap: 1000 − 50 = 950
+§5.6 c = 1: 1 × (1000 − 50) + 50 = 1 × 950 + 50 = 1000
+§5.6 c = 0: 0 × (1000 − 50) + 50 = 0 × 950 + 50 = 50
+§5.6 c = 2: 2 × (1000 − 50) + 50 = 2 × 950 + 50 = 1950
+§5.6 c = 2, the bit row: 2 × (2 − 1) = 2
+§5.7 91 = 7 × 13 = 1 × 91: divisors [1, 7, 13, 91]
+§5.7 91 < 2^7 = 128; 127 × 127 = 16,129, far below r
+§5.7 one half on the 23-hour clock: 2 × 12 = 24 = 23 + 1, so 1/2 = 12
+§5.7 y = (r + 91) / 2 = 10944121435919637611123202872628637544274182200208017171849102093287904247854
+§5.7 2 × y = r + 91, which is 91 on the clock: 91
+§5.7 factor: 1 (product) + 2 (not 1) + 2 × 8 (bits) = 19 rows; wires 1 + 1 + 2 + 2 + 14 = 20
+§5.7 cubic: x = 4: 64 + 4 + 5 = 73; x = 3: 35
+§5.7 x^3 + x − 30 = (x − 3)(x^2 + 3x + 10): at x = 5, 100 = 100
+§5.7 x^2 + 3x + 10 = 0 needs a square root of 9 − 40 = −31; −31 is a square on the 254-bit clock: False
+§5.7 between: 8 (x's bits) + 2 × (8 + 1 + 1) = 28 rows; wires 1 + 2 + 1 + 7 + 8 + 8 = 27
+§5.7 x = 19: above d = 17 + 128 − 19 = 126, below d = 19 + 128 − 121 = 26: passes
+§5.7 x = 18: above d = 17 + 128 − 18 = 127, below d = 18 + 128 − 121 = 25: passes
+§5.7 x = 120: above d = 17 + 128 − 120 = 25, below d = 120 + 128 − 121 = 127: passes
+§5.7 x = 17: above d = 17 + 128 − 17 = 128, below d = 17 + 128 − 121 = 24: fails
+§5.7 x = 121: above d = 17 + 128 − 121 = 24, below d = 121 + 128 − 121 = 128: fails
+§5.8 less than 32: mum 33 + 1 = 34; circom 33 + 3 = 36
+§5.8 factor: mum 19, circom 17 + 4 = 21; between: mum 28, circom 23 + 9 = 32
+§5.8 between, non-linear: mum 7 + 2 × 8 = 23, the same as circom's 23
+§5.9 200 < 100? d = 200 + 256 − 100 = 356 = 256 + 100; true bits lowest first 0 0 1 0 0 1 1 0 1
+§5.9 the cheat's bits lowest first [0, 0, 1, 0, 0, 1, 1, 2, 0]: 1 × 4 + 1 × 32 + 1 × 64 + 2 × 128 = 356
+§5.9 4 + 32 + 64 + 2 × 128 = 356; the bit row for 2: 2 × 1 = 2
+§5.9 rows: 9 bit rows + 1 sum + 1 answer = 11
+§5.10 19 = 1 + 2 + 16: bits lowest first 1 1 0 0 1 0 0
+§5.10 above: d = 17 + 128 − 19 = 126 = 2 + 4 + 8 + 16 + 32 + 64; lowest first 0 1 1 1 1 1 1 0
+§5.10 below: d = 19 + 128 − 121 = 26 = 2 + 8 + 16; lowest first 0 1 0 1 1 0 0 0
+§5.10 witness: 27 × 32 = 864 bytes; Victor 3 × 32 = 96; Peggy 24 × 32 = 768
+§5.12 90 = 2 + 8 + 16 + 64: 7 bits lowest first 0 1 0 1 1 0 1
+§5.12 5 < 9 with 4 bits: d = 5 + 16 − 9 = 12; lowest first 0 0 1 1 0
+§5.12 row 1: d[0] × (d[0] − 1) = 0 × -1 = 0
+§5.12 row 2: d[1] × (d[1] − 1) = 0 × -1 = 0
+§5.12 row 3: d[2] × (d[2] − 1) = 1 × 0 = 0
+§5.12 row 4: d[3] × (d[3] − 1) = 1 × 0 = 0
+§5.12 row 5: d[4] × (d[4] − 1) = 0 × -1 = 0
+§5.12 row 6: (d[0] + 2 d[1] + 4 d[2] + 8 d[3] + 16 d[4]) × 1 = 12 = 5 + 16 − 9
+§5.12 the answer: 1 − d[4] = 1; 9 < 5: d = 9 + 16 − 5 = 20, lowest first 0 0 1 0 1, answer 0
+§5.12 7 × 7 = 49; (−7) × (−7) = 49; on the 254-bit clock (r − 7)^2 = 49
+§5.12 max: 9 + 1 rows (less than, 8 bits) + 1 (select) = 11
+§5.12 shop: member = 1: 1 × (80 − 100) + 100 = 80
+§5.12 shop: member = 0: 0 × (80 − 100) + 100 = 100
+§5.12 shop: member = 5: 5 × (80 − 100) + 100 = 0
+§5.12 shop: member = 2: 2 × (80 − 100) + 100 = 60
+§5.12 shop: member = 3: 3 × (80 − 100) + 100 = 40
+§5.12 square: 1 × 1 = 1, 8 × 8 = 64, 49 × 49 = 2,401; 7 fits in 3 bits: True, 3 + 1 = 4 more rows
+§5.12 shop fixed: member = 5, the bit row: 5 × 4 = 20

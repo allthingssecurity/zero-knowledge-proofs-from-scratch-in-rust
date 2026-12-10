@@ -1,0 +1,52 @@
+# python3 code/ch12-kzg/byhand.py (Python 3.12.3), main branch at 047e21a
+# Ubuntu 24.04.4 LTS, aarch64, 2026-12-10
+§12.1 a blob: 4,096 numbers of 32 bytes = 131,072 bytes = 128 KiB; commitment and proof 48 bytes each
+§12.2 the toolbox, s = 5: [1]P = (62, 65), [s]P = (17, 21), [s^2]P = [25 = 1 × 17 + 8, so 8]P = (64, 29)
+§12.2 A(x) = 10x^2 + 10x; A(5) = 10 × 25 + 10 × 5 = 300 = 17 × 17 + 11, so 11
+§12.2 10 × [8]P = [80 = 4 × 17 + 12, so 12]P = (17, 46); 10 × [5]P = [50 = 2 × 17 + 16, so 16]P = (62, 2)
+§12.2 the sum: [12 + 16]P = [28 = 1 × 17 + 11, so 11]P = (59, 4) = [11]P
+§12.2 chapter 7's table: 0 × [1]P + 10 × [s]P + 10 × [s^2]P = [11]P
+§12.3 A(8) = 10 × 64 + 10 × 8 = 720 = 42 × 17 + 6, so 6
+§12.3 A(x) - 6: the plain number 0 - 6 = -6 = 11, so 10x^2 + 10x + 11
+§12.3 round 1: 10x^2 / x = 10x; 10x × (x - 8) = 10x^2 - 80x; take away: 10x - (-80x) = 90x, and 90 = 5 × 17 + 5, so 5: 5x; left 5x + 11
+§12.3 round 2: 5x / x = 5; 5 × (x - 8) = 5x - 40; take away: 11 - (-40) = 51 = 3 × 17 + 0, so 0; left 0
+§12.3 quotient q(x) = 10x + 5, remainder 0
+§12.3 check: (10x + 5)(x - 8) = 10x^2 - 80x + 5x - 40 = 10x^2 - 75x - 40; -75 = 10, -40 = 11: 10x^2 + 10x + 11
+§12.3 q(5) = 10 × 5 + 5 = 55 = 3 × 17 + 4, so 4; the receipt 10 × [s]P + 5 × [1]P = [55 = 3 × 17 + 4, so 4]P = (21, 6)
+§12.4 C - [6]P = [11 - 6]P = [5]P = (17, 21)
+§12.4 [s]P - [8]P = [5 - 8]P = [-3]P = [14]P = (9, 66)
+§12.4 left: e([5]P, [1]P), 5 × 1 = 5 notches: 65 + 8i
+§12.4 right: e([4]P, [14]P), 4 × 14 = 56 = 3 × 17 + 5, so 5 notches: 65 + 8i
+§12.4 in numbers: A(5) - 6 = 11 - 6 = 5; q(5) × (5 - 8) = 4 × (-3) = -12 = 5
+§12.4 table of hands: 1 notch 50 + 39i, 4 notches 11 + 9i, 5 notches 65 + 8i, 10 notches 7 + 35i
+§12.5 A(x) - 7 = 10x^2 + 10x + 10; divided by (x - 8): 10x + 5, remainder 6 - 7 = -1 = 16
+§12.5 her receipt [4]P: left e([11 - 7]P, [1]P) = e([4]P, [1]P), 11 + 9i; right 5 notches, 65 + 8i
+§12.5 one over 14: 14 × 11 = 154 = 9 × 17 + 1, so 1; the passing receipt hides (11 - 7) / (5 - 8) = 4 × 11 = 44 = 2 × 17 + 10, so 10
+§12.5 of the 17 points [0]P to [16]P, the ones that pass: [10]
+§12.5 the passing receipt, checked: 10 × 14 = 140 = 8 × 17 + 4, so 4 notches, the left hand's 11 - 7 = 4
+§12.6 B(x) = 16x^2 + 3x + 1: B(5) = 16 × 25 + 3 × 5 + 1 = 416 = 24 × 17 + 8, so 8; B(8) = 16 × 64 + 3 × 8 + 1 = 1049 = 61 × 17 + 12, so 12
+§12.6 A + 3 × B: x^2: 10 + 48 = 58 = 3 × 17 + 7, so 7; x: 10 + 9 = 19 = 1 × 17 + 2, so 2; plain: 0 + 3 = 3; so 7x^2 + 2x + 3
+§12.6 the mixed value: 6 + 3 × 12 = 42 = 2 × 17 + 8, so 8; check: 7 × 64 + 2 × 8 + 3 = 467 = 27 × 17 + 8, so 8
+§12.6 minus 8: 3 - 8 = -5 = 12: 7x^2 + 2x + 12
+§12.6 round 1: 7x; 7x × (x - 8) = 7x^2 - 56x; take away: 2x - (-56x) = 58x, and 58 = 3 × 17 + 7, so 7: 7x; left 7x + 12
+§12.6 round 2: 7; 7 × (x - 8) = 7x - 56; take away: 12 + 56 = 68 = 4 × 17 + 0, so 0; quotient 7x + 7, remainder 0
+§12.6 the two receipts' curves: A's 10x + 5, B's 16x + 12; 10x + 5 + 3 × (16x + 12) = 58x + 41 = 7x + 7
+§12.6 one receipt: q(5) = 7 × 5 + 7 = 42 = 2 × 17 + 8, so 8: [8]P = (64, 29)
+§12.6 Victor mixes the seals: [11]P + 3 × [8]P = [35 = 2 × 17 + 1, so 1]P = (62, 65)
+§12.6 left: [1 - 8]P = [-7]P = [10]P, 10 notches: 7 + 35i; right: e([8]P, [14]P), 8 × 14 = 112 = 6 × 17 + 10, so 10: 7 + 35i
+§12.6 two lies, weight 1: 7 + 1 × 11 = 18 = 1 × 17 + 1, so 1; the truth 6 + 1 × 12 = 18 = 1 × 17 + 1, so 1
+§12.6 two lies, weight 3: 7 + 3 × 11 = 40 = 2 × 17 + 6, so 6; the truth 6 + 3 × 12 = 42 = 2 × 17 + 8, so 8
+§12.6 the lies differ by 1 - weight; weights that let them through: [1]
+§12.7 in the open: 11 - 6 = 4 × (5 - 8) = 4 × 5 - 4 × 8 = 20 - 32 = -12 = 5; add 4 × 8 to both sides: 11 - 6 + 8 × 4 = 5 × 4
+§12.7 moved: A(5) - 6 + 8 × q(5) = 11 - 6 + 32 = 37 = 2 × 17 + 3, so 3; 5 × q(5) = 20 = 1 × 17 + 3, so 3
+§12.7 Hermez 2^12: 2 × 4,096 - 1 = 8,191 G1 powers, curves up to degree 8,190
+§12.9 degree 4,095: 4,096 points multiplied for the seal, 4,095 for the receipt
+§12.10 the 9-by-9 Sudoku's curve A: 1,701 coefficients × 32 bytes = 54,432 bytes = 53.2 KiB
+§12.11 what travels: 64 + 32 + 64 = 160 bytes; the opening alone 64 + 32 = 96
+§12.11 54,432 / 160 = 340.2
+§12.11 a blob: 131,072 bytes against 48 + 32 + 48 = 128
+§12.13 f(x) = 2x + 3: f(5) = 13, seal 2 × [s]P + 3 × [1]P = [13]P = (21, 61)
+§12.13 f(4) = 2 × 4 + 3 = 11; quotient 2, receipt [2]P = (36, 44)
+§12.13 left e([13 - 11]P, [1]P) = 41 + 14i; right e([2]P, [5 - 4]P) = 41 + 14i
+§12.13 z = s = 5: [s]P - [5]P = O; every receipt's hand: ['1']
+§12.13 z = 5, y = A(5) = 11: left [11 - 11]P = O, hand 1: all 17 receipts pass

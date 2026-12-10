@@ -1,0 +1,34 @@
+# cargo run -q --release -- groth16 tiny
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), node v18.19.1, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+Groth16 by hand: x^3 + x + 5 = 35 on the 67-hour curve
+  P = (62, 65); hidden numbers count on the 17-hour clock
+The waste: s = 5, alpha = 3, beta = 2, gamma = 4, delta = 6
+  each wire's curves at s = 5 (chapter 6), and its tie:
+    wire  value  A_j(5)  B_j(5)  C_j(5)  tie = 2A + 3B + C
+    one       1      13       6       0    10
+    out       1       0       0       6     6
+    x         3       9      12       0     3
+    x2        9       9       0       3     4
+    x3       10       6       0       9     4
+  Z(5) = 4 * 3 * 2 = 24 -> 7
+  hidden for everyone: [alpha]P = (9, 1), [beta]P = (36, 44),
+    [gamma]P = (21, 6), [delta]P = (59, 63)
+Peggy, x = 3, masks m = 1, n = 2
+  her curves at s (chapter 8): A 11, B 8, C 4, H 12
+  A = alpha + A(5) + m * delta = 3 + 11 + 6 = 20 -> 3: (9, 1)
+  B = beta + B(5) + n * delta = 2 + 8 + 12 = 22 -> 5: (17, 21)
+  C = private + n * A + m * B - m * n * delta = 14 + 6 + 5 - 12 -> 13: (21, 61)
+  the public part, (tie of one + 35 * tie of out) / gamma: 4
+Victor: e(A, B) = e(alpha, beta) * e(public, gamma) * e(C, delta)
+  left:  e([3]P, [5]P) = 41 + 53i   (3 * 5 = 15 -> 15 notches)
+  e([3]P, [2]P) = 57 + 54i  (3 * 2 = 6 notches)
+  e([4]P, [4]P) = 50 + 28i  (4 * 4 = 16 notches)
+  e([13]P, [6]P) = 7 + 35i   (13 * 6 = 78 notches)
+  right: their product = 41 + 53i   (100 notches -> 15)
+  equal: accepted
+Chapter 8's cheat sends A = [2]P, B = [3]P, C = [6]P
+  left 57 + 54i (2 * 3 = 6 notches)
+  right 7 + 32i (6 + 16 + 36 = 58 -> 7 notches): different: refused
+Peggy's proofs, one per mask pair (m, n): 289
+The simulator's proofs, from the waste and no x, one per (a, b): 289
+  the same 289 proofs: true

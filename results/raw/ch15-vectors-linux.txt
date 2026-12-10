@@ -1,0 +1,17 @@
+# cargo run -q --release -- age vectors
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Baby Jubjub: 168700·x^2 + y^2 = 1 + 168696·x^2·y^2
+  on the circuit's clock, as ERC-2494 defines it
+  B8 = 8·G = (52996192..., 16950150...)
+  G and B8 on the curve: yes
+  l·B8 = (0, 1), the starting point: yes
+  l = 2736030358979909402780800718157159386076813972158567259200215660948447373041 (251 bits)
+EdDSA-Poseidon, circomlibjs test/eddsa.js and go-iden3-crypto:
+  A  = (13277427..., 13622229...)
+  M  = 42649378395939397566720
+  R8 = (11384336..., 15383486...)
+  S  = 16727755...
+  h = Poseidon(R8x, R8y, Ax, Ay, M) = 87469491...
+  [S]B8      = (20333098..., 18950512...)
+  R8 + [8h]A = (20333098..., 18950512...)  same: yes (243 ms)
+  the same signature on M + 1: refused

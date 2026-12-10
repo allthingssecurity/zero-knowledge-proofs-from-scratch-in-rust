@@ -1,0 +1,5 @@
+# referee: cargo test --test ch07_g1 (arkworks 0.6.0)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+test refuses_what_arkworks_cannot_build ... ok
+test same_multiples_and_sums_as_arkworks ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.77s

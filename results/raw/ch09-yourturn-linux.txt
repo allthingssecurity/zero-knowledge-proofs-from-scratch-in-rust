@@ -1,0 +1,12 @@
+# cargo run -q --release --example ch09_yourturn (as shipped, then the answers)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+not yet: 2: your left side for a = 6, b = 35 is not e([a]G1, [b]G2)
+not yet: 3: change exactly one byte (you changed 0 of 384, and the length is 384)
+not yet: 4: expected 10 timings, got 0
+2 right: e([6]G1, [35]G2) = e(G1, G2)^210 = 12509723...
+3 right: byte 100 of pair 0 (G2 x, plain part) changed: refused: pair 0, G2: not on the twisted curve
+4 right: ten pairings, median 114.3 ms (min 113.4, max 116.3)
+# ... --example ch09_yourturn -- --answers 12 1000
+2 right: e([12]G1, [1000]G2) = e(G1, G2)^12000 = 19244102...
+3 right: byte 100 of pair 0 (G2 x, plain part) changed: refused: pair 0, G2: not on the twisted curve
+4 right: ten pairings, median 116.8 ms (min 116.2, max 131.4)

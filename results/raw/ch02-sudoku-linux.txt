@@ -1,0 +1,17 @@
+# cargo run -q --release -- sudoku --repeat 5
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Peggy's mini Sudoku (mini.txt): 16 cells, 56 borders, 5 givens, 4 colours
+  57 challenges (56 borders + the givens check); rounds for 1 in 2^40: 1,567
+  passed 1,567 of 1,567 rounds (25 were givens checks)
+  transcript 914,469 bytes (0.9 MiB), 0.007 s
+Peggy's Sudoku (sudoku.txt): 81 cells, 810 borders, 24 givens, 9 colours
+  811 challenges (810 borders + the givens check); rounds for 1 in 2^40: 22,472
+  passed 22,472 of 22,472 rounds (27 were givens checks)
+  transcript 59,840,066 bytes (57.1 MiB), 0.488 s
+  1,820,232 envelopes sealed: 268 ns per envelope
+  5 runs: 0.485 0.486 0.488 0.488 0.490 s; median 0.488 s
+  chapter 1's stuck grid, 2 bad borders: r1c1-r1c9, r2c3-r2c4
+  caught in round 501 on r1c1-r1c9
+as a 3-colour map: 38,397 regions, 87,834 borders, 2,435,262 rounds
+  transcript 2,992,386,628,788 bytes (2.7 TiB)
+  sealing alone, at this speed: 7.0 hours

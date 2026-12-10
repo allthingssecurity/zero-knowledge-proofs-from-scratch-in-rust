@@ -1,0 +1,13 @@
+# cargo run -q --release -- poll rows
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+mum's membership circuit, 8 members (3 levels), in R1CS rows:
+  the leaf, Poseidon(secret)                    343
+  each level: side 0 or 1, left, Poseidon    1 + 1 + 436 = 438
+  three levels                                 1314
+  the climb ends at the root                      1
+  the stub, Poseidon(secret, poll), equal    436 + 1 = 437
+  the vote is 0 or 1                              1
+  total                                       2,096
+    8 members ( 3 levels):  2,096 R1CS rows,  2,896 PLONK rows, padded to 2^12 = 4,096
+   16 members ( 4 levels):  2,534 R1CS rows,  3,535 PLONK rows, padded to 2^12 = 4,096
+1,024 members (10 levels):  5,162 R1CS rows,  7,369 PLONK rows, padded to 2^13 = 8,192

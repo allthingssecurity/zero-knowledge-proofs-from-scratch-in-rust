@@ -1,0 +1,62 @@
+# python3 code/ch01-cave/byhand.py (Python 3.12.3), main branch at 047e21a
+# Ubuntu 24.04.4 LTS, aarch64, 2026-12-10
+§intro puzzle: 24 given digits, 57 empty cells
+§intro solutions of the puzzle: 1
+§1.1 the two pencil rules fill 8 of 57 empty cells, then get stuck
+§intro peggy.txt solves the puzzle: True
+§1.1 a = 7 = 2 · 3 + 1, b = 9 = 2 · 4 + 1; a + b = 16 = 2 · (3 + 4 + 1) = 2 · 8
+§1.1 every pair of odd numbers below 100 (50 · 50 = 2,500 pairs) adds up to an even number
+§1.1 checking a filled grid: 27 groups · 9 cells = 243 cells read, and 24 given digits compared
+§1.1 measured: check 0.160 us, solve 3.5 ms: 21,875 times as long (from the medians as printed, rounded); the solver wrote 89,132 digits to keep 57
+§1.3 rounds  cheat survives
+§1.3  1  1/2^1 = 1/2 = 1 in 2
+§1.3  2  1/2^2 = 1/4 = 1 in 4
+§1.3  3  1/2^3 = 1/8 = 1 in 8
+§1.3  4  1/2^4 = 1/16 = 1 in 16
+§1.3  5  1/2^5 = 1/32 = 1 in 32
+§1.3 10  1/2^10 = 1/1024 = 1 in 1,024
+§1.3 18  1/2^18 = 1/262144 = 1 in 262,144
+§1.3 19  1/2^19 = 1/524288 = 1 in 524,288
+§1.3 20  1/2^20 = 1/1048576 = 1 in 1,048,576
+§1.3 1/2 · 1/2 = 1/4; 1/4 · 1/2 = 1/8; 1/8 · 1/2 = 1/16; 1/16 · 1/2 = 1/32
+§1.3 2^10 = 1,024; 2^20 = 2^10 · 2^10 = 1,024 · 1,024 = 1,048,576
+§1.3 fewest rounds for one in a million: 20 (2^19 = 524,288 is not enough)
+§1.3 guessing a six-digit code at the first try: 1 in 10^6 = 1 in 1,000,000
+§1.3 Peggy who knows the word: passes each round with probability 1, so 20 of 20
+§1.4 SplitMix64 from seed 0: e220a8397b1dcdaf, 6e789e6aa1b965f4, 06c45d188009454f
+§1.6 games = 100 · 2^20 = 104,857,600
+§1.6 expected caught in round 1: 104,857,600 / 2^1 = 52,428,800
+§1.6 expected caught in round 2: 104,857,600 / 2^2 = 26,214,400
+§1.6 expected caught in round 3: 104,857,600 / 2^3 = 13,107,200
+§1.6 expected caught in round 10: 104,857,600 / 2^10 = 102,400
+§1.6 expected caught in round 20: 104,857,600 / 2^20 = 100
+§1.6 expected survivors of 20 rounds: 104,857,600 / 1,048,576 = 100
+§1.6 measured 119 survivors: 1 in 881,156
+§1.6 measured six seeds: 119 + 98 + 87 + 113 + 91 + 88 = 596 survivors in 6 · 104,857,600 = 629,145,600 games, expected 600: 1 in 1,055,613
+§1.7 attempt 1, one named unit, stuck grid with 2 bad rows of 27 units: caught 2/27, survives 25/27
+§1.7 attempt 1 repeated: (25/27)^179 = 1.04e-06 = 1.04 in a million, not yet one in a million; (25/27)^180 = 9.63e-07 = 0.963 in a million: 180 rounds
+§1.7 cards: 3 · 81 = 243; packets: 9 rows + 9 columns + 9 boxes = 27
+§1.7 cards of each digit: 3 · 9 = 27; a pack has 4 of each, so 7 packs (7 · 4 = 28)
+§1.7 measured packet, row 1 in §1.8's run: 2 9 1 7 5 3 4 8 6 holds 1 to 9: True
+§1.7 orders of a packet of nine cards: 9! = 9 · 8 · ... · 1 = 362,880
+§1.9 ways to deal three cards to row, column, box: 3 · 2 · 1 = 6
+§1.9 deals that send the 2 to the row (which needs it): 2 of 6, 2/6 = 1/3
+§1.9 both cells dealt right: 1/3 · 1/3 = 1/9; caught 8/9
+§1.9 expected passes in 900,000 runs: 900,000 / 9 = 100,000
+§1.9 measured 100,228 passes: 1 in 8.980
+§1.9 2 runs: (1/9)^2 = 1 in 81
+§1.9 6 runs: (1/9)^6 = 1 in 531,441
+§1.9 7 runs: (1/9)^7 = 1 in 4,782,969
+§1.5 one cave round: Victor's call (1 bit: left or right) and Peggy's exit (1 bit); 20 rounds = 20 · 2 = 40 bits = 5 bytes
+§1.8 one card run: Victor's deal, one of 3 · 2 · 1 = 6 orders on each of 81 cells, and 27 packets · 9 = 243 cards turned up; written one value per byte, 81 + 243 = 324 bytes
+§1.11 exercise 1, line 2 at a = b = 3: a^2 = ab: 9 = 9 true
+§1.11 exercise 1, line 3 at a = b = 3: a^2 - b^2 = ab - b^2: 0 = 0 true
+§1.11 exercise 1, line 4 at a = b = 3: (a + b) · (a - b) = b · (a - b): 0 = 0 true
+§1.11 exercise 1, line 5 at a = b = 3: a + b = b: 6 = 3 FALSE
+§1.11 exercise 1, line 6 at a = b = 3: 2b = b: 6 = 3 FALSE
+§1.11 exercise 1, line 7 at a = b = 3: 2 = 1: 2 = 1 FALSE
+§1.11 exercise 1: the first false line is line 5; line 4's a - b is 0, and nobody may divide by 0
+§1.11 exercise 1, your own proof, odd + even: 2 · 3 + 1 + 2 · 2 = 11 = 2 · (3 + 2) + 1
+§1.11 exercise 2: one in a billion = 1 in 10^9 = 1 in 1,000,000,000; fewest rounds 30 (2^29 = 536,870,912 is not enough, 2^30 = 1,073,741,824 is)
+§1.11 exercise 3: 90,000 runs at 1 in 9 = 10,000 passes expected; the best cheat passes 2 · 2 = 4 of 6 · 6 = 36 deals = 1/9
+§1.11 exercise 3: cards of each digit on the table: 9 cells · 3 = 27; 27 packets of 1 to 9 hold 27 · 1 = 27 of each

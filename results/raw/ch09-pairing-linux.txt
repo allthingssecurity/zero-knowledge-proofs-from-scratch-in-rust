@@ -1,0 +1,49 @@
+# cargo run -q --release -- bn254 pairing
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+BN254's pairing e(P, Q): P from G1 (chapter 7), Q from G2
+The Miller loop's number: 6u + 2, with u = 4965661367192848881
+  6u + 2 = 29793968203157093288 (65 bits, 37 of them 1)
+  T starts at Q and walks; f starts at 1 and collects lines
+  bit 63 = 1: square f, tangent at T, T = [2]Q, line to Q, T = [3]Q
+  bit 62 = 0: square f, tangent at T, T = [6]Q
+  bit 61 = 0: square f, tangent at T, T = [12]Q
+  bit 60 = 1: square f, tangent at T, T = [24]Q, line to Q, T = [25]Q
+  bit 59 = 1: square f, tangent at T, T = [50]Q, line to Q, T = [51]Q
+  bit 58 = 1: square f, tangent at T, T = [102]Q, line to Q, T = [103]Q
+  ...
+  after all 64 bits: T = [6u + 2]Q, 100 lines
+  two more lines, through Q raised to the powers p and p^2: 102 lines
+  f has 12 parts, each an hour below p; part 1: 16054200... + 13318465...·i
+The final power: (p^12 - 1) / r, a number of 2790 bits
+  = (p^6 - 1) * (p^2 + 1) * (p^4 - p^2 + 1) / r
+  easy part: (p^6 - 1) * (p^2 + 1): one 'one over' and cheap powers of p
+  hard part: (p^4 - p^2 + 1) / r, 761 bits: square-and-multiply
+e(G1, G2) = 84933343... + 37584358...·i (part 1 of 12)
+  12 parts, the full value: results/raw/ch09-pairing.txt
+    part  1: 8493334370784016972005089913588211327688223499729897951716206968320726508021
+    part  2: 3758435817766288188804561253838670030762970764366672594784247447067868088068
+    part  3: 6565798094314091391201231504228224566495939541538094766881371862976727043038
+    part  4: 14656606573936501743457633041048024656612227301473084805627390748872617280984
+    part  5: 634997487638609332803583491743335852620873788902390365055086820718589720118
+    part  6: 19455424343576886430889849773367397946457449073528455097210946839000147698372
+    part  7: 20049218015652006197026173611347504489508678646783216776320737476707192559881
+    part  8: 18059168546148152671857026372711724379319778306792011146784665080987064164612
+    part  9: 12145052038566888241256672223106590273978429515702193755778990643425246950730
+    part 10: 17918828665069491344039743589118342552553375221610735811112289083834142789347
+    part 11: 6223602427219597392892794664899549544171383137467762280768257680446283161705
+    part 12: 7484542354754424633621663080190936924481536615300815203692506276894207018007
+  equal to py_ecc's published value (research/facts.md): true
+  to the power 12u^3 + 6u^2 + 2u, equal to arkworks's value: true
+  e(G1, G2) is not 1: true
+  e(G1, G2)^r = 1: true
+Bilinear, on random a and b (seed 20261210):
+  a = 94857937..., b = 40274428...
+  e([a]G1, [b]G2)  = 10956624... + 45043752...·i
+  e(G1, G2)^(a * b) = 10956624... + 45043752...·i   equal: true
+  e([a * b]G1, G2) = 10956624... + 45043752...·i   equal: true
+Time on this machine (release build), e(G1, G2):
+  the Miller loop:  38.8 ms (min 38.2, max 39.1, 11 runs)
+  the final power:  75.6 ms (min 74.6, max 76.3, 11 runs)
+  one pairing:      116.7 ms (min 115.4, max 117.9, 11 runs)
+  a check of 2 pairs, e([a]G1, [b]G2) * e(-[a * b]G1, G2) = 1:
+      one shared final power: 154.6 ms (min 153.3, max 158.6, 11 runs)

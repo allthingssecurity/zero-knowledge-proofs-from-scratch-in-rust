@@ -1,0 +1,33 @@
+# cargo run -q --release -- poly
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+On the 17-hour clock: the line through (1, 2) and (2, 5)
+  3x + 16   (3x - 1, written on the clock: -1 is 16)
+  hour     0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
+  line    16  2  5  8 11 14  0  3  6  9 12 15  1  4  7 10 13
+A bend through (1, 2), (2, 5) and (3, 10): a helper per hour
+  helper 1 = 9x^2 + 6x + 3     at the hours 1, 2, 3: 1 0 0
+  helper 2 = 16x^2 + 4x + 14   at the hours 1, 2, 3: 0 1 0
+  helper 3 = 9x^2 + 7x + 1     at the hours 1, 2, 3: 0 0 1
+  2 * helper 1 + 5 * helper 2 + 10 * helper 3 = x^2 + 1
+  hour     0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
+  x^2+1    1  2  5 10  0  9  3 16 14 14 16  3  9  0 10  5  2
+  where x^2 + 1 is 0 on this clock: 4 13
+Two lists that differ in one place: 2 5 10 and 2 5 11
+  P = x^2 + 1
+  Q = 10x^2 + 7x + 2
+  hour     0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
+  P        1  2  5 10  0  9  3 16 14 14 16  3  9  0 10  5  2
+  Q        2  2  5 11  3 15 13 14  1  8  1 14 13 15  3 11  5
+  same        =  =
+  they agree at 2 of 17 hours: 1 2
+  Q - P = 9x^2 + 7x + 1, which is helper 3
+Peggy's row 1, 7 5 3 8 9 2 4 6 1, at the hours 1 to 9 (degree 8),
+and a cheat's, 7 7 3 8 9 2 4 6 1: r1c2 changed from 5 to 7
+  on the 17-hour clock they agree at 8 of 17 hours: 1 3 4 5 6 7 8 9
+  on the 254-bit clock: at 8 of the hours 1 to 9 (1 3 4 5 6 7 8 9),
+    and at 0 of 100,000 random hours (seed 20261210)
+A random hour lands where two different curves agree
+with a chance of at most (degree) / (hours on the clock):
+  degree 2, the 17-hour clock:      2 in 17
+  degree 8, the 254-bit clock:      1 in 2.7e75
+  degree 3,400, the 254-bit clock:  1 in 6.4e72

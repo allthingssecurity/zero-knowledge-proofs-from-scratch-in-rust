@@ -1,0 +1,22 @@
+# cargo run -q --release -- circuit anatomy
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The 9-by-9 Sudoku circuit, laid out
+  rows  1,701  (weights that are not 0: 6,723)
+  wires 1,702
+    wire 0, the number 1            1  public
+    the puzzle (0 = empty)         81  public
+    Peggy's digits                 81  private
+    range-check helpers           567  private
+    inverses                      972  private
+  each value: an hour below r (254 bits), 32 bytes
+  the witness: 1,702 * 32 = 54,464 bytes (53.2 KiB)
+    Victor knows 82 * 32 = 2,624 bytes; Peggy's alone: 1,620 * 32 = 51,840 bytes
+  the largest value, in bits: digits 4, helpers 16, inverses 254
+    (1/2 on this clock is 10944121435919637611123202872628637544274182200208017171849102093287904247809)
+Change one value, and Victor's check says:
+  nothing changed                0 rows fail
+  Peggy's r1c1, 7 -> 8           30 rows fail
+  one range helper, t[0][0]      2 rows fail
+  one inverse, inv[0][0]         1 row fails
+  a given, puzzle[2], 3 -> 4     1 row fails
+  wire 0, the 1, -> 2            1,296 rows fail

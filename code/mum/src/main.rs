@@ -1482,7 +1482,7 @@ fn row_text(r: &R1cs, row: &Row) -> String {
     )
 }
 
-/// "3 x 3 = 9  holds", or "73 x 1 = 73, not 35  FAILS".
+/// "3 * 3 = 9  holds", or "73 * 1 = 73, not 35  FAILS".
 fn row_check(r: &R1cs, row: &Row, w: &[Big]) -> String {
     let [a, b, c] = r.sides(row, w);
     let prod = r.clock.mul(&a, &b);

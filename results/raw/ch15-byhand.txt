@@ -31,7 +31,7 @@
 §15.5 Groth16 rows: 7,630 + 5 public = 7,635, below 2^13 = 8,192; circom's 9,274 + 5 = 9,279 needs 2^14 = 16,384
 §15.5 PLONK: mum 16,888 rows, above 2^14 = 16,384: 2^15 = 32,768; snarkjs 23,626, also 2^15
 §15.3 ECDSA P-256 in a circuit: 1,972,905 rows / circomlib's signature check, 7,383 product rows = 267 times
-§15.6 the 4 x 4 Sudoku: 153 * 256 = 39,168 steps per walk; Mia: 8,192 * 8,192 = 67,108,864; 1,713 times as many
+§15.6 the 4-by-4 Sudoku: 153 * 256 = 39,168 steps per walk; Mia: 8,192 * 8,192 = 67,108,864; 1,713 times as many
 §15.9 public: 4 numbers * 32 bytes = 128; proof: 64 + 128 + 64 = 256; in all 384 bytes
 §15.9 PLONK proof: 9 * 64 + 6 * 32 = 768 bytes
 §15.12 ex1 Mia born 9, cutoff 12: d = 9 + 16 - 12 = 13 = 01101; top bit 0: before, passes

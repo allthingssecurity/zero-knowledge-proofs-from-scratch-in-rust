@@ -1,0 +1,41 @@
+# python3 code/ch16-what-goes-wrong/byhand.py (Python 3.12.3), main branch at 4b288b4
+# Ubuntu 24.04.4 LTS, aarch64, 2026-12-10
+§16.1 99 of 141 bugs in circuits; 95 of those 99 under-constrained = 96 %
+§16.1 95 of 99: 4 circuit bugs of other kinds
+§16.2 Leo's circuit: 7,630 rows, 7,629 hold; forget 1: 7,629 of 7,629
+§16.3 d = 0: (0 - 1) × (0 - 2) = 2
+§16.3 2 × (0 - 3) = -6
+§16.3 -6 × (0 - 4) = 24, not 0: the last row fails
+§16.3 rows: 136 - 3 = 133
+§16.3 rows a cell: 3; 16 cells: 48 range rows
+§16.4 one over 2 on the 17-hour clock: 9 (2 × 9 = 18 = 17 + 1)
+§16.4 tries: 17 × 17 × 17 = 4,913
+§16.4 forget b1's row: False; x = 3: [(1, 1)]
+§16.4 forget b1's row: False; x = 5: []
+§16.4 forget b1's row: False; x with a witness: 4 of 17; most witnesses for one x: 1
+§16.4 forget b1's row: True; x = 3: [(0, 10), (1, 1)]
+§16.4 forget b1's row: True; x = 5: [(0, 11), (1, 2)]
+§16.4 forget b1's row: True; x with a witness: 17 of 17; most witnesses for one x: 2
+§16.4 x = 3, b[0] = 0: b[1] = 3 × 9 = 27 = 1 × 17 + 10
+§16.4 check: 0 + 2 × 10 = 20 = 17 + 3
+§16.4 x = 5, b[0] = 1: b[1] = (5 - 1) × 9 = 36 -> 2; b[0] = 0: 5 × 9 = 45 -> 11
+§16.5 the leaked number: tie of out / delta = 6 / 6 = 1
+§16.5 x^3 + x + 5 on the 17-hour clock takes: [1, 3, 4, 5, 6, 7, 9, 11, 12, 15, 16]
+§16.5 36 = 2 × 17 + 2: False (no x gives it)
+§16.5 Peggy's proof (3, 5, 13); her public part for 35: 4
+§16.5 public part for 36: (10 + 36 × 6) / 4 = 226 / 4; 226 = 13 × 17 + 5; 5 × 13 = 65 -> 14
+§16.5 forged C = 13 - (36 - 35) × 1 = 12
+§16.5 left: 3 × 5 = 15
+§16.5 right: 3 × 2 + 14 × 4 + 12 × 6 = 6 + 56 + 72 = 134 = 7 × 17 + 15
+§16.5 balanced: True
+§16.5 without the leak, old C = 13: right = 6 + 56 + 78 = 140 -> 4, not 15
+§16.6 Z(xi) = 2^4 - 1 = 15; L1(xi) = 15 / (4 × 1) = 15 × 13 = 195 -> 8
+§16.6 Z(xi) / L1(xi) = n × (xi - 1) = 4
+§16.6 forged: 1 - 3 × 4 × (2 - 1) = -11 -> 6
+§16.6 check: PI moves by -(6 - 1) × 8 = -40 -> 11; shift × Z(xi) = 3 × 15 = 45 -> 11
+§16.6 x^3 + x + 5 = 6 on the clock: x = [6]; 6^3 + 6 + 5 = 227 -> 6
+§16.6 the box: (x^4 - 1) / (x - 1) at hour 1 = 1 + 1 + 1 + 1 = 4 = n; at hour 2: 15 / (4 × (2 - 1))
+§16.9 Mia's Groth16 proof: mum 78.13 s, snarkjs 0.48 s: 163 times
+§16.12 1 - 2 × 4 × (5 - 1) = -31 -> 3
+§16.12 Leo's d = 20090302 + 2^32 - 20081211 = 4,294,976,387 = 2^32 + 9,091
+§16.12 2 × 2^31 = 4,294,967,296 = 2^32

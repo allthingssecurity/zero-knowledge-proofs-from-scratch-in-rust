@@ -1,0 +1,17 @@
+# cargo run -q --release -- ptau check lab/ptau/powersOfTau28_hez_final_08.ptau
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), node v18.19.1, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+powersOfTau28_hez_final_08.ptau: 2^8 powers, 55 records; read, every point on its curve: 8 ms
+The powers (random weights, seeded, so the run repeats):
+    the lists start at G1's and G2's starting points: yes
+    [s] is the same s in G1 and in G2: yes
+    511 G1 powers line up: yes
+    256 G2 powers line up: yes
+    256 alpha powers line up: yes
+    256 beta powers line up: yes
+    [beta] is the same beta in G1 and in G2: yes
+  time: 2.93 s
+Each record's step, from the one before:
+    [s] and [beta] times the person's number: 55 of 55
+    [s] and [beta] the same in G1 and G2, all 55 mixed: yes
+    the last record's points are the file's powers: yes
+  time: 13.46 s

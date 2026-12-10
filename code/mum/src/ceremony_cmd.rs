@@ -245,13 +245,13 @@ fn ceremony(f: &Flags) -> Result<(), String> {
         Some(file) => from_file(file, &mut checker)?,
         None => phase1(&people, &mut checker)?,
     };
-    // phase 2: Peggy's 4 x 4 Sudoku
+    // phase 2: Peggy's 4-by-4 Sudoku
     let puzzle = circuit::read_grid(MINI, 4)?;
     let grid = circuit::read_grid(MINI_PEGGY, 4)?;
     let b = circuit::sudoku(4, &puzzle, &grid);
     let r1cs = g16::with_public_rows(&b.r1cs);
     println!(
-        "Phase 2: Peggy's 4 x 4 Sudoku, {} rows and {} public numbers, \
+        "Phase 2: Peggy's 4-by-4 Sudoku, {} rows and {} public numbers, \
          {} rows with the public ones",
         b.r1cs.rows.len(),
         r1cs.public,

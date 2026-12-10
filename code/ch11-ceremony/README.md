@@ -7,10 +7,10 @@
   for the reader.
 - `interop.sh`: snarkjs makes a three-person ceremony and checks it; mum
   reads it (`mum ptau show`, `mum ptau check`); then Groth16 keys for the
-  4 x 4 Sudoku both ways: mum's phase 2 and proof, which snarkjs accepts,
+  4-by-4 Sudoku both ways: mum's phase 2 and proof, which snarkjs accepts,
   and snarkjs's phase 2 and proof, which mum accepts. mum reads .ptau
   files and does not write them.
-- `wrong4.txt`: a 4 x 4 puzzle with no solution, for the forger.
+- `wrong4.txt`: a 4-by-4 puzzle with no solution, for the forger.
 - `answers/`: answers to "Your turn" (try them first): `README.md` works
   every exercise; `mine.rs` holds the Rust answers, which
   `mum/tests/ch11_yourturn.rs` checks.

@@ -1,0 +1,6 @@
+# cargo run -q --release --example ch11_yourturn (as shipped, then the answers)
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), node v18.19.1, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+not yet: 2: every check passes, but [s] did not change: your number was 1
+not yet: 3: Ben's cheat gets past your check
+2 right: your step passes every check, and s is now the product of four people's numbers
+3 right: the book's list passes, Ben's cheat is caught

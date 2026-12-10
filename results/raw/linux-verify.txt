@@ -1,0 +1,43 @@
+# Linux verification of chapters 1 to 16 (VERIFY.md), 2026-12-10
+# Ubuntu 24.04.4 LTS, aarch64 (Lima mum-linux: 2 CPUs, 4 GiB, 10 GiB disk, on an Apple M4 Pro),
+# rustc 1.100.1 (rustup), Python 3.12.3, Node.js v18.19.1 and npm 9.2.0 from apt, snarkjs 0.7.6,
+# circomlib 2.0.5, solc-js 0.8.39 (npm ci), circom 2.2.3 (built from its tag by code/lab/setup.sh),
+# anvil and cast 1.10.1, arkworks 0.6.0 (code/referee)
+# Each tag's tree (git archive chNN) run with its own run.sh, unchanged (chapter 1 by its text
+# only); byhand.py of the main branch (047e21a) rerun for every chapter. Outputs in
+# results/raw/chNN-*-linux.txt. Compared with the Mac's files at the same tag, header lines aside.
+ch01 PASS  text only: same seeded games, 89,132 digits, byhand.py equal, 21 tests; timings differ
+ch02 PASS  run.sh: all outputs equal but timings, byhand.py equal, 37 tests
+ch03 PASS  run.sh: all outputs equal but timings, byhand.py equal, 48 tests
+ch04 PASS  run.sh: circom rows 3, 136, 1,701 equal to mum's, both ways; byhand.py equal, 56 tests
+ch05 PASS  run.sh: circom rows and wires equal for gadgets and claims; byhand.py equal, 66 tests
+ch06 PASS  run.sh: byhand.py --referee 300 of 300; byhand.py equal, 79 tests; timings differ
+ch07 PASS  run.sh: bn256Add 16/16, bn256ScalarMul 19/19 (mum and Python); 88 tests; ch07_g1 2 passed
+ch08 PASS  run.sh: 332 of 332 toy pairings equal; byhand.py equal, 96 tests
+ch09 PASS  run.sh: 14 of 14 EIP-197 cases (mum and Python), py_ecc value equal; 106 tests; referee 3 passed
+ch10 PASS  run.sh: snarkjs OK on mum's cubic, sudoku9, between and mum OK on snarkjs's; forgery as on
+           the Mac; contract true/false twice each (anvil 1.10.1); 114 tests; referee 3 passed
+ch11 PASS  run.sh: ceremony, phase 2 and proofs equal; snarkjs and mum accept each other's; 120 tests;
+           referee 2 passed; snarkjs's own ceremony hashes random (expected); the 26-minute
+           snarkjs powersoftau verify of the Hermez file not rerun
+ch12 PASS  run.sh: seals and receipts equal, byhand.py --referee agrees, 2^12 file accepted;
+           128 tests; referee 2 passed
+ch13 PASS  run.sh with SKIP_TIMES=1: snarkjs and mum accept each other's PLONK proofs (cubic,
+           sudoku9, between), hash numbers the same (16, 96, 17 lines), wrong public number and broken
+           wire refused, contract true/false twice each; 135 tests; snarkjs's own proofs random
+           (expected); times not rerun
+# Chapters 14 to 16, the same box and tools: each tag's tree (git archive chNN) run with its own
+# run.sh, unchanged; byhand.py of the main branch (4b288b4) rerun; the Hermez 2^14 and 2^15 files
+# fetched and sha256-checked inside the box by `sh lab/setup.sh ptau` (chapter 15's step).
+ch14 PASS  run.sh: 4 of 4 Poseidon values equal circomlib's; circom rows 59,313, 243, 1,195 and mum's
+           2,096 R1CS / 2,896 PLONK rows equal; same root, stubs, tally (yes 2, no 1), double vote
+           and Mallory refused; circom witness, snarkjs on mum's 5 ballots and mum on snarkjs's: 6 OK!;
+           byhand.py equal, 143 tests; ch14_yourturn "not yet" as shipped, "2 right" with the answers
+ch15 PASS  run.sh (1,365 s): EdDSA-Poseidon and Baby Jubjub values the same; circom 9,274 rows and
+           23,626 PLONK rows, mum 7,630 R1CS / 16,888 PLONK rows equal; Groth16 and PLONK (rerun in
+           full, 566.56 s proof) let Mia in; the four cheats stop at the same rows, replay refused;
+           snarkjs and mum accept each other's Groth16 and PLONK proofs (4 OK!); snarkjs accepts
+           `age mine`'s proof; byhand.py equal, 154 tests; ch15_yourturn "not yet" / "2 right"
+ch16 PASS  run.sh: search 17 of 17, hole grid 133 of 133, Leo let in, leak and careless transcript
+           as on the Mac; snarkjs OK! on hole, leak, leo and Invalid Proof on weak; arkworks
+           ch16_flaws 2 passed; byhand.py equal, 160 tests; ch16_yourturn 3 "not yet", 3 "right"

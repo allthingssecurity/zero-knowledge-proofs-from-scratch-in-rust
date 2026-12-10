@@ -1,0 +1,29 @@
+# cargo run -q --release -- qap sudoku --save lab/out/ch06/sudoku9-qap.txt
+# Ubuntu 24.04.4 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Peggy's Sudoku: 1,701 rows at the hours 1 to 1,701, on the 254-bit clock
+  Z = (x - 1)(x - 2)...(x - 1701): degree 1,701, 0.84 s
+Peggy's curves (release build, one run each)
+  A, B, C through the row totals: degree 1,700, 1,700, 1,700; 7.96 s
+  A * B - C: degree 3,400; 1.50 s
+  divided by Z: H of degree 1,699, remainder 0; 1.60 s
+Victor picks a random hour s = 27343663... (seed 20261210)
+  A(s) * B(s) - C(s) = 21311118...
+  H(s) * Z(s)        = 21311118...
+  equal, degrees within bounds: Victor accepts
+Victor's time on this machine (release build):
+  the 5 curves at s:        4334 us (min 4228, max 4464, 11 runs)
+  the check on 5 numbers:   0.85 us (min 0.84, max 0.86, 11 runs)
+  the 1,701 rows one by one: 878 us (min 869, max 919, 11 runs)
+Saved for the referee: lab/out/ch06/sudoku9-qap.txt
+Chapter 1's stuck grid: 2 rows fail (row 656, row 700)
+  (A * B - C) / Z leaves a remainder of degree 1,700
+  Victor's random hours: caught at 1,000 of 1,000
+  at the row hours she passes 1,699 of 1,701: the rows that hold
+The QAP, counted (each hour is 32 bytes)
+  Z: degree 1,701, 1,702 coefficients, 54,464 bytes (every 9-by-9 puzzle)
+  the circuit's own curves: 1,702 wires * 3 = 5,106
+    not 0: 730 first + 1,135 second + 568 third = 2,433
+    each 1,701 coefficients: 2,433 * 1,701 * 32 = 132,433,056 bytes
+  Peggy's A, B, C, H: 1,701 + 1,701 + 1,701 + 1,700 = 6,803 coefficients
+    6,803 * 32 = 217,696 bytes
+  her witness, for comparison: 1,702 * 32 = 54,464 bytes
