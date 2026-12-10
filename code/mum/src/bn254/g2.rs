@@ -114,6 +114,34 @@ impl G2 {
         acc
     }
 
+    /// [k]Q again, with the divisions put off to the very end, as chapter
+    /// 7's `mul_fast` does for G1: (X, Y, Z) stands for (X/Z^2, Y/Z^3),
+    /// the same formulas (dbl-2009-l, add-1998-cmo-2) on two-part numbers.
+    /// Chapter 10's setup makes thousands of G2 points, one division each
+    /// instead of one per step.
+    pub fn mul_fast(&self, k: &Big) -> G2 {
+        let G2::At(x, y) = self else {
+            return G2::Infinity;
+        };
+        let base = (x.clone(), y.clone(), Fp2::one());
+        let mut acc: Option<Jac2> = None;
+        for i in (0..k.bits()).rev() {
+            acc = acc.and_then(|a| jac_double(&a));
+            if k.bit(i) {
+                acc = match acc {
+                    None => Some(base.clone()),
+                    Some(a) => jac_add(&a, &base),
+                };
+            }
+        }
+        let Some((x, y, z)) = acc else {
+            return G2::Infinity;
+        };
+        let zi = z.inv().expect("Z is not 0");
+        let zi2 = zi.square();
+        G2::At(x.mul(&zi2), y.mul(&zi2.mul(&zi)))
+    }
+
     /// On the curve, and back at O after r steps: a point of G2 and not
     /// of the rest of the twisted curve (EIP-197 refuses those). The
     /// twisted curve has many more points than r; the box in 9.3 says
@@ -158,6 +186,25 @@ impl G2 {
         Ok(q)
     }
 
+    /// The same 128 bytes, checked only for being on the twisted curve:
+    /// for mum's own proving key, which the setup wrote and which holds
+    /// thousands of points (the walk of r steps costs about as much as a
+    /// multiplication each). Points from anyone else go through `decode`.
+    pub fn decode_own(bytes: &[u8]) -> Result<G2, String> {
+        if bytes.len() != 128 {
+            return Err("a G2 point is 128 bytes".into());
+        }
+        if bytes.iter().all(|&b| b == 0) {
+            return Ok(G2::Infinity);
+        }
+        let h = |k: usize| Fp::from_bytes(&bytes[32 * k..32 * (k + 1)]);
+        let q = G2::At(Fp2::new(h(1)?, h(0)?), Fp2::new(h(3)?, h(2)?));
+        if !q.on_curve() {
+            return Err("not on the twisted curve".into());
+        }
+        Ok(q)
+    }
+
     /// The same 128 bytes, written.
     pub fn encode(&self) -> [u8; 128] {
         let mut out = [0u8; 128];
@@ -168,4 +215,43 @@ impl G2 {
         }
         out
     }
+}
+
+/// (X, Y, Z) for the point (X/Z^2, Y/Z^3), inside `mul_fast` only.
+type Jac2 = (Fp2, Fp2, Fp2);
+
+fn jac_double((x, y, z): &Jac2) -> Option<Jac2> {
+    if y.is_zero() {
+        return None;
+    }
+    let (a, b) = (x.square(), y.square());
+    let c = b.square();
+    let xb = x.add(&b);
+    let d = xb.square().sub(&a).sub(&c);
+    let d = d.add(&d);
+    let e = a.add(&a).add(&a);
+    let x3 = e.square().sub(&d.add(&d));
+    let eight_c = c.scale(&Fp::from_u64(8));
+    let y3 = e.mul(&d.sub(&x3)).sub(&eight_c);
+    let yz = y.mul(z);
+    Some((x3, y3, yz.add(&yz)))
+}
+
+fn jac_add(p: &Jac2, q: &Jac2) -> Option<Jac2> {
+    let ((x1, y1, z1), (x2, y2, z2)) = (p, q);
+    let (z1s, z2s) = (z1.square(), z2.square());
+    let (u1, u2) = (x1.mul(&z2s), x2.mul(&z1s));
+    let s1 = y1.mul(&z2s.mul(z2));
+    let s2 = y2.mul(&z1s.mul(z1));
+    if u1 == u2 {
+        return if s1 == s2 { jac_double(p) } else { None };
+    }
+    let h = u2.sub(&u1);
+    let r = s2.sub(&s1);
+    let h2 = h.square();
+    let h3 = h2.mul(&h);
+    let u1h2 = u1.mul(&h2);
+    let x3 = r.square().sub(&h3).sub(&u1h2.add(&u1h2));
+    let y3 = r.mul(&u1h2.sub(&x3)).sub(&s1.mul(&h3));
+    Some((x3, y3, h.mul(&z1.mul(z2))))
 }

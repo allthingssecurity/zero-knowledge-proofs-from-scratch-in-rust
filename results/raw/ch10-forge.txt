@@ -1,0 +1,20 @@
+# sh ch10-groth16/forge.sh
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), node v22.16.0, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+== Peggy's own prover cannot: circom's witness for the wrong puzzle
+circom's witness program stops: Assert Failed, sudoku.circom line 50
+  (puzzle[i] * (cell[i] - puzzle[i]) === 0;)
+== the forger: the waste, the circuit and the wrong puzzle, no grid
+The forger holds the waste (sudoku9-waste.txt) and no witness at all
+  claim: 81 public numbers from wrong-puzzle.txt
+  A = [a]G1, B = [b]G2 for random a and b
+  C = [(a·b - alpha·beta - public ties) / delta]G1: solved in the open
+  forged proof: 256 bytes -> forged-proof.json, forged-public.json
+  time: 319 ms
+== Victor (mum), with the key of Peggy's real proof
+Victor checks e(A, B) = e(alpha, beta) · e(public, gamma) · e(C, delta)
+  points on their curves, B in G2, 81 public numbers below r: yes
+  the four pairings, asked as one product equal to 1: true
+OK!
+  time: 299 ms
+== snarkjs, with the same key
+[INFO]  snarkJS: OK!

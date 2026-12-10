@@ -23,6 +23,12 @@
 //!   mum pairing tiny [--p 11|23|59|67] [--a A --b B]
 //!   mum pairing check|all|anatomy|wall
 //!   mum pairing table 11|23|59|67 (every e([a]P, [b]P), for byhand.py)
+//!   mum bn254 floors|pairing|anatomy|dark
+//!   mum bn254 vectors DIR (go-ethereum's bn256Pairing.json)
+//!   mum groth16 tiny|masks|setup|prove|verify|forge|anatomy (chapter 10;
+//!     `mum groth16` alone prints the details)
+
+mod groth16_cmd;
 
 use mum::bn254;
 use mum::bn254::fp::Fp;
@@ -103,9 +109,10 @@ fn main() {
         Some("curve") => curve_cmd(&args[1..]),
         Some("pairing") => pairing_cmd(&args[1..]),
         Some("bn254") => bn254_pairing_cmd(&args[1..]),
+        Some("groth16") => groth16_cmd::run(&args[1..]),
         _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
                   schnorr|forge|login|proof|circuit|poly|qap|curve|pairing|\
-                  bn254 \
+                  bn254|groth16 \
                   [--rounds N] \
                   [--trials N] \
                   [--fake N] [--repeat N] [--seed S] [--save FILE]"

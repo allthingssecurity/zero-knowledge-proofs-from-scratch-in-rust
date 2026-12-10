@@ -1,0 +1,27 @@
+# cargo run -q --release -- groth16 anatomy lab/out/ch10/sudoku9-*
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), node v22.16.0, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+The proof as 256 bytes (EIP-197's layout)
+  A  bytes   0-63    x 1d0a1a01b36fe77b...  y 182ea5dd224710dc...
+  B  bytes  64-191   x 071082b8788fdaf8... 0089801d9502cab9...
+                     y 18d7dfbc85916ad6... 1456208caf39ecc3...
+  C  bytes 192-255   x 2d15d03b151c5329...  y 23b797b1b6daefcb...
+  sizes: A 64 + B 128 + C 64 = 256 bytes
+  x alone, one bit for y: 32 + 64 + 32 = 128 bytes
+  public numbers: 81 of 32 bytes; verification key: 5,696 bytes
+Change one part and judge again:
+  nothing changed                accepted
+  byte 31 of A (end of x)        refused: A not on the curve: y^2 is not x^3 + 3
+  byte 95 of B (x's i part)      refused: B not on the twisted curve
+  byte 255 of C (end of y)       refused: C not on the curve: y^2 is not x^3 + 3
+  A replaced by its mirror, -A   points fine, the check fails: rejected
+  B's two x parts swapped        refused: B not on the twisted curve
+  C + G1, a fine point           points fine, the check fails: rejected
+  public number 1: 0 -> 1        points fine, the check fails: rejected
+Every one of the 256 bytes changed in turn (its last bit flipped):
+  refused before any pairing: 256; rejected by the check: 0; accepted: 0
+# ... --flip 31
+byte 31 (in A) changed: refused: A not on the curve: y^2 is not x^3 + 3
+# ... --flip 95
+byte 95 (in B) changed: refused: B not on the twisted curve
+# ... --flip 255
+byte 255 (in C) changed: refused: C not on the curve: y^2 is not x^3 + 3

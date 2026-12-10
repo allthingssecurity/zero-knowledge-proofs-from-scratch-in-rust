@@ -1,0 +1,18 @@
+# nice bash ch10-groth16/times.sh (release build, wall clock)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), node v22.16.0, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+cubic:
+  mum setup                               0.07 s  (min 0.07, max 0.07, 5 runs)
+  mum prove                               0.04 s  (min 0.04, max 0.07, 5 runs)
+  mum verify                              0.27 s  (min 0.27, max 0.28, 5 runs)
+  snarkjs setup (and one contribution)    0.37 s  (min 0.36, max 0.38, 5 runs)
+  snarkjs prove                           0.21 s  (min 0.20, max 0.21, 5 runs)
+  snarkjs verify                          0.18 s  (min 0.17, max 0.19, 5 runs)
+  node alone (start, nothing to do)       0.02 s  (min 0.02, max 0.02, 5 runs)
+sudoku9:
+  mum setup                              20.69 s  (min 20.51, max 20.90, 3 runs)
+  mum prove                              25.87 s  (min 25.77, max 26.01, 3 runs)
+  mum verify                              0.28 s  (min 0.28, max 0.28, 5 runs)
+  snarkjs setup (and one contribution)    1.00 s  (min 1.00, max 1.01, 3 runs)
+  snarkjs prove                           0.27 s  (min 0.27, max 0.31, 3 runs)
+  snarkjs verify                          0.18 s  (min 0.18, max 0.23, 5 runs)
+  node alone (start, nothing to do)       0.02 s  (min 0.02, max 0.02, 5 runs)

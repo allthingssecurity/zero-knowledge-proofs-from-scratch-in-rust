@@ -49,17 +49,21 @@ The long way confirms it: e(P, P)⁶ = e(P, P)² × e(P, P)⁴ =
 30 × 59 + 42, so 42. i parts: 46 × 40 + 3 × 42 = 1840 + 126 = 1966 =
 33 × 59 + 19, so 19. Again **42 + 19i**.
 
-## 3. Catch the cheat
+## 3. Catch two cheats
 
-Peggy claims c = 7 for a = 2 and b = 3. Victor compares e([2]P, [3]P) =
-42 + 19i with e([7]P, P). Seven on the 5-hour clock is 2, so [7]P is [2]P =
-(25, 29), and e([7]P, P) = e(P, P)² = **46 + 3i**. The two differ: the claim
-is rejected. Victor never needed to know a, b or c.
+Both claimants are cheats: 2 × 3 is 6, not 7 and not 11.
 
-A cheat who says c = 11 is not caught: 11 is 1 on the 5-hour clock, the
-same as 6, so [11]P is the very point [6]P = (35, 31). On this clock 11 *is*
-2 × 3. On a real curve the clock of steps has 254 bits, and the wrap-around
-only happens at numbers that size.
+The first claims c = 7 for a = 2 and b = 3. Victor compares
+e([2]P, [3]P) = 42 + 19i with e([7]P, P). Seven on the 5-hour clock of
+steps is 2, so [7]P is [2]P = (25, 29), and e([7]P, P) = e(P, P)² =
+**46 + 3i**. The two differ: the first cheat is caught. Victor never needed
+to know a, b or c.
+
+The second, who says c = 11, slips through: 11 wraps round to 6 on the
+5-hour clock of steps (11 = 6 + 5, and both are 1), so [11]P is the very
+point [6]P = (35, 31). On this clock 11 *is* 2 × 3. On a real curve the
+clock of steps has 254 bits, and the wrap-around only happens at numbers
+that size.
 
 ## 4. Victor's check in Rust
 

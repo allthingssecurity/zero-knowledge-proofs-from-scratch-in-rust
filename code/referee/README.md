@@ -16,8 +16,9 @@ but veil).
 `ark-relations`, `ark-serialize`, `ark-snark`, `ark-std`), the same as
 `ARKWORKS_VERSION` in `code/lab/env.sh`. `tests/lab_arkworks.rs` is the lab's
 smoke test of arkworks itself: its pairing e(G1, G2) is not the identity and
-is bilinear. The first chapter tests arrive with chapter 6 (BN254's G1 and
-G2) and chapter 8 (the real pairing).
+is bilinear. The chapter tests: `tests/ch07_g1.rs` with chapter 7 (BN254's G1
+points) and `tests/ch09_pairing.rs` with chapter 9 (G2, the floors and the
+real pairing).
 
 Build and run it into the project's ignored target folder:
 

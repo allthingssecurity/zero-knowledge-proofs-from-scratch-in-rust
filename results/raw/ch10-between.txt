@@ -1,0 +1,36 @@
+# sh ch10-groth16/prove.sh between
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), node v22.16.0, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+== circom: between.circom into rows, and Peggy's witness
+non-linear constraints: 23
+linear constraints: 9
+wires: 31
+== mum: the setup, Peggy's proof, Victor's check
+Groth16 setup for between.r1cs: 32 rows, 31 wires, 2 public
+  plus "wire j times 0 is 0" for wire 0 and each public wire: 35 rows
+  the toxic waste s, alpha, beta, gamma, delta: seeded, so the run repeats
+  proving key: 127 G1 and 33 G2 points, 12,376 bytes -> between.pk
+  verification key: 4 points and 3 IC points -> between-vk.json
+  the waste: KEPT in between-waste.txt (for the forgery)
+  time: 405 ms
+Peggy proves between.r1cs with between.wtns: 31 wires
+  2 public: 18, 120
+  her masks m and n: seeded, so the run repeats
+  A: x = 21506278...
+  B: x = 15066390... + 89169672...·i
+  C: x = 21025783...
+  proof: 256 bytes -> between-proof.json, between-public.json
+  time: 133 ms
+Victor checks e(A, B) = e(alpha, beta) · e(public, gamma) · e(C, delta)
+  points on their curves, B in G2, 2 public numbers below r: yes
+  the four pairings, asked as one product equal to 1: true
+OK!
+  time: 276 ms
+== snarkjs checks mum's proof, with mum's verification key
+[INFO]  snarkJS: OK!
+== snarkjs's own setup and proof, checked by mum
+snarkjs: its own setup for between and its own proof, written
+Victor checks e(A, B) = e(alpha, beta) · e(public, gamma) · e(C, delta)
+  points on their curves, B in G2, 2 public numbers below r: yes
+  the four pairings, asked as one product equal to 1: true
+OK!
+  time: 269 ms

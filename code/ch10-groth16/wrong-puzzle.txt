@@ -1,0 +1,11 @@
+# A wrong puzzle: Peggy's puzzle with one more given, a 3 at r1c8.
+# Row 1 now holds two 3s, so no grid can ever solve it.
+..3.9..3.
+8.....5..
+...7...92
+...1..63.
+.4.5.7.1.
+.81..3...
+42...8...
+..8.....6
+....5.9..

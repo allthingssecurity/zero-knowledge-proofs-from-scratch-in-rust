@@ -1,0 +1,4 @@
+# cargo run -q --release --example ch10_yourturn (as shipped, then the answers)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), node v22.16.0, snarkjs 0.7.6, circom compiler 2.2.3, 2026-12-10
+not yet: 4: Victor rejects your proof for 35
+4 right: Victor accepts your proof for 35, made from x = 4 and the waste
