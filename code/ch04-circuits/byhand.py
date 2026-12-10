@@ -51,7 +51,7 @@ for i, (a, b, c) in enumerate(rows, 1):
           f"{'holds' if A * B == C else 'fails'}")
 
 
-# §4.5: the range check, (x - 1)(x - 2)(x - 3)(x - 4) = 0 on the 4-by-4 grid
+# §4.5: the range check, (x - 1)(x - 2)(x - 3)(x - 4) = 0 on the 4 x 4 grid
 def chain(x, top, n=None, low=1):
     """The running products (x - low)(x - low - 1)..., reduced mod n."""
     out, acc = [], x - low

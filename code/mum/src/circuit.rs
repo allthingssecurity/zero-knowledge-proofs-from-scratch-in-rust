@@ -22,6 +22,7 @@ pub fn clock254() -> Clock {
 }
 
 /// Rows and wire values, built together.
+#[derive(Clone)]
 pub struct Builder {
     pub r1cs: R1cs,
     pub values: Vec<Big>,
@@ -64,6 +65,12 @@ impl Builder {
     /// A private input: Peggy's alone.
     pub fn private(&mut self, name: &str, value: u64) -> usize {
         self.new_wire(name, Big::from_u64(value))
+    }
+
+    /// A private wire with any hour of the clock as its value, however
+    /// large: an inverse, or a cheat's number near the top of the clock.
+    pub fn private_big(&mut self, name: &str, value: Big) -> usize {
+        self.new_wire(name, value)
     }
 
     /// The value of a sum, for the wires built so far.

@@ -10,6 +10,7 @@ pub mod cards;
 pub mod cave;
 pub mod circom;
 pub mod circuit;
+pub mod claims;
 pub mod clock;
 pub mod colouring;
 pub mod commit;
@@ -18,6 +19,7 @@ pub mod r1cs;
 pub mod schnorr;
 pub mod seeded;
 pub mod sudoku;
+pub mod toolbox;
 
 /// The library's version: `0.N.0` at the tag `chNN`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -1,0 +1,45 @@
+# cargo run -q --release -- circuit between
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+"My secret number is between 18 and 120", Peggy's x = 19
+  wires: 27
+    one          1    public
+    lo           18   public
+    hi           120  public
+    x            19   private
+    xbits[0..6]  1 1 0 0 1 0 0  private
+                 (19 = 1 + 2 + 16)
+    above[0..7]  0 1 1 1 1 1 1 0  private
+                 (d = 17 + 128 - 19 = 126)
+    below[0..7]  0 1 0 1 1 0 0 0  private
+                 (d = 19 + 128 - 121 = 26)
+  rows: 28
+     1  xbits[0] is 0 or 1                1 * 0 = 0  holds
+     2  xbits[1] is 0 or 1                1 * 0 = 0  holds
+     3  xbits[2] is 0 or 1                0 * -1 = 0  holds
+     4  xbits[3] is 0 or 1                0 * -1 = 0  holds
+     5  xbits[4] is 0 or 1                1 * 0 = 0  holds
+     6  xbits[5] is 0 or 1                0 * -1 = 0  holds
+     7  xbits[6] is 0 or 1                0 * -1 = 0  holds
+     8  the bits of xbits add up to it    19 * 1 = 19  holds
+     9  above[0] is 0 or 1                0 * -1 = 0  holds
+    10  above[1] is 0 or 1                1 * 0 = 0  holds
+    11  above[2] is 0 or 1                1 * 0 = 0  holds
+    12  above[3] is 0 or 1                1 * 0 = 0  holds
+    13  above[4] is 0 or 1                1 * 0 = 0  holds
+    14  above[5] is 0 or 1                1 * 0 = 0  holds
+    15  above[6] is 0 or 1                1 * 0 = 0  holds
+    16  above[7] is 0 or 1                0 * -1 = 0  holds
+    17  the bits of above add up to it    126 * 1 = 126  holds
+    18  lo - 1 < x                        1 * 1 = 1  holds
+    19  below[0] is 0 or 1                0 * -1 = 0  holds
+    20  below[1] is 0 or 1                1 * 0 = 0  holds
+    21  below[2] is 0 or 1                0 * -1 = 0  holds
+    22  below[3] is 0 or 1                1 * 0 = 0  holds
+    23  below[4] is 0 or 1                1 * 0 = 0  holds
+    24  below[5] is 0 or 1                0 * -1 = 0  holds
+    25  below[6] is 0 or 1                0 * -1 = 0  holds
+    26  below[7] is 0 or 1                0 * -1 = 0  holds
+    27  the bits of below add up to it    26 * 1 = 26  holds
+    28  x < hi + 1                        1 * 1 = 1  holds
+  the witness: 27 * 32 = 864 bytes
+    Victor knows 3 * 32 = 96 (one, lo, hi); Peggy's alone: 24 * 32 = 768

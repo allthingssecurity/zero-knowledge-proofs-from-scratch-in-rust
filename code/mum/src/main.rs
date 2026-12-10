@@ -12,6 +12,9 @@
 //!   mum circuit cubic|sudoku|wrong|anatomy
 //!   mum circuit input cubic|4|9 FILE.json
 //!   mum circuit compare cubic|4|9 PATH (circom's PATH.r1cs, .wtns, .sym)
+//!   mum circuit toolbox|claims|lie|between
+//!   mum circuit referee bits8|lessthan32|iszero|select|factor|cubic|between
+//!     PATH (circom's files for chapter 5's circuits)
 
 use mum::cards::{self, Layout};
 use mum::cave;
@@ -1346,9 +1349,28 @@ fn circuit_cmd(args: &[String]) -> Result<(), String> {
         (Some("anatomy"), None, None) => anatomy_cmd(),
         (Some("input"), Some(which), Some(file)) => input_cmd(which, file),
         (Some("compare"), Some(which), Some(path)) => compare_cmd(which, path),
+        (Some("toolbox"), None, None) => {
+            toolbox_cmd();
+            Ok(())
+        }
+        (Some("claims"), None, None) => {
+            claims_cmd();
+            Ok(())
+        }
+        (Some("lie"), None, None) => {
+            lie_cmd();
+            Ok(())
+        }
+        (Some("between"), None, None) => {
+            between_cmd();
+            Ok(())
+        }
+        (Some("referee"), Some(which), Some(path)) => referee_cmd(which, path),
         _ => Err("usage: mum circuit cubic|sudoku|wrong|anatomy, \
                   mum circuit input cubic|4|9 FILE, \
-                  mum circuit compare cubic|4|9 PATH"
+                  mum circuit compare cubic|4|9 PATH, \
+                  mum circuit toolbox|claims|lie|between, \
+                  mum circuit referee NAME PATH"
             .to_string()),
     }
 }
@@ -1773,6 +1795,408 @@ fn compare_cmd(which: &str, path: &str) -> Result<(), String> {
         || !theirs.r1cs.failing(&theirs_order).is_empty()
         || theirs.r1cs.rows.len() != mine.rows.len()
     {
+        return Err("circom and mum disagree".into());
+    }
+    Ok(())
+}
+
+// ---- Chapter 5: your own circuits ----
+
+fn n(v: u64) -> Big {
+    Big::from_u64(v)
+}
+
+/// The hour k below the top of the 254-bit clock: -k, as a number.
+fn minus(k: u64) -> Big {
+    circuit::clock254().sub(&Big::zero(), &n(k))
+}
+
+/// "13 of 14 rows hold" and, for each failing row, what it checks.
+fn verdict_line(label: &str, b: &Builder) {
+    let r = &b.r1cs;
+    let bad = r.failing(&b.values);
+    let total = commas(r.rows.len() as u64);
+    let held = commas((r.rows.len() - bad.len()) as u64);
+    println!("  {label}: {held} of {total} rows hold");
+    for i in bad {
+        let row = &r.rows[i];
+        println!("    fails, row {}: {}", i + 1, row.what);
+        println!("      {}", row_check(r, row, &b.values));
+    }
+}
+
+/// A sum's value as a person would write it.
+fn val(b: &Builder, s: &Sum) -> String {
+    num(b.clock(), &b.value(s))
+}
+
+/// The rows whose text says `what` left out: a circuit with missing
+/// equations, as a careless writer might leave it.
+fn without(mut b: Builder, what: &str) -> Builder {
+    b.r1cs.rows.retain(|row| !row.what.contains(what));
+    b
+}
+
+fn toolbox_cmd() {
+    use mum::toolbox::{bits, is_bit, is_zero, less_than, number, select};
+    println!("1. \"x is 0 or 1\": the row (x) * (x - 1) = (0)");
+    for v in [0, 1, 2, 13] {
+        let mut b = Builder::new(circuit::clock254());
+        let x = b.private("x", v);
+        is_bit(&mut b, &Sum::wire(x), "x is 0 or 1");
+        let row = &b.r1cs.rows[0];
+        println!("  x = {v:<3} {}", row_check(&b.r1cs, row, &b.values));
+    }
+    println!("2. \"x fits in 4 bits\", x = 13");
+    let mut b = Builder::new(circuit::clock254());
+    let x = b.private("x", 13);
+    bits(&mut b, &Sum::wire(x), 4, "x");
+    show_wires(&b);
+    show_rows(&b);
+    println!("  A cheat writes 13 into x[0] and 0 into the other bits");
+    let mut cheat = b.values.clone();
+    cheat[2..6].clone_from_slice(&[n(13), n(0), n(0), n(0)]);
+    for (i, row) in b.r1cs.rows.iter().enumerate() {
+        if !b.r1cs.holds(row, &cheat) {
+            let check = row_check(&b.r1cs, row, &cheat);
+            println!("    fails, row {}: {}", i + 1, row.what);
+            println!("      {check}");
+        }
+    }
+    let mut b = Builder::new(circuit::clock254());
+    let x = b.private("x", 20);
+    bits(&mut b, &Sum::wire(x), 4, "x");
+    verdict_line("x = 20, with the bits of 20 written in", &b);
+    println!("3. \"x < y\" for 3-bit numbers: the bits of d = x + 8 - y,");
+    println!(
+        "   lowest first, worth 1 2 4 8; the top bit 1 means \"not less\""
+    );
+    for (xv, yv) in [(3, 6), (6, 3), (5, 5)] {
+        let mut b = Builder::new(circuit::clock254());
+        let (x, y) = (b.private("x", xv), b.private("y", yv));
+        let (xs, ys) = (Sum::wire(x), Sum::wire(y));
+        let lt = less_than(&mut b, &xs, &ys, 3, "d");
+        let d: Vec<String> = (3..7).map(|i| val(&b, &Sum::wire(i))).collect();
+        let held = b.r1cs.rows.len() - b.r1cs.failing(&b.values).len();
+        println!(
+            "  {xv} < {yv}: d = {xv} + 8 - {yv} = {:<2}  bits {}  \
+             answer {}  ({held} of {} rows hold)",
+            xv + 8 - yv,
+            d.join(" "),
+            val(&b, &lt),
+            b.r1cs.rows.len()
+        );
+    }
+    println!("4. Mia's door: born before 20081211? (dates of 32 bits)");
+    let cut = 20081211;
+    let b = mum::claims::born_before(cut, n(20080314), true);
+    println!("  rows: {}  wires: {}", b.r1cs.rows.len(), b.r1cs.wires());
+    verdict_line("born 20080314", &b);
+    let b = mum::claims::born_before(cut, n(20090101), true);
+    verdict_line("born 20090101", &b);
+    let b = mum::claims::born_before(cut, minus(1), true);
+    verdict_line("born -1 (the hour just below the top)", &b);
+    let b = mum::claims::born_before(cut, minus(1), false);
+    let d: Vec<String> = (3..36).map(|i| val(&b, &Sum::wire(i))).collect();
+    println!("  the same, without the 33 rows that check the date:");
+    let clock = circuit::clock254();
+    let d_value = clock.sub(&clock.add(&minus(1), &n(1 << 32)), &n(cut));
+    println!("    d = -1 + 2^32 - 20081211 = {}", num(&clock, &d_value));
+    println!("    d's bits, lowest first: {}", d.join(""));
+    verdict_line("born -1", &b);
+    println!(
+        "5. \"Is x zero?\": (x) * (inv) = (1 - out) and (x) * (out) = (0)"
+    );
+    for v in [5, 0] {
+        let mut b = Builder::new(circuit::clock254());
+        let x = b.private("x", v);
+        let out = is_zero(&mut b, &Sum::wire(x), "z");
+        println!(
+            "  x = {v}: inv = {}, out = {}",
+            val(&b, &Sum::wire(out - 1)),
+            val(&b, &Sum::wire(out))
+        );
+        show_rows(&b);
+        let mut cheat = b.values.clone();
+        let (lie_inv, lie_out) = if v == 0 { (0, 0) } else { (0, 1) };
+        cheat[2..4].clone_from_slice(&[n(lie_inv), n(lie_out)]);
+        println!("  A cheat says out = {lie_out} (helper {lie_inv})");
+        for (i, row) in b.r1cs.rows.iter().enumerate() {
+            let check = row_check(&b.r1cs, row, &cheat);
+            println!("    row {}  {check}", i + 1);
+        }
+    }
+    println!("6. \"If admin then 1000, else 50\": out = c * (1000 - 50) + 50");
+    for (v, checked) in [(1, true), (0, true), (2, false), (2, true)] {
+        let mut b = Builder::new(circuit::clock254());
+        let c = b.private("c", v);
+        if checked {
+            is_bit(&mut b, &Sum::wire(c), "c is 0 or 1");
+        }
+        let (hi, lo) = (number(&b, 1000), number(&b, 50));
+        let out = select(&mut b, &Sum::wire(c), &hi, &lo, "limit");
+        let label = format!(
+            "c = {v}, limit = {}{}",
+            val(&b, &Sum::wire(out)),
+            if checked { "" } else { ", no bit row for c" }
+        );
+        verdict_line(&label, &b);
+    }
+}
+
+fn claims_cmd() {
+    use mum::claims::{between, cubic, factor};
+    let sizes = |b: &Builder| {
+        let r = &b.r1cs;
+        println!(
+            "  rows: {}   wires: {} (1 one, {} public, {} private)",
+            r.rows.len(),
+            r.wires(),
+            r.public,
+            r.wires() - 1 - r.public
+        );
+    };
+    println!(
+        "1. \"I know two numbers whose product is 91, neither of them 1\""
+    );
+    sizes(&factor(91, n(7), n(13)));
+    verdict_line("x = 7, y = 13", &factor(91, n(7), n(13)));
+    verdict_line("x = 1, y = 91", &factor(91, n(1), n(91)));
+    let clock = circuit::clock254();
+    let half = clock.mul(&n(91), &clock.inv(&n(2)).expect("2 is not 0"));
+    println!("  x = 2, y = 91 / 2 on the clock = {}", half.to_dec());
+    let b = factor(91, n(2), half.clone());
+    verdict_line("  without the 7-bit checks", &without(b, "bits"));
+    verdict_line("  with them", &factor(91, n(2), half));
+    println!("2. \"I know x with x^3 + x + 5 = 35\"");
+    sizes(&cubic(3));
+    verdict_line("x = 3", &cubic(3));
+    verdict_line("x = 4", &cubic(4));
+    println!("3. \"My secret number is between 18 and 120\"");
+    sizes(&between(18, 120, n(19)));
+    for x in [19, 18, 120, 17, 121] {
+        verdict_line(&format!("x = {x}"), &between(18, 120, n(x)));
+    }
+}
+
+/// "x < y" for public 8-bit x and y, asserted: the rows of less_than and
+/// one row saying its answer is 1.
+fn claim_less(x: u64, y: u64) -> Builder {
+    use mum::toolbox::{equal, less_than, number};
+    let mut b = Builder::new(circuit::clock254());
+    let (x, y) = (b.public("x", x), b.public("y", y));
+    let lt = less_than(&mut b, &Sum::wire(x), &Sum::wire(y), 8, "d");
+    let one = number(&b, 1);
+    equal(&mut b, &lt, &one, "x < y");
+    b
+}
+
+fn lie_cmd() {
+    println!("The claim \"200 < 100\", 8-bit numbers, both public");
+    println!("  d = 200 + 256 - 100 = 356 = 256 + 100: top bit 1, not less");
+    let b = claim_less(200, 100);
+    println!(
+        "  rows: {} (9 bits of d, 1 sum, 1 \"x < y\")",
+        b.r1cs.rows.len()
+    );
+    verdict_line("the true bits of 356", &b);
+    // The cheat: no top bit; bit 7 counts twice, 2 * 128 = 256.
+    let lie: Vec<u64> = vec![0, 0, 1, 0, 0, 1, 1, 2, 0];
+    let mut cheat = b.clone();
+    for (i, &v) in lie.iter().enumerate() {
+        cheat.values[3 + i] = n(v);
+    }
+    let text: Vec<String> = lie.iter().map(u64::to_string).collect();
+    println!("  A cheat's bits, lowest first: {}", text.join(" "));
+    println!(
+        "    4 + 32 + 64 + 2 * 128 = {}, and the top bit is 0",
+        4 + 32 + 64 + 256
+    );
+    verdict_line("the full circuit", &cheat);
+    let one_gone = without(cheat.clone(), "d[7] is 0 or 1");
+    verdict_line("without the row \"d[7] is 0 or 1\"", &one_gone);
+    let all_gone = without(cheat, "is 0 or 1");
+    verdict_line("without any bit row", &all_gone);
+}
+
+fn between_cmd() {
+    let b = mum::claims::between(18, 120, n(19));
+    let r = &b.r1cs;
+    println!("\"My secret number is between 18 and 120\", Peggy's x = 19");
+    println!("  wires: {}", r.wires());
+    let group = |prefix: &str| -> Vec<usize> {
+        (0..r.wires())
+            .filter(|&i| r.names[i].starts_with(prefix))
+            .collect()
+    };
+    for i in 0..4 {
+        let who = if i <= r.public { "public" } else { "private" };
+        let v = val(&b, &Sum::wire(i));
+        println!("    {:<13}{v:<4} {who}", r.names[i]);
+    }
+    for (prefix, note) in [
+        ("xbits[", "19 = 1 + 2 + 16"),
+        ("above[", "d = 17 + 128 - 19 = 126"),
+        ("below[", "d = 19 + 128 - 121 = 26"),
+    ] {
+        let w = group(prefix);
+        let bits: Vec<String> =
+            w.iter().map(|&i| val(&b, &Sum::wire(i))).collect();
+        let name = format!("{prefix}0..{}]", w.len() - 1);
+        println!("    {name:<13}{}  private", bits.join(" "));
+        println!("    {:<13}({note})", "");
+    }
+    println!("  rows: {}", r.rows.len());
+    for (i, row) in r.rows.iter().enumerate() {
+        let check = row_check(r, row, &b.values);
+        println!("    {:>2}  {:<34}{check}", i + 1, row.what);
+    }
+    let bytes = r.clock.n.bits().div_ceil(8);
+    let public = 1 + r.public;
+    println!(
+        "  the witness: {} * {bytes} = {} bytes",
+        r.wires(),
+        r.wires() * bytes
+    );
+    println!(
+        "    Victor knows {public} * {bytes} = {} (one, lo, hi); \
+         Peggy's alone: {} * {bytes} = {}",
+        public * bytes,
+        r.wires() - public,
+        (r.wires() - public) * bytes
+    );
+}
+
+/// Wire names that differ: (mum's name starts with, circom's instead).
+type Renames = Vec<(&'static str, &'static str)>;
+
+/// mum's circuit for one of circom.sh's files, with the names circom
+/// gives the same wires.
+fn referee_circuit(which: &str) -> Result<(Builder, Renames), String> {
+    use mum::claims;
+    use mum::toolbox::{bits, is_zero, less_than, select};
+    let mut b = Builder::new(circuit::clock254());
+    let renames = match which {
+        "bits8" => {
+            let x = b.private("in", 200);
+            bits(&mut b, &Sum::wire(x), 8, "out");
+            vec![]
+        }
+        "lessthan32" => {
+            let x = Sum::wire(b.private("in[0]", 20080314));
+            let y = Sum::wire(b.private("in[1]", 20081211));
+            less_than(&mut b, &x, &y, 32, "n2b");
+            vec![("n2b[", "n2b.out[")]
+        }
+        "iszero" => {
+            let x = b.private("in", 5);
+            is_zero(&mut b, &Sum::wire(x), "z");
+            vec![("z.", "")]
+        }
+        "select" => {
+            let c0 = Sum::wire(b.private("c[0]", 50));
+            let c1 = Sum::wire(b.private("c[1]", 1000));
+            let s = Sum::wire(b.private("s", 1));
+            select(&mut b, &s, &c1, &c0, "out");
+            vec![]
+        }
+        "factor" => {
+            b = claims::factor(91, n(7), n(13));
+            vec![("xbits[", "xbits.out["), ("ybits[", "ybits.out[")]
+        }
+        "cubic" => {
+            b = claims::cubic(3);
+            vec![]
+        }
+        "between" => {
+            b = claims::between(18, 120, n(19));
+            vec![
+                ("xbits[", "xbits.out["),
+                ("above[", "above.n2b.out["),
+                ("below[", "below.n2b.out["),
+            ]
+        }
+        _ => return Err(format!("{which}: no such circuit")),
+    };
+    Ok((b, renames))
+}
+
+/// A row is linear when one of its two multiplied sums is a plain
+/// number (only the wire one, or nothing): circom counts those apart.
+fn linear(row: &Row) -> bool {
+    let plain = |s: &Sum| s.0.iter().all(|(w, _)| *w == 0);
+    plain(&row.a) || plain(&row.b)
+}
+
+fn referee_cmd(which: &str, path: &str) -> Result<(), String> {
+    let (b, renames) = referee_circuit(which)?;
+    let mine = &b.r1cs;
+    let base = path.rsplit('/').next().unwrap_or(path);
+    let theirs = circom::read_r1cs(&read(&format!("{path}.r1cs"))?, base)?;
+    let (prime, witness) =
+        circom::read_wtns(&read(&format!("{path}.wtns"))?, base)?;
+    let sym = read(&format!("{path}.sym"))?;
+    let names = circom::read_sym(&String::from_utf8_lossy(&sym))?;
+    let rows = &theirs.r1cs.rows;
+    let lin = rows.iter().filter(|r| linear(r)).count();
+    let my_lin = mine.rows.iter().filter(|r| linear(r)).count();
+    let same = theirs.prime == mine.clock.n && prime == mine.clock.n;
+    println!("circom's {base}.r1cs and mum's circuit");
+    println!("  prime: {}", if same { "the same" } else { "DIFFERENT" });
+    println!(
+        "  rows:  circom {:>2} ({:>2} non-linear + {lin} linear)",
+        rows.len(),
+        rows.len() - lin,
+    );
+    println!(
+        "         mum    {:>2} ({:>2} non-linear + {my_lin} linear)",
+        mine.rows.len(),
+        mine.rows.len() - my_lin,
+    );
+    println!(
+        "  wires: circom {:>2}   mum {:>2}",
+        theirs.wires,
+        mine.wires()
+    );
+    if mine.public > 0 {
+        println!(
+            "  public inputs: circom {}   mum {}",
+            theirs.public_inputs + theirs.public_outputs,
+            mine.public
+        );
+    }
+    let theirs_ok = theirs.r1cs.failing(&witness).is_empty();
+    println!(
+        "  circom's rows on circom's witness, checked by mum: {}",
+        if theirs_ok { "all hold" } else { "SOME FAIL" }
+    );
+    // mum's wires in circom's witness, found by name
+    let mut by_name = vec![n(1)];
+    for name in &mine.names[1..] {
+        let mut theirs_name = name.clone();
+        for (from, to) in &renames {
+            if let Some(rest) = name.strip_prefix(from) {
+                theirs_name = format!("{to}{rest}");
+            }
+        }
+        let w = names
+            .get(&theirs_name)
+            .ok_or(format!("circom has no wire {theirs_name}"))?;
+        by_name.push(witness.get(*w).ok_or("witness too short")?.clone());
+    }
+    let equal = (0..mine.wires())
+        .filter(|&i| by_name[i] == b.values[i])
+        .count();
+    println!(
+        "  mum's {} wires found in circom's witness by name: {equal} equal",
+        mine.wires()
+    );
+    let mine_ok = mine.failing(&by_name).is_empty();
+    println!(
+        "  mum's rows on circom's values: {}",
+        if mine_ok { "all hold" } else { "SOME FAIL" }
+    );
+    if !same || !theirs_ok || !mine_ok || equal != mine.wires() {
         return Err("circom and mum disagree".into());
     }
     Ok(())

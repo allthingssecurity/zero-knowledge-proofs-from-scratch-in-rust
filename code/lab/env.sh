@@ -7,7 +7,9 @@
 
 # The book's root, whichever folder a script is called from (code/lab/,
 # code/tools/ or code/chNN-slug/: all two levels below the root).
-BOOK=${BOOK:-$(cd "$(dirname "$0")/../.." && pwd)}
+# bash sets BASH_SOURCE when sourced; zsh sets $0 to the sourced file.
+_env_here=${BASH_SOURCE:-$0}
+BOOK=${BOOK:-$(cd "$(dirname "$_env_here")/../.." && pwd)}
 CODE=${CODE:-$BOOK/code}
 RESULTS=${RESULTS:-$BOOK/results}
 CACHE=${CACHE:-$BOOK/code/lab/cache}     # downloaded files: test vectors, .ptau (not in git)

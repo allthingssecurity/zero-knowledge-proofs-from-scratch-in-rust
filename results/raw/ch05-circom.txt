@@ -1,0 +1,93 @@
+# sh ch05-your-circuits/circom.sh (circom compiler 2.2.3, node v22.16.0, circomlib 2.0.5)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+== bits8.circom
+non-linear constraints: 8
+linear constraints: 1
+wires: 10
+circom's bits8.r1cs and mum's circuit
+  prime: the same
+  rows:  circom  9 ( 8 non-linear + 1 linear)
+         mum     9 ( 8 non-linear + 1 linear)
+  wires: circom 10   mum 10
+  circom's rows on circom's witness, checked by mum: all hold
+  mum's 10 wires found in circom's witness by name: 10 equal
+  mum's rows on circom's values: all hold
+== lessthan32.circom
+non-linear constraints: 33
+linear constraints: 3
+wires: 38
+circom's lessthan32.r1cs and mum's circuit
+  prime: the same
+  rows:  circom 36 (33 non-linear + 3 linear)
+         mum    34 (33 non-linear + 1 linear)
+  wires: circom 38   mum 36
+  circom's rows on circom's witness, checked by mum: all hold
+  mum's 36 wires found in circom's witness by name: 36 equal
+  mum's rows on circom's values: all hold
+== iszero.circom
+non-linear constraints: 2
+linear constraints: 0
+wires: 4
+circom's iszero.r1cs and mum's circuit
+  prime: the same
+  rows:  circom  2 ( 2 non-linear + 0 linear)
+         mum     2 ( 2 non-linear + 0 linear)
+  wires: circom  4   mum  4
+  circom's rows on circom's witness, checked by mum: all hold
+  mum's 4 wires found in circom's witness by name: 4 equal
+  mum's rows on circom's values: all hold
+== select.circom
+non-linear constraints: 1
+linear constraints: 0
+wires: 5
+circom's select.r1cs and mum's circuit
+  prime: the same
+  rows:  circom  1 ( 1 non-linear + 0 linear)
+         mum     1 ( 1 non-linear + 0 linear)
+  wires: circom  5   mum  5
+  circom's rows on circom's witness, checked by mum: all hold
+  mum's 5 wires found in circom's witness by name: 5 equal
+  mum's rows on circom's values: all hold
+== factor.circom
+non-linear constraints: 17
+linear constraints: 4
+wires: 22
+circom's factor.r1cs and mum's circuit
+  prime: the same
+  rows:  circom 21 (17 non-linear + 4 linear)
+         mum    19 (17 non-linear + 2 linear)
+  wires: circom 22   mum 20
+  public inputs: circom 1   mum 1
+  circom's rows on circom's witness, checked by mum: all hold
+  mum's 20 wires found in circom's witness by name: 20 equal
+  mum's rows on circom's values: all hold
+== cubic.circom
+non-linear constraints: 2
+linear constraints: 1
+wires: 5
+circom's cubic.r1cs and mum's circuit
+  prime: the same
+  rows:  circom  3 ( 2 non-linear + 1 linear)
+         mum     3 ( 2 non-linear + 1 linear)
+  wires: circom  5   mum  5
+  public inputs: circom 1   mum 1
+  circom's rows on circom's witness, checked by mum: all hold
+  mum's 5 wires found in circom's witness by name: 5 equal
+  mum's rows on circom's values: all hold
+== between.circom
+non-linear constraints: 23
+linear constraints: 9
+wires: 31
+circom's between.r1cs and mum's circuit
+  prime: the same
+  rows:  circom 32 (23 non-linear + 9 linear)
+         mum    28 (23 non-linear + 5 linear)
+  wires: circom 31   mum 27
+  public inputs: circom 2   mum 2
+  circom's rows on circom's witness, checked by mum: all hold
+  mum's 27 wires found in circom's witness by name: 27 equal
+  mum's rows on circom's values: all hold
+lessthan32 with --O2: non-linear constraints: 33 linear constraints: 0 
+factor with --O2: non-linear constraints: 17 linear constraints: 0 
+select with --O2: non-linear constraints: 1 linear constraints: 0 
+between with --O2: non-linear constraints: 21 linear constraints: 0 
