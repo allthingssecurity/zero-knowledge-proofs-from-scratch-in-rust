@@ -24,6 +24,12 @@
 //!   mum pairing check|all|anatomy|wall
 //!   mum pairing table 11|23|59|67 (every e([a]P, [b]P), for byhand.py)
 
+use mum::bn254;
+use mum::bn254::fp::Fp;
+use mum::bn254::fp2::Fp2;
+use mum::bn254::fp6::Fp6;
+use mum::bn254::fp12::Fp12;
+use mum::bn254::g2::G2;
 use mum::cards::{self, Layout};
 use mum::cave;
 use mum::circom;
@@ -96,8 +102,10 @@ fn main() {
         Some("qap") => qap_cmd(&args[1..]),
         Some("curve") => curve_cmd(&args[1..]),
         Some("pairing") => pairing_cmd(&args[1..]),
+        Some("bn254") => bn254_pairing_cmd(&args[1..]),
         _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
-                  schnorr|forge|login|proof|circuit|poly|qap|curve|pairing \
+                  schnorr|forge|login|proof|circuit|poly|qap|curve|pairing|\
+                  bn254 \
                   [--rounds N] \
                   [--trials N] \
                   [--fake N] [--repeat N] [--seed S] [--save FILE]"
@@ -3997,4 +4005,646 @@ fn pairing_wall_cmd() {
     println!(
         "  and its hand lives on numbers of 12 parts, each below a 254-bit p"
     );
+}
+
+// ---- Chapter 9: the real pairing ------------------------------------
+
+fn bn254_pairing_cmd(args: &[String]) -> Result<(), String> {
+    match (args.first().map(String::as_str), args.get(1)) {
+        (Some("floors"), None) => real_floors_cmd(),
+        (Some("pairing"), None) => real_pairing_cmd(),
+        (Some("vectors"), Some(dir)) => return real_vectors_cmd(dir),
+        (Some("anatomy"), None) => real_anatomy_cmd(),
+        (Some("dark"), None) => real_dark_cmd(),
+        _ => {
+            return Err("usage: mum bn254 floors|pairing|anatomy|dark, \
+                        mum bn254 vectors DIR"
+                .to_string());
+        }
+    }
+    Ok(())
+}
+
+/// A seeded random hour below `n`.
+fn seeded_below(s: &mut Seeded, n: &Big) -> Big {
+    let raw = Big::from_limbs((0..4).map(|_| s.next_u64()).collect());
+    raw.rem(n).expect("n is not 0")
+}
+
+fn rand_fp2(s: &mut Seeded) -> Fp2 {
+    let p = bn254::fp::p();
+    Fp2::new(Fp(seeded_below(s, p)), Fp(seeded_below(s, p)))
+}
+
+fn rand_fp6(s: &mut Seeded) -> Fp6 {
+    Fp6::new(rand_fp2(s), rand_fp2(s), rand_fp2(s))
+}
+
+fn rand_fp12(s: &mut Seeded) -> Fp12 {
+    Fp12::new(rand_fp6(s), rand_fp6(s))
+}
+
+/// Median, min and max of `runs` timings of `f`, in microseconds.
+fn time_runs(runs: usize, mut f: impl FnMut()) -> (f64, f64, f64) {
+    let v: Vec<f64> = (0..runs)
+        .map(|_| {
+            let t = Instant::now();
+            f();
+            t.elapsed().as_secs_f64() * 1e6
+        })
+        .collect();
+    let min = v.iter().copied().fold(f64::INFINITY, f64::min);
+    let max = v.iter().copied().fold(0.0, f64::max);
+    (median(&v), min, max)
+}
+
+fn show_us(label: &str, runs: usize, (m, lo, hi): (f64, f64, f64)) {
+    if m >= 10_000.0 {
+        println!(
+            "  {label}{:.1} ms (min {:.1}, max {:.1}, {runs} runs)",
+            m / 1e3,
+            lo / 1e3,
+            hi / 1e3
+        );
+    } else {
+        println!("  {label}{m:.1} us (min {lo:.1}, max {hi:.1}, {runs} runs)");
+    }
+}
+
+/// A point of the twisted curve that is not in G2: the first x = 1, 2, 3,
+/// ... for which x^3 + 3 / (9 + i) has a square root.
+fn twisted_not_in_g2() -> G2 {
+    for x in 1u64.. {
+        let x = Fp2::from_u64(x, 0);
+        let rhs = x.square().mul(&x).add(bn254::g2::b2());
+        if let Some(y) = rhs.sqrt() {
+            let q = G2::At(x, y);
+            if !q.in_g2() {
+                return q;
+            }
+        }
+    }
+    unreachable!("the loop returns")
+}
+
+fn real_floors_cmd() {
+    let p = bn254::fp::p();
+    let (_, p_mod_4) = p.divrem(&Big::from_u64(4)).expect("4 is not 0");
+    println!(
+        "The ground floor: the clock of p hours (chapter 7's p, 254 bits)"
+    );
+    println!(
+        "  p leaves {} when divided by 4, so no hour times itself is -1",
+        p_mod_4.to_dec()
+    );
+    let mut s = Seeded::new(SEED);
+    println!("Floor 1: two-part numbers a + b·i, with i·i = -1");
+    let i = Fp2::from_u64(0, 1);
+    let ii = i.mul(&i);
+    println!(
+        "  i * i = {} + {}·i: p - 1, which is -1",
+        bn254::fp2::cut(&ii.a),
+        ii.b.to_dec()
+    );
+    let a = rand_fp2(&mut s);
+    let a_inv = a.inv().expect("not 0");
+    println!("  a random one: a = {} (seed {SEED})", a.short());
+    println!("  one over a     = {}", a_inv.short());
+    println!("  a * one over a = {}", a.mul(&a_inv).show());
+    let ok = (0..1000)
+        .filter(|_| {
+            let a = rand_fp2(&mut s);
+            a.mul(&a.inv().expect("not 0")) == Fp2::one()
+        })
+        .count();
+    println!("  a * (one over a) = 1 for {ok} of 1000 random a");
+    let g = bn254::g2::generator();
+    let r = bn254::g2::r();
+    println!("G2: points whose numbers are two-part numbers");
+    println!(
+        "  the curve: y^2 = x^3 + 3 / (9 + i), and 3 / (9 + i) = {}",
+        bn254::g2::b2().short()
+    );
+    if let G2::At(x, y) = &g {
+        println!("  G2's starting point: x = {}", x.short());
+        println!("                       y = {}", y.short());
+    }
+    println!("  on the curve: {}", g.on_curve());
+    let two = g.add(&g);
+    println!(
+        "  [2]G2 + G2 = [3]G2: {}",
+        two.add(&g) == g.mul(&Big::from_u64(3))
+    );
+    println!("  [r]G2 = O: {}", g.mul(r) == G2::Infinity);
+    let rm1 = r.sub(&Big::from_u64(1)).expect("r > 1");
+    println!(
+        "  [r - 1]G2 = G2's mirror image: {}",
+        g.mul(&rm1) == g.neg()
+    );
+    let stray = twisted_not_in_g2();
+    if let G2::At(x, _) = &stray {
+        println!(
+            "  a point of the same curve with x = {}: [r] of it is O: {}",
+            x.a.to_dec(),
+            stray.mul(r) == G2::Infinity
+        );
+    }
+    println!(
+        "Floor 2: three two-part numbers, c0 + c1·v + c2·v^2, with v·v·v = 9 + i"
+    );
+    let (z, o) = (Fp2::zero, Fp2::one);
+    let v = Fp6::new(z(), o(), z());
+    let v3 = v.mul(&v).mul(&v);
+    println!(
+        "  v * v * v = {} + ({})·v + ({})·v^2",
+        v3.c0.show(),
+        v3.c1.show(),
+        v3.c2.show()
+    );
+    let xi = Fp2::xi();
+    let p2 = p.mul(p).sub(&Big::from_u64(1)).expect("p^2 > 1");
+    let (half, _) = p2.divrem(&Big::from_u64(2)).expect("2 is not 0");
+    let (third, _) = p2.divrem(&Big::from_u64(3)).expect("3 is not 0");
+    println!(
+        "  9 + i is not a square of a two-part number: {}; not a cube: {}",
+        xi.pow(&half) != Fp2::one(),
+        xi.pow(&third) != Fp2::one()
+    );
+    let ok6 = (0..100)
+        .filter(|_| {
+            let a = rand_fp6(&mut s);
+            a.mul(&a.inv().expect("not 0")) == Fp6::one()
+        })
+        .count();
+    println!("  a * (one over a) = 1 for {ok6} of 100 random a");
+    println!("Floor 3: two floor-2 numbers, c0 + c1·w, with w·w = v");
+    let w = Fp12::new(Fp6::zero(), Fp6::one());
+    println!(
+        "  w * w = v: {}",
+        w.mul(&w) == Fp12::new(v.clone(), Fp6::zero())
+    );
+    let ok12 = (0..100)
+        .filter(|_| {
+            let a = rand_fp12(&mut s);
+            a.mul(&a.inv().expect("not 0")) == Fp12::one()
+        })
+        .count();
+    println!("  a * (one over a) = 1 for {ok12} of 100 random a");
+    let (b, c) = (rand_fp12(&mut s), rand_fp12(&mut s));
+    println!(
+        "  (b * c) * b = b * (c * b) on random b, c: {}",
+        b.mul(&c).mul(&b) == b.mul(&c.mul(&b))
+    );
+    println!(
+        "  12 parts, each an hour below p: {} bytes",
+        b.to_bytes().len()
+    );
+    println!("Time for one multiplication (release build):");
+    let (a2, b2) = (rand_fp2(&mut s), rand_fp2(&mut s));
+    let (a6, b6) = (rand_fp6(&mut s), rand_fp6(&mut s));
+    let (x, y) = (Fp(seeded_below(&mut s, p)), Fp(seeded_below(&mut s, p)));
+    show_us(
+        "floor 0 (the clock): ",
+        101,
+        time_runs(101, || drop(x.mul(&y))),
+    );
+    show_us(
+        "floor 1:             ",
+        101,
+        time_runs(101, || drop(a2.mul(&b2))),
+    );
+    show_us(
+        "floor 2:             ",
+        101,
+        time_runs(101, || drop(a6.mul(&b6))),
+    );
+    show_us(
+        "floor 3:             ",
+        101,
+        time_runs(101, || drop(b.mul(&c))),
+    );
+}
+
+/// The first part of a 12-part number, cut: "c0.c0 = 81459240... + ...".
+fn first_part(e: &Fp12) -> String {
+    e.c0.c0.short()
+}
+
+fn real_pairing_cmd() {
+    use bn254::pairing::{U, final_power, loop_number, miller_loop};
+    let c = Curve::bn254();
+    let q = bn254::g2::generator();
+    let n = loop_number();
+    let ones = (0..n.bits()).filter(|&i| n.bit(i)).count();
+    println!("BN254's pairing e(P, Q): P from G1 (chapter 7), Q from G2");
+    println!("The Miller loop's number: 6u + 2, with u = {U}");
+    println!(
+        "  6u + 2 = {} ({} bits, {ones} of them 1)",
+        n.to_dec(),
+        n.bits()
+    );
+    println!("  T starts at Q and walks; f starts at 1 and collects lines");
+    let (mut k, mut lines) = (Big::from_u64(1), 0);
+    let shown = 6;
+    for (step, i) in (0..n.bits() - 1).rev().enumerate() {
+        k = k.add(&k);
+        lines += 1;
+        let mut what = format!("square f, tangent at T, T = [{}]Q", k.to_dec());
+        if n.bit(i) {
+            k = k.add(&Big::from_u64(1));
+            lines += 1;
+            what = format!("{what}, line to Q, T = [{}]Q", k.to_dec());
+        }
+        if step < shown {
+            println!("  bit {i:>2} = {}: {what}", n.bit(i) as u8);
+        } else if step == shown {
+            println!("  ...");
+        }
+    }
+    println!(
+        "  after all {} bits: T = [6u + 2]Q, {lines} lines",
+        n.bits() - 1
+    );
+    println!(
+        "  two more lines, through Q raised to the powers p and p^2: {} lines",
+        lines + 2
+    );
+    let g1 = c.g.clone();
+    let f = miller_loop(&g1, &q);
+    println!(
+        "  f has 12 parts, each an hour below p; part 1: {}",
+        first_part(&f)
+    );
+    let p = bn254::fp::p();
+    let p12 = (0..12).fold(Big::from_u64(1), |acc, _| acc.mul(p));
+    let full = p12.sub(&Big::from_u64(1)).expect("p^12 > 1");
+    let (full, _) = full.divrem(bn254::g2::r()).expect("r is not 0");
+    let hard = bn254::pairing::hard_power();
+    println!(
+        "The final power: (p^12 - 1) / r, a number of {} bits",
+        full.bits()
+    );
+    println!("  = (p^6 - 1) * (p^2 + 1) * (p^4 - p^2 + 1) / r");
+    println!(
+        "  easy part: (p^6 - 1) * (p^2 + 1): one 'one over' and cheap powers of p"
+    );
+    println!(
+        "  hard part: (p^4 - p^2 + 1) / r, {} bits: square-and-multiply",
+        hard.bits()
+    );
+    let e = final_power(&f);
+    println!("e(G1, G2) = {} (part 1 of 12)", first_part(&e));
+    println!("  12 parts, the full value: results/raw/ch09-pairing.txt");
+    for (k, h) in e.parts().iter().enumerate() {
+        println!("    part {:>2}: {}", k + 1, h.to_dec());
+    }
+    use bn254::pairing::{ARKWORKS, PY_ECC, from_flat, to_arkworks};
+    let py = from_flat(&PY_ECC.map(Fp::dec));
+    let ark = Fp12::from_parts(&ARKWORKS.map(Fp::dec));
+    println!(
+        "  equal to py_ecc's published value (research/facts.md): {}",
+        e == py
+    );
+    println!(
+        "  to the power 12u^3 + 6u^2 + 2u, equal to arkworks's value: {}",
+        to_arkworks(&e) == ark
+    );
+    println!("  e(G1, G2) is not 1: {}", !e.is_one());
+    println!("  e(G1, G2)^r = 1: {}", e.pow(bn254::g2::r()).is_one());
+    let mut s = Seeded::new(SEED);
+    let (a, b) = (seeded_below(&mut s, &c.r), seeded_below(&mut s, &c.r));
+    let ab = Clock::new(c.r.clone()).mul(&a, &b);
+    println!("Bilinear, on random a and b (seed {SEED}):");
+    println!("  a = {}..., b = {}...", &a.to_dec()[..8], &b.to_dec()[..8]);
+    let left = bn254::pairing::pairing(&c.mul_fast(&a, &g1), &q.mul(&b));
+    let power = e.pow(&ab);
+    let moved = bn254::pairing::pairing(&c.mul_fast(&ab, &g1), &q);
+    println!("  e([a]G1, [b]G2)  = {}", first_part(&left));
+    println!(
+        "  e(G1, G2)^(a * b) = {}   equal: {}",
+        first_part(&power),
+        left == power
+    );
+    println!(
+        "  e([a * b]G1, G2) = {}   equal: {}",
+        first_part(&moved),
+        left == moved
+    );
+    println!("Time on this machine (release build), e(G1, G2):");
+    let ml = time_runs(11, || drop(miller_loop(&g1, &q)));
+    let fp = time_runs(11, || drop(final_power(&f)));
+    let pr = time_runs(11, || drop(bn254::pairing::pairing(&g1, &q)));
+    show_us("the Miller loop:  ", 11, ml);
+    show_us("the final power:  ", 11, fp);
+    show_us("one pairing:      ", 11, pr);
+    // The check of section 9.7's last block: e([a]G1, [b]G2) times
+    // e(-[a * b]G1, G2), one shared final power. (A pair and its mirror,
+    // P and -P with the same Q, would flatter the time: their Miller
+    // values cancel early, and mum's numbers are faster on zeros.)
+    let pairs = [
+        (c.mul_fast(&a, &g1), q.mul(&b)),
+        (c.neg(&c.mul_fast(&ab, &g1)), q.clone()),
+    ];
+    assert!(bn254::pairing::pairing_check(&pairs));
+    let ck = time_runs(11, || {
+        std::hint::black_box(bn254::pairing::pairing_check(&pairs));
+    });
+    println!("  a check of 2 pairs, e([a]G1, [b]G2) * e(-[a * b]G1, G2) = 1:");
+    show_us("    one shared final power: ", 11, ck);
+}
+
+fn real_vectors_cmd(dir: &str) -> Result<(), String> {
+    use bn254::eip197::{ecpairing, read_pairs};
+    use mum::eip196::read_vectors;
+    let path = format!("{dir}/bn256Pairing.json");
+    let text = std::fs::read_to_string(&path).map_err(|e| {
+        format!("{path}: {e} (run `sh lab/setup.sh vectors` once)")
+    })?;
+    let cases = read_vectors(&text).map_err(|e| format!("{path}: {e}"))?;
+    println!(
+        "The published pairing test values (the EIP-197 set, go-ethereum's"
+    );
+    println!("bn256Pairing.json): is e(P1, Q1) * e(P2, Q2) * ... equal to 1?");
+    println!("  case                pairs  expected  mum  time");
+    let (mut same, mut g1s, mut g2s) = (0, 0, 0);
+    for v in &cases {
+        let t = Instant::now();
+        let got = ecpairing(&v.input);
+        let ms = t.elapsed().as_secs_f64() * 1e3;
+        let want = v.expected.last().copied().unwrap_or(9);
+        let mine = match &got {
+            Ok(b) => b[31].to_string(),
+            Err(e) => format!("error: {e}"),
+        };
+        let ok = matches!(&got, Ok(b) if b[..] == v.expected[..]);
+        same += ok as usize;
+        let pairs = read_pairs(&v.input).unwrap_or_default();
+        for (p1, q) in &pairs {
+            g1s += Curve::bn254().on_curve(p1) as usize;
+            g2s += q.in_g2() as usize;
+        }
+        println!(
+            "  {:<18} {:>5}  {:>8}  {:>3}  {ms:.0} ms{}",
+            v.name,
+            v.input.len() / 192,
+            want,
+            mine,
+            if ok { "" } else { "  DIFFERENT" }
+        );
+    }
+    let n_pairs: usize = cases.iter().map(|v| v.input.len() / 192).sum();
+    println!("  equal: {same} of {}", cases.len());
+    println!(
+        "  their {n_pairs} G1 points on the curve: {g1s}; their {n_pairs} G2 \
+         points in G2: {g2s}"
+    );
+    let jeff1 = cases
+        .iter()
+        .find(|v| v.name == "jeff1")
+        .ok_or("no case jeff1")?;
+    println!("Changed on purpose (made here from jeff1, whose answer is 1):");
+    let show = |what: &str, input: &[u8]| match ecpairing(input) {
+        Ok(b) => println!("  {what:<40} answer {}", b[31]),
+        Err(e) => println!("  {what:<40} refused: {e}"),
+    };
+    show("nothing changed", &jeff1.input);
+    let mut b = jeff1.input.clone();
+    b[64 + 31] ^= 1;
+    show("one bit of the first G2 point's x", &b);
+    let mut b = jeff1.input.clone();
+    b[63] ^= 1;
+    show("one bit of the first G1 point's y", &b);
+    let mut b = jeff1.input.clone();
+    let (x, y) = (b[64..96].to_vec(), b[96..128].to_vec());
+    b[64..96].copy_from_slice(&y);
+    b[96..128].copy_from_slice(&x);
+    show("first G2 point's x: parts swapped", &b);
+    let mut b = jeff1.input.clone();
+    let c = Curve::bn254();
+    let g1: &[u8; 64] = b[..64].try_into().expect("64 bytes");
+    let flipped = c.encode(&c.neg(&c.decode(g1)?));
+    b[..64].copy_from_slice(&flipped);
+    show("first G1 point replaced by its mirror", &b);
+    let mut b = jeff1.input.clone();
+    b[64..192].copy_from_slice(&twisted_not_in_g2().encode());
+    show("first G2 point: on the curve, not in G2", &b);
+    Ok(())
+}
+
+/// An hour of the r-hour clock, written "-24" when it is a small number
+/// below 0 (r - 24), else cut to 8 digits.
+fn signed8(v: &Big, r: &Big) -> String {
+    let back = r.sub(v).expect("v is below r");
+    if back.bits() < 40 {
+        format!("-{}", back.to_dec())
+    } else {
+        dec8(v)
+    }
+}
+
+/// A G1 point with its numbers cut to 8 digits.
+fn g1_short(p: &Point) -> String {
+    match p {
+        Point::Infinity => "O".into(),
+        Point::At(x, y) => format!("({}, {})", dec8(x), dec8(y)),
+    }
+}
+
+/// A G2 point, its x only, cut: "x = 10857046... + 11559732...·i".
+fn g2_short(q: &G2) -> String {
+    match q {
+        G2::Infinity => "O".into(),
+        G2::At(x, _) => format!("x = {}", x.short()),
+    }
+}
+
+fn real_anatomy_cmd() {
+    let c = Curve::bn254();
+    let q = bn254::g2::generator();
+    println!("A G2 point: G2's starting point as EIP-197's 128 bytes");
+    let names = ["x, i part", "x, plain part", "y, i part", "y, plain part"];
+    let bytes = q.encode();
+    for (k, name) in names.iter().enumerate() {
+        println!(
+            "  {name:<14} bytes {:>3}-{:<3}  {}",
+            32 * k,
+            32 * k + 31,
+            hex(&bytes[32 * k..32 * (k + 1)])
+        );
+    }
+    let e = bn254::pairing::pairing(&c.g, &q);
+    let parts = [
+        "c0.c0", "c0.c0", "c0.c1", "c0.c1", "c0.c2", "c0.c2", "c1.c0", "c1.c0",
+        "c1.c1", "c1.c1", "c1.c2", "c1.c2",
+    ];
+    let at = [
+        "1", "1", "v", "v", "v^2", "v^2", "w", "w", "vw", "vw", "v^2w", "v^2w",
+    ];
+    let eb = e.to_bytes();
+    println!(
+        "A pairing value: e(G1, G2), 12 hours of 32 bytes, {} bytes",
+        eb.len()
+    );
+    for k in 0..12 {
+        println!(
+            "  {:>2} {} {:<5} {:<5} bytes {:>3}-{:<3}  {}...",
+            k + 1,
+            parts[k],
+            if k % 2 == 0 { "plain" } else { "i" },
+            at[k],
+            32 * k,
+            32 * k + 31,
+            &hex(&eb[32 * k..32 * (k + 1)])[..16]
+        );
+    }
+    println!("Sizes: a G1 point 64 bytes, a G2 point 128, a pairing value 384");
+    let r = bn254::g2::r();
+    println!("Change one hour, and the r-th power is no longer 1:");
+    let check = |what: &str, v: &Fp12| {
+        let ok = v.pow(r).is_one();
+        println!(
+            "  {what:<26} to the power r: {}",
+            if ok {
+                "1, a value the pairing can give"
+            } else {
+                "not 1: no pairing gives it"
+            }
+        );
+    };
+    check("nothing changed", &e);
+    let mut h = e.parts();
+    h[0] = h[0].add(&Fp::one());
+    check("hour 1 plus 1", &Fp12::from_parts(&h));
+    let mut h = e.parts();
+    h.swap(0, 1);
+    check("hours 1 and 2 swapped", &Fp12::from_parts(&h));
+    check("e(G1, G2) squared", &e.square());
+}
+
+fn real_dark_cmd() {
+    let c = Curve::bn254();
+    let (g1, g2) = (c.g.clone(), bn254::g2::generator());
+    let steps = Clock::new(c.r.clone());
+    let pairing = bn254::pairing::pairing;
+    let mut s = Seeded::new(SEED);
+    println!("Multiplying in the dark on BN254");
+    let (a, b) = (seeded_below(&mut s, &c.r), seeded_below(&mut s, &c.r));
+    let ab = steps.mul(&a, &b);
+    println!("Peggy claims a * b = c; she keeps a, b and c (seed {SEED}):");
+    println!("  a = {}, b = {}, c = {}", dec8(&a), dec8(&b), dec8(&ab));
+    let t = Instant::now();
+    let (pa, pb, pc) = (c.mul_fast(&a, &g1), g2.mul(&b), c.mul_fast(&ab, &g1));
+    let hide_ms = t.elapsed().as_secs_f64() * 1e3;
+    println!("  she sends [a]G1 = {}", g1_short(&pa));
+    println!("            [b]G2 with {}", g2_short(&pb));
+    println!("            [c]G1 = {}", g1_short(&pc));
+    let t = Instant::now();
+    let (l, rr) = (pairing(&pa, &pb), pairing(&pc, &g2));
+    let check_ms = t.elapsed().as_secs_f64() * 1e3;
+    println!("  Victor: e([a]G1, [b]G2) = {} ...", first_part(&l));
+    println!(
+        "          e([c]G1, G2)    = {} ...   {}",
+        first_part(&rr),
+        if l == rr {
+            "equal: accepted"
+        } else {
+            "different: caught"
+        }
+    );
+    let neg = c.neg(&pc);
+    let one = bn254::pairing::pairing_check(&[
+        (pa.clone(), pb.clone()),
+        (neg, g2.clone()),
+    ]);
+    println!("  as one check: e([a]G1, [b]G2) * e(-[c]G1, G2) = 1: {one}");
+    let c1 = steps.add(&ab, &Big::from_u64(1));
+    let pc1 = c.mul_fast(&c1, &g1);
+    let r1 = pairing(&pc1, &g2);
+    println!("A cheat claims c + 1 = {}:", dec8(&c1));
+    println!(
+        "  e([c + 1]G1, G2) = {} ...   {}",
+        first_part(&r1),
+        if l == r1 {
+            "equal: accepted"
+        } else {
+            "different: caught"
+        }
+    );
+    println!(
+        "  time: hiding the three numbers {hide_ms:.0} ms; Victor's two \
+         pairings {check_ms:.0} ms"
+    );
+    // Chapter 6's cubic, x^3 + x + 5 = 35, now on the r-hour clock.
+    let sh = seeded_below(&mut s, &c.r);
+    println!("Chapter 6's check at a hidden hour, full size: x^3 + x + 5 = 35");
+    println!("  on the r-hour clock, rows at the hours 1, 2, 3");
+    println!("  Victor's secret hour s = {} (seed {SEED})", dec8(&sh));
+    let pw = [Big::from_u64(1), sh.clone(), steps.mul(&sh, &sh)];
+    let on_g1: Vec<Point> = pw.iter().map(|k| c.mul_fast(k, &g1)).collect();
+    let on_g2: Vec<G2> = pw.iter().map(|k| g2.mul(k)).collect();
+    println!("  he publishes [1]G1, [s]G1, [s^2]G1 and [1]G2, [s]G2, [s^2]G2:");
+    println!("    [s]G1 = {}", g1_short(&on_g1[1]));
+    println!("    [s]G2 with {}", g2_short(&on_g2[1]));
+    let z = steps.mul(
+        &steps.mul(
+            &steps.sub(&sh, &Big::from_u64(1)),
+            &steps.sub(&sh, &Big::from_u64(2)),
+        ),
+        &steps.sub(&sh, &Big::from_u64(3)),
+    );
+    for (who, x) in [("Peggy, x = 3", 3), ("The cheat, x = 4", 4)] {
+        let bld = circuit::cubic(circuit::clock254(), x, 35);
+        let qap = Qap::new(&bld.r1cs);
+        let cv = qap.curves(&bld.r1cs, &bld.values);
+        println!("  {who}: her curves on the r-hour clock (chapter 6)");
+        let t = Instant::now();
+        let hid1 = |p: &Poly| -> Point {
+            p.0.iter()
+                .zip(&on_g1)
+                .fold(Point::Infinity, |acc, (k, pt)| {
+                    c.add(&acc, &c.mul_fast(k, pt))
+                })
+        };
+        let hid2 = |p: &Poly| -> G2 {
+            p.0.iter()
+                .zip(&on_g2)
+                .fold(G2::Infinity, |acc, (k, pt)| acc.add(&pt.mul(k)))
+        };
+        for (name, p) in
+            [("A", &cv.a), ("B", &cv.b), ("C", &cv.c), ("H", &cv.h)]
+        {
+            let co: Vec<String> =
+                p.0.iter().rev().map(|v| signed8(v, &c.r)).collect();
+            println!(
+                "    {name}: coefficients, top power first: {}",
+                co.join(", ")
+            );
+        }
+        let (ha, hb, hc, hh) =
+            (hid1(&cv.a), hid2(&cv.b), hid1(&cv.c), hid1(&cv.h));
+        let peggy_ms = t.elapsed().as_secs_f64() * 1e3;
+        println!("    she sends [A(s)]G1 = {}", g1_short(&ha));
+        println!("              [B(s)]G2 with {}", g2_short(&hb));
+        println!("              [C(s)]G1 = {}", g1_short(&hc));
+        println!("              [H(s)]G1 = {}", g1_short(&hh));
+        let t = Instant::now();
+        let right = c.add(&hc, &c.mul_fast(&z, &hh));
+        let (l, rr) = (pairing(&ha, &hb), pairing(&right, &g2));
+        let victor_ms = t.elapsed().as_secs_f64() * 1e3;
+        println!("    Victor: Z(s) = (s - 1)(s - 2)(s - 3) = {}", dec8(&z));
+        println!("      [C]G1 + Z(s) * [H]G1 = {}", g1_short(&right));
+        println!("      e([A]G1, [B]G2)       = {} ...", first_part(&l));
+        println!(
+            "      e([C + Z(s) H]G1, G2) = {} ...   {}",
+            first_part(&rr),
+            if l == rr {
+                "equal: accepted"
+            } else {
+                "different: caught"
+            }
+        );
+        println!(
+            "    time: Peggy's four points {peggy_ms:.0} ms, Victor's check {victor_ms:.0} ms"
+        );
+    }
 }

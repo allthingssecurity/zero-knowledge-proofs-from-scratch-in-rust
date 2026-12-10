@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod bn254;
 pub mod cards;
 pub mod cave;
 pub mod circom;
