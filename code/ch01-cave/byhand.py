@@ -6,7 +6,7 @@ Lines marked "measured" repeat a count that mum printed and only redo the
 arithmetic on it."""
 import os
 from fractions import Fraction as F
-from math import comb, factorial
+from math import factorial
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -101,10 +101,6 @@ print(f"§1.3 2^10 = {2**10:,}; 2^20 = 2^10 · 2^10 = {2**10:,} · {2**10:,} = {
 need = next(k for k in range(1, 64) if 2**k >= 10**6)
 print(f"§1.3 fewest rounds for one in a million: {need} (2^{need - 1} = {2**(need - 1):,} is not enough)")
 print(f"§1.3 guessing a six-digit code at the first try: 1 in 10^6 = 1 in {10**6:,}")
-lotto = comb(59, 6)
-need = next(k for k in range(1, 64) if 2**k >= lotto)
-print(f"§1.3 a 6-from-59 lottery jackpot: 59 choose 6 = {lotto:,}; rounds to be rarer: {need} "
-      f"(2^{need - 1} = {2**(need - 1):,}, 2^{need} = {2**need:,})")
 print(f"§1.3 Peggy who knows the word: passes each round with probability 1, so 20 of 20")
 
 # §1.4 the seeded generator, checked from a second implementation
@@ -134,8 +130,9 @@ print(f"§1.6 measured six seeds: {' + '.join(map(str, seeds))} = {sum(seeds)} s
 print(f"§1.7 attempt 1, one named unit, stuck grid with 2 bad rows of 27 units: caught {F(2, 27)}, "
       f"survives {F(25, 27)}")
 k = next(k for k in range(1, 1000) if F(25, 27) ** k <= F(1, 10**6))
-print(f"§1.7 attempt 1 repeated: (25/27)^{k - 1} = {float(F(25, 27) ** (k - 1)):.3g} is not yet one in a million, "
-      f"(25/27)^{k} = {float(F(25, 27) ** k):.3g} is: {k} rounds")
+print(f"§1.7 attempt 1 repeated: (25/27)^{k - 1} = {float(F(25, 27) ** (k - 1)):.3g} = "
+      f"{float(F(25, 27) ** (k - 1)) * 1e6:.3g} in a million, not yet one in a million; "
+      f"(25/27)^{k} = {float(F(25, 27) ** k):.3g} = {float(F(25, 27) ** k) * 1e6:.3g} in a million: {k} rounds")
 print(f"§1.7 cards: 3 · 81 = {3 * 81}; packets: 9 rows + 9 columns + 9 boxes = {9 + 9 + 9}")
 print(f"§1.7 cards of each digit: 3 · 9 = {3 * 9}; a pack has 4 of each, so {-(-27 // 4)} packs "
       f"({-(-27 // 4)} · 4 = {-(-27 // 4) * 4})")
@@ -144,7 +141,7 @@ print(f"§1.7 measured packet, row 1 in §1.8's run: {' '.join(map(str, pk))} ho
 print(f"§1.7 orders of a packet of nine cards: 9! = 9 · 8 · ... · 1 = {factorial(9):,}")
 
 # §1.9 the split cards: Victor deals 7, 7, 2 to row, column, box
-cards = ["7", "7'", "2"]  # the two 7s are different cards
+cards = ["7a", "7b", "2"]  # the two 7s are different cards (figure 1.5)
 deals = [(a, b, c) for a in cards for b in cards for c in cards if len({a, b, c}) == 3]
 print(f"§1.9 ways to deal three cards to row, column, box: 3 · 2 · 1 = {len(deals)}")
 good = [d for d in deals if d[0] == "2"]

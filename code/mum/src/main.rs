@@ -4,14 +4,24 @@
 //!   mum envelope
 //!   mum colour [--trials N] [--fake N] [--seed S]
 //!   mum sudoku [--repeat N] [--seed S]
+//!   mum clock
+//!   mum schnorr [--seed S]
+//!   mum forge [--seed S]
+//!   mum login [--seed S]
+//!   mum proof [--repeat N] [--seed S] [--save FILE]
 
 use mum::cards::{self, Layout};
 use mum::cave;
+use mum::clock::{self, Setting};
 use mum::colouring::{self, Challenge, Map, Round};
 use mum::commit::{self, hex};
+use mum::login::{self, Server};
+use mum::schnorr::{self, About, Hashing, Proof};
 use mum::seeded::Seeded;
 use mum::sudoku::{Grid, units_of};
 use std::process::exit;
+use std::time::Instant;
+use veil::bignum::Big;
 
 // The book's runs use this seed, so your output matches the book's.
 const SEED: u64 = 20261210;
@@ -35,6 +45,7 @@ struct Opts {
     fake: Option<u64>,
     repeat: u64,
     seed: u64,
+    save: Option<String>,
 }
 
 fn main() {
@@ -49,8 +60,14 @@ fn main() {
         Some("envelope") => envelope_cmd(),
         Some("colour") => opts(&args[1..]).and_then(|o| colour_cmd(&o)),
         Some("sudoku") => opts(&args[1..]).and_then(|o| sudoku_cmd(&o)),
-        _ => Err("usage: mum cave|cards|envelope|colour|sudoku [--rounds N] \
-                  [--trials N] [--fake N] [--repeat N] [--seed S]"
+        Some("clock") => clock_cmd(),
+        Some("schnorr") => opts(&args[1..]).map(|o| schnorr_cmd(&o)),
+        Some("forge") => opts(&args[1..]).map(|o| forge_cmd(&o)),
+        Some("login") => opts(&args[1..]).map(|o| login_cmd(&o)),
+        Some("proof") => opts(&args[1..]).and_then(|o| proof_cmd(&o)),
+        _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
+                  schnorr|forge|login|proof [--rounds N] [--trials N] \
+                  [--fake N] [--repeat N] [--seed S] [--save FILE]"
             .to_string()),
     };
     if let Err(e) = result {
@@ -66,10 +83,15 @@ fn opts(args: &[String]) -> Result<Opts, String> {
         fake: None,
         repeat: 1,
         seed: SEED,
+        save: None,
     };
     let mut it = args.iter();
     while let Some(flag) = it.next() {
-        let value = it.next().ok_or(format!("{flag} needs a number"))?;
+        let value = it.next().ok_or(format!("{flag} needs a value"))?;
+        if flag == "--save" {
+            o.save = Some(value.clone());
+            continue;
+        }
         let n: u64 = value
             .replace('_', "")
             .parse()
@@ -601,7 +623,7 @@ fn colour_fake(o: &Opts, n: u64) -> Result<(), String> {
     let (map, c) = load_map(AUSTRALIA, AUSTRALIA_PEGGY)?;
     let mut victor = Seeded::new(o.seed);
     let mut peggy = Seeded::new(o.seed + 1);
-    let mut faker = Seeded::new(o.seed + 2);
+    let mut faker = Seeded::new(o.seed + 22);
     let k = map.colours();
     let e = map.borders.len();
     // [real, fake] counts: by border, by opened colour pair, bits set
@@ -819,5 +841,483 @@ fn sudoku_cmd(o: &Opts) -> Result<(), String> {
             );
         }
     }
+    Ok(())
+}
+
+// ---- Chapter 3: one message instead of a conversation ----------------
+
+/// The first and last `k` hex digits of a long number.
+fn short(bytes: &[u8], k: usize) -> String {
+    let h = hex(bytes);
+    if h.len() <= 2 * k {
+        return h;
+    }
+    format!("{}...{}", &h[..k], &h[h.len() - k..])
+}
+
+fn big_hex(set: &Setting, a: &Big, k: usize) -> String {
+    short(&set.hour_bytes(a), k)
+}
+
+/// Median, min and max of some timings, in milliseconds.
+fn spread(mut ms: Vec<f64>) -> String {
+    ms.sort_by(f64::total_cmp);
+    format!(
+        "median {:.1} ms (min {:.1}, max {:.1}, {} runs)",
+        ms[ms.len() / 2],
+        ms[0],
+        ms[ms.len() - 1],
+        ms.len()
+    )
+}
+
+/// Safe primes p = 2q + 1 just below 2^16, 2^20, ... 2^32, each with
+/// p = 7 more than a multiple of 8, so that 2's walk visits q hours (as on
+/// the 23-hour clock and RFC 7919's). byhand.py checks each one.
+const WALKS: [(u32, u64); 4] = [
+    (16, 65_063),
+    (20, 1_048_343),
+    (24, 16_774_679),
+    (28, 268_434_263),
+];
+
+fn clock_cmd() -> Result<(), String> {
+    println!("Going backward by walking: g = 2, y = the last hour before 1");
+    println!("  bits  hours (p)          steps walked       time   steps/s");
+    let mut rate = 0.0;
+    for (bits, p) in WALKS {
+        let q = (p - 1) / 2;
+        // the hour 2's walk reaches one step before it is back at 1:
+        // q + 1, because 2 × (q + 1) = p + 1, one hour past 0
+        let y = q + 1;
+        let start = Instant::now();
+        let x = clock::steps_to(2, y, p).ok_or("y is not on 2's walk")?;
+        let secs = start.elapsed().as_secs_f64();
+        if x != q - 1 {
+            return Err(format!("expected {} steps, walked {x}", q - 1));
+        }
+        rate = x as f64 / secs;
+        println!(
+            "  {bits:>4}  {:<17}  {:<15}  {secs:>7.3} s  {rate:.2e}",
+            commas(p),
+            commas(x)
+        );
+    }
+    let years = |log2_steps: f64| {
+        let log10 = log2_steps * 2f64.log10() - rate.log10();
+        log10 - (365.25 * 24.0 * 3600.0f64).log10()
+    };
+    println!("At {rate:.2e} steps per second (the 28-bit run):");
+    println!(
+        "  a 64-bit clock, about 2^63 steps: {:.0} years",
+        10f64.powf(years(63.0))
+    );
+    println!(
+        "  RFC 7919's 2048-bit clock, about 2^2047 steps: \
+         10^{:.0} years",
+        years(2047.0)
+    );
+    println!(
+        "  RFC 7919's own estimate with the best known methods, \
+         2^103 steps: {:.1e} years",
+        10f64.powf(years(103.0))
+    );
+    Ok(())
+}
+
+fn schnorr_cmd(o: &Opts) {
+    let set = Setting::ffdhe2048();
+    let (p, q) = (&set.hours.n, &set.steps.n);
+    println!("RFC 7919's 2048-bit clock (ffdhe2048, appendix A.1)");
+    println!("  p = {} ({} bits)", big_hex(&set, p, 16), p.bits());
+    let same = clock::ffdhe2048_from_formula() == *p;
+    println!(
+        "  p rebuilt from the RFC's formula with e = 2.71828...: {}",
+        if same { "the same" } else { "DIFFERENT" }
+    );
+    let one = Big::from_u64(1);
+    let half = p.sub(&one).and_then(|m| m.divrem(&Big::from_u64(2)));
+    let q_ok = half.map(|(h, _)| h == *q).unwrap_or(false);
+    println!(
+        "  q = (p - 1) / 2 = {} : {}",
+        short(&set.step_bytes(q), 16),
+        if q_ok { "the RFC's q" } else { "DIFFERENT" }
+    );
+    let back = set.g_to(q) == one;
+    println!(
+        "  g = 2, g^q = {}: 2's walk visits q hours and returns to 1",
+        if back { "1" } else { "NOT 1" }
+    );
+    let p1 = p.sub(&one).expect("p > 1");
+    let q1 = q.sub(&one).expect("q > 1");
+    let f1 = set.hours.pow(&Big::from_u64(3), &p1) == one;
+    let f2 = set.steps.pow(&Big::from_u64(3), &q1) == one;
+    println!(
+        "  Fermat's check, 3^(p-1) = 1 and 3^(q-1) = 1: {}",
+        if f1 && f2 { "both 1" } else { "FAILED" }
+    );
+
+    // Each person flips their own coins, seeded apart from other runs.
+    let mut peggy = Seeded::new(o.seed + 21);
+    let mut victor = Seeded::new(o.seed + 20);
+    let x = schnorr::seeded_nonce(&set, &mut peggy);
+    let y = set.g_to(&x);
+    println!(
+        "Peggy's secret x ({} bits): {}",
+        x.bits(),
+        big_hex(&set, &x, 8)
+    );
+    println!("  y = g^x, public: {}", big_hex(&set, &y, 8));
+
+    println!("One conversation, three moves");
+    let r = schnorr::seeded_nonce(&set, &mut peggy);
+    let t = schnorr::commit(&set, &r);
+    let coins = |v: &mut Seeded| {
+        Big::from_limbs((0..4).map(|_| v.next_u64()).collect())
+    };
+    let c = coins(&mut victor);
+    let s = schnorr::respond(&set, &x, &r, &c);
+    println!("  Peggy:  t = g^r      {}", big_hex(&set, &t, 8));
+    println!(
+        "  Victor: c            {}... ({} bits)",
+        &c.to_hex()[..16],
+        c.bits()
+    );
+    println!("  Peggy:  s = r + c·x  {}", big_hex(&set, &s, 8));
+    let ok = schnorr::check(&set, &y, &t, &c, &s);
+    println!("  Victor: g^s = t·y^c?  {}", yes(ok));
+
+    println!("Rewinding: the same t, a second challenge");
+    let c2 = coins(&mut victor);
+    let s2 = schnorr::respond(&set, &x, &r, &c2);
+    println!("  Victor: c'           {}...", &c2.to_hex()[..16]);
+    println!("  Peggy:  s'           {}", big_hex(&set, &s2, 8));
+    let got = schnorr::extract(&set, (&c2, &s2), (&c, &s));
+    let hit = got.as_ref() == Some(&x);
+    println!(
+        "  (s' - s) / (c' - c) = {}: {}",
+        got.map(|g| big_hex(&set, &g, 8)).unwrap_or_default(),
+        if hit { "Peggy's x" } else { "not x" }
+    );
+
+    println!("The simulator: c and s first, then t = g^s / y^c");
+    let mut faker = Seeded::new(o.seed + 22);
+    let fc = coins(&mut faker);
+    let fs = schnorr::seeded_nonce(&set, &mut faker);
+    let ft = schnorr::simulate(&set, &y, &fc, &fs);
+    println!("  t {}  c {}...", big_hex(&set, &ft, 8), &fc.to_hex()[..8]);
+    println!(
+        "  Victor's check: {}, and no x was used",
+        yes(schnorr::check(&set, &y, &ft, &fc, &fs))
+    );
+}
+
+fn yes(ok: bool) -> &'static str {
+    if ok { "yes" } else { "no" }
+}
+
+fn verdict(ok: bool) -> &'static str {
+    if ok { "ACCEPTED" } else { "rejected" }
+}
+
+fn forge_cmd(o: &Opts) {
+    let set = Setting::ffdhe2048();
+    let x = login::secret_from_password(&set, "alice", "her own password");
+    let y = set.g_to(&x);
+    let alice = About {
+        y: &y,
+        who: b"alice",
+        context: b"no session",
+    };
+    let mut cheat = Seeded::new(o.seed + 30);
+    println!("Alice's y, public: {}", big_hex(&set, &y, 8));
+
+    println!("1. A hash of nothing: c = SHA-256 of no bytes");
+    let c = schnorr::challenge(&set, Hashing::Nothing, &y, &alice);
+    let s = schnorr::seeded_nonce(&set, &mut cheat);
+    let t = schnorr::simulate(&set, &y, &c, &s);
+    let forged = Proof { t, s };
+    println!("  c = {}...  known before any move", &c.to_hex()[..16]);
+    println!("  the cheat picks s, then t = g^s / y^c, for Alice's y");
+    for how in [Hashing::Nothing, Hashing::Everything] {
+        let ok = schnorr::verify(&set, how, &forged, &alice);
+        println!("  {:<34} {}", check_name(how), verdict(ok));
+    }
+
+    println!("2. A hash of t alone: c = SHA-256(t)");
+    // A t nobody knows the steps to: a hash, squared onto 2's walk.
+    let h = Big::from_be_bytes(&commit::fingerprint(b"nothing up my sleeve"));
+    let t = set.hours.mul(&h, &h);
+    let none = About {
+        y: &t,
+        who: b"",
+        context: b"",
+    };
+    let c = schnorr::challenge(&set, Hashing::OnlyT, &t, &none);
+    let s = schnorr::seeded_nonce(&set, &mut cheat);
+    // g^s = t·y^c, so y^c = g^s / t and y = (g^s / t)^(1/c).
+    let g_s_over_t = schnorr::simulate(&set, &t, &Big::from_u64(1), &s);
+    let one_over_c = set.steps.inv(&c).expect("c is not 0");
+    let y2 = set.hours.pow(&g_s_over_t, &one_over_c);
+    let made = About {
+        y: &y2,
+        who: b"mallory",
+        context: b"no session",
+    };
+    let forged = Proof { t, s };
+    println!("  t = SHA-256(\"nothing up my sleeve\")^2, steps unknown");
+    println!("  the cheat picks s, then y' = (g^s / t)^(1/c)");
+    println!("  y' = {}", big_hex(&set, &y2, 8));
+    for how in [Hashing::OnlyT, Hashing::Everything] {
+        let ok = schnorr::verify(&set, how, &forged, &made);
+        println!("  {:<34} {}", check_name(how), verdict(ok));
+    }
+    println!("  (an accepted proof that someone knows the steps to y')");
+
+    println!("3. The full hash on the 23-hour clock: only 11 challenges");
+    let tiny = Setting::tiny();
+    let y = tiny.g_to(&Big::from_u64(7));
+    let peggy = About {
+        y: &y,
+        who: b"peggy",
+        context: b"no session",
+    };
+    let guess = Big::from_u64(3);
+    for k in 0u64.. {
+        // aim at c = 3: pick s, make t, hope the hash says 3
+        let s = tiny.steps.hour(&Big::from_u64(k));
+        let t = schnorr::simulate(&tiny, &y, &guess, &s);
+        let c = schnorr::challenge(&tiny, Hashing::Everything, &t, &peggy);
+        println!(
+            "  try {}: s = {}, t = {}, hash says c = {}",
+            k + 1,
+            s.to_dec(),
+            t.to_dec(),
+            c.to_dec()
+        );
+        if c == guess {
+            let p = Proof { t, s };
+            let ok = schnorr::verify(&tiny, Hashing::Everything, &p, &peggy);
+            println!(
+                "  {:<34} {}",
+                check_name(Hashing::Everything),
+                verdict(ok)
+            );
+            break;
+        }
+    }
+    println!("  on RFC 7919's clock each try hits with 1 chance in 2^256");
+}
+
+fn check_name(how: Hashing) -> &'static str {
+    match how {
+        Hashing::Nothing => "check that hashes nothing:",
+        Hashing::OnlyT => "check that hashes t alone:",
+        Hashing::Everything => "check that hashes g, t, y, who, ...:",
+    }
+}
+
+/// The book's login: Peggy registers, the server sends a session number,
+/// Peggy proves. Returns the server and what crossed the wire.
+fn book_login(seed: u64) -> (Server, Vec<u8>, Vec<u8>, Big) {
+    let set = Setting::ffdhe2048();
+    let mut server = Server::new(set.clone());
+    let mut server_coins = Seeded::new(seed + 10);
+    let mut client_coins = Seeded::new(seed + 11);
+    let x = login::secret_from_password(&set, "peggy", "open sesame");
+    let y = set.hour_bytes(&set.g_to(&x));
+    server.register("peggy", &y).expect("y is on the walk");
+    let session = server.start("peggy", &mut server_coins);
+    let r = schnorr::seeded_nonce(&set, &mut client_coins);
+    let proof = login::client_proof(&set, "peggy", "open sesame", &session, &r);
+    (server, session, proof, x)
+}
+
+fn login_cmd(o: &Opts) {
+    let (mut server, session, proof, x) = book_login(o.seed);
+    let set = server.set.clone();
+    println!("Registration, once");
+    println!("  client: user peggy, password \"open sesame\" (stays here)");
+    println!("  client: x from the password: {}...", &x.to_hex()[..16]);
+    println!("  client -> server: \"peggy\" and y = g^x (256 bytes)");
+    println!("Login");
+    println!("  server -> client: session number {}", short(&session, 8));
+    println!("  client -> server: \"peggy\" and the proof (t, s), 512 bytes");
+    let ok = server.finish("peggy", &session, &proof);
+    println!(
+        "  server: {}",
+        if ok {
+            "accepted, welcome peggy"
+        } else {
+            "rejected"
+        }
+    );
+
+    let mut coins = Seeded::new(o.seed + 12);
+    let s2 = server.start("peggy", &mut coins);
+    let r = schnorr::seeded_nonce(&set, &mut coins);
+    let wrong = login::client_proof(&set, "peggy", "open sesam", &s2, &r);
+    let ok = server.finish("peggy", &s2, &wrong);
+    println!("A typo, \"open sesam\": {}", verdict(ok));
+    let s3 = server.start("peggy", &mut coins);
+    let ok = server.finish("peggy", &s3, &proof);
+    println!(
+        "Someone replays the first proof at a new login: {}",
+        verdict(ok)
+    );
+
+    let dir = "lab/out/ch03";
+    let path = format!("{dir}/server.log");
+    let text = server.log.join("\n") + "\n";
+    let saved = std::fs::create_dir_all(dir)
+        .and_then(|_| std::fs::write(&path, &text))
+        .is_ok();
+    println!(
+        "The server's log ({} lines, {} bytes{})",
+        server.log.len(),
+        commas(text.len() as u64),
+        if saved {
+            format!(", in code/{path}")
+        } else {
+            String::new()
+        }
+    );
+    for line in &server.log {
+        let shown: Vec<String> = line
+            .split(' ')
+            .map(|w| match w.split_once('=') {
+                Some((k, v)) if v.len() > 20 => {
+                    format!("{k}={}...", &v[..12])
+                }
+                _ => w.to_string(),
+            })
+            .collect();
+        println!("  {}", shown.join(" "));
+    }
+    let x_hex = hex(&set.step_bytes(&x));
+    for (what, needle) in [
+        ("the password", "open sesame".to_string()),
+        ("the password in hex", hex(b"open sesame")),
+        ("x in hex", x_hex[x_hex.len() - 64..].to_string()),
+    ] {
+        let found = text.contains(&needle);
+        println!(
+            "  search the log for {what}: {}",
+            if found { "FOUND" } else { "not there" }
+        );
+    }
+}
+
+fn proof_cmd(o: &Opts) -> Result<(), String> {
+    let (server, session, bytes, x) = book_login(o.seed);
+    let set = server.set;
+    let y = set.g_to(&x);
+    let about = About {
+        y: &y,
+        who: b"peggy",
+        context: &session,
+    };
+    let proof = Proof::from_bytes(&set, &bytes).ok_or("bad proof length")?;
+    let c = schnorr::challenge(&set, Hashing::Everything, &proof.t, &about);
+    println!("Peggy's login proof, piece by piece");
+    println!(
+        "  t  {} bytes  {}",
+        set.hour_bytes(&proof.t).len(),
+        short(&set.hour_bytes(&proof.t), 8)
+    );
+    println!(
+        "  s  {} bytes  {}",
+        set.step_bytes(&proof.s).len(),
+        short(&set.step_bytes(&proof.s), 8)
+    );
+    println!("  the proof: {} bytes", bytes.len());
+    println!(
+        "  c, recomputed by the server (32 bytes):\n    {}",
+        c.to_hex()
+    );
+    if let Some(file) = &o.save {
+        let text = format!(
+            "# Peggy's login proof from `mum proof` (seed {}).\n\
+             # byhand.py checks it with Python's own whole numbers.\n\
+             user peggy\nsession {}\ny {}\nt {}\ns {}\n",
+            o.seed,
+            hex(&session),
+            hex(&set.hour_bytes(&y)),
+            hex(&set.hour_bytes(&proof.t)),
+            hex(&set.step_bytes(&proof.s)),
+        );
+        std::fs::write(file, text).map_err(|e| format!("{file}: {e}"))?;
+    }
+
+    println!("Change one part, and the server says:");
+    let flip = |b: &Big| {
+        let mut v = set.hour_bytes(b);
+        let last = v.len() - 1;
+        v[last] ^= 1; // the lowest bit
+        Big::from_be_bytes(&v)
+    };
+    let mut session2 = session.clone();
+    session2[31] ^= 1;
+    let other = set.g_to(&login::secret_from_password(&set, "peggy", "x"));
+    let bad_t = Proof {
+        t: flip(&proof.t),
+        ..proof.clone()
+    };
+    let bad_s = Proof {
+        s: flip(&proof.s),
+        ..proof.clone()
+    };
+    let changes = [
+        ("nothing changed", &proof, &y, b"peggy".as_slice(), &session),
+        ("one bit of t", &bad_t, &y, b"peggy", &session),
+        ("one bit of s", &bad_s, &y, b"peggy", &session),
+        ("the user name, as victor", &proof, &y, b"victor", &session),
+        (
+            "one bit of the session number",
+            &proof,
+            &y,
+            b"peggy",
+            &session2,
+        ),
+        ("y, as another user's", &proof, &other, b"peggy", &session),
+    ];
+    for (what, p, yy, who, sess) in changes {
+        let a = About {
+            y: yy,
+            who,
+            context: sess,
+        };
+        let ok = schnorr::verify(&set, Hashing::Everything, p, &a);
+        println!("  {what:<31} {}", verdict(ok));
+    }
+    let ok = schnorr::verify_short(&set, &c, &proof.s, &about);
+    println!(
+        "The short form (c, s): 32 + 256 = 288 bytes: {}",
+        verdict(ok)
+    );
+
+    let runs = o.repeat.max(1);
+    let mut coins = Seeded::new(o.seed + 13);
+    let (mut prove_ms, mut verify_ms, mut short_ms) = (vec![], vec![], vec![]);
+    for _ in 0..runs {
+        let r = schnorr::seeded_nonce(&set, &mut coins);
+        let start = Instant::now();
+        let p = schnorr::prove(&set, &x, &r, &about);
+        prove_ms.push(start.elapsed().as_secs_f64() * 1e3);
+        let start = Instant::now();
+        let ok = schnorr::verify(&set, Hashing::Everything, &p, &about);
+        verify_ms.push(start.elapsed().as_secs_f64() * 1e3);
+        let c = schnorr::challenge(&set, Hashing::Everything, &p.t, &about);
+        let start = Instant::now();
+        let ok2 = schnorr::verify_short(&set, &c, &p.s, &about);
+        short_ms.push(start.elapsed().as_secs_f64() * 1e3);
+        if !(ok && ok2) {
+            return Err("a timed proof did not verify".into());
+        }
+    }
+    println!("Time on this machine (release build):");
+    println!("  prove         {}", spread(prove_ms));
+    println!("  verify        {}", spread(verify_ms));
+    println!("  verify short  {}", spread(short_ms));
     Ok(())
 }

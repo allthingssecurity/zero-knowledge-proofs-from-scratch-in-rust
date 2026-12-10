@@ -1,0 +1,20 @@
+# cargo run -q --release -- proof --repeat 11
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Peggy's login proof, piece by piece
+  t  256 bytes  9be025be...e1b614f0
+  s  256 bytes  4b4caf6e...1091ef2b
+  the proof: 512 bytes
+  c, recomputed by the server (32 bytes):
+    ee9c36af1fae21774bb15d3b001f0081d56cf1213608c73c11f34619783dd97f
+Change one part, and the server says:
+  nothing changed                 ACCEPTED
+  one bit of t                    rejected
+  one bit of s                    rejected
+  the user name, as victor        rejected
+  one bit of the session number   rejected
+  y, as another user's            rejected
+The short form (c, s): 32 + 256 = 288 bytes: ACCEPTED
+Time on this machine (release build):
+  prove         median 13.9 ms (min 13.6, max 14.1, 11 runs)
+  verify        median 37.2 ms (min 36.5, max 38.2, 11 runs)
+  verify short  median 55.5 ms (min 54.4, max 56.1, 11 runs)

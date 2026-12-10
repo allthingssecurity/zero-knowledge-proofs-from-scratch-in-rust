@@ -1,5 +1,5 @@
-# A 4-by-4 mini Sudoku: digits 1 to 4, each once in every row, column and
-# 2-by-2 box. 5 given digits, . for an empty cell. Exactly one solution.
+# A 4 x 4 mini Sudoku: digits 1 to 4, each once in every row, column and
+# 2 x 2 box. 5 given digits, . for an empty cell. Exactly one solution.
 21..
 4...
 ..3.

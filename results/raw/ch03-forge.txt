@@ -1,0 +1,22 @@
+# cargo run -q --release -- forge
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Alice's y, public: 9e84b6ee...fd9e7201
+1. A hash of nothing: c = SHA-256 of no bytes
+  c = e3b0c44298fc1c14...  known before any move
+  the cheat picks s, then t = g^s / y^c, for Alice's y
+  check that hashes nothing:         ACCEPTED
+  check that hashes g, t, y, who, ...: rejected
+2. A hash of t alone: c = SHA-256(t)
+  t = SHA-256("nothing up my sleeve")^2, steps unknown
+  the cheat picks s, then y' = (g^s / t)^(1/c)
+  y' = e449d0b2...48cdcbd1
+  check that hashes t alone:         ACCEPTED
+  check that hashes g, t, y, who, ...: rejected
+  (an accepted proof that someone knows the steps to y')
+3. The full hash on the 23-hour clock: only 11 challenges
+  try 1: s = 0, t = 2, hash says c = 9
+  try 2: s = 1, t = 4, hash says c = 8
+  try 3: s = 2, t = 8, hash says c = 6
+  try 4: s = 3, t = 16, hash says c = 3
+  check that hashes g, t, y, who, ...: ACCEPTED
+  on RFC 7919's clock each try hits with 1 chance in 2^256

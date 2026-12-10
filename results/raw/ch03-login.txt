@@ -1,0 +1,23 @@
+# cargo run -q --release -- login
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Registration, once
+  client: user peggy, password "open sesame" (stays here)
+  client: x from the password: 6af8be22d21e4347...
+  client -> server: "peggy" and y = g^x (256 bytes)
+Login
+  server -> client: session number afec1f0a...0360e915
+  client -> server: "peggy" and the proof (t, s), 512 bytes
+  server: accepted, welcome peggy
+A typo, "open sesam": rejected
+Someone replays the first proof at a new login: rejected
+The server's log (7 lines, 4,198 bytes, in code/lab/out/ch03/server.log)
+  register user=peggy y=07f907e50f4b...
+  start user=peggy session=afec1f0ab589...
+  finish user=peggy session=afec1f0ab589... proof=9be025be8836... accepted
+  start user=peggy session=8268ead166ff...
+  finish user=peggy session=8268ead166ff... proof=b8621a4f7880... rejected
+  start user=peggy session=034b1d4a7015...
+  finish user=peggy session=034b1d4a7015... proof=9be025be8836... rejected
+  search the log for the password: not there
+  search the log for the password in hex: not there
+  search the log for x in hex: not there

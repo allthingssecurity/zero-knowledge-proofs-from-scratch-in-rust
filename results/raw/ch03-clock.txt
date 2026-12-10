@@ -1,0 +1,12 @@
+# cargo run -q --release -- clock
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Going backward by walking: g = 2, y = the last hour before 1
+  bits  hours (p)          steps walked       time   steps/s
+    16  65,063             32,530             0.000 s  3.14e8
+    20  1,048,343          524,170            0.002 s  3.37e8
+    24  16,774,679         8,387,338          0.026 s  3.20e8
+    28  268,434,263        134,217,130        0.417 s  3.22e8
+At 3.22e8 steps per second (the 28-bit run):
+  a 64-bit clock, about 2^63 steps: 908 years
+  RFC 7919's 2048-bit clock, about 2^2047 steps: 10^600 years
+  RFC 7919's own estimate with the best known methods, 2^103 steps: 1.0e15 years

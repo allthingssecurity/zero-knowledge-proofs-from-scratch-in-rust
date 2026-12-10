@@ -1,0 +1,5 @@
+# Chapter 3, your turn: the answers to exercises 1 and 2.
+# Exercise 1: t s
+16 5
+# Exercise 2: x
+15
