@@ -1,4 +1,4 @@
 # cargo run -q --release --example ch13_yourturn (as shipped, then the answers)
 # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
 not yet: 3a: your product differs from mum's on Peggy's columns
-2 right: your running product matches mum's, and your cheat's rows all hold, its product does not come back to 1, and Victor refuses the proof
+3 right: your running product matches mum's, and your cheat's rows all hold, its product does not come back to 1, and Victor refuses the proof

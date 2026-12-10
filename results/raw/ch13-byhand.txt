@@ -56,6 +56,12 @@
 §13.5 the setup file needs n + 6 = 4,102 powers; Hermez 2^12 has 8,191
 §13.5 Hermez 2^8: 511 powers; between (n = 64) needs 70; the largest n it serves: 2^7 = 128 (needs 134), 2^8 needs 262
 §13.7 FFT for n = 4,096: log n = 12 (4,096 halves 12 times to reach 1); 4,096 × 12 = 49,152 steps instead of 4,096 × 4,096 = 16,777,216
+§13.6 toy: the cubic's table, s = 5, alpha = 5, xi = 2, v = 3, u = 6 (plain numbers in place of the hash's)
+§13.6 toy: T1, T2, T3 = [14, 12, 11, 6], [11, 6, 6, 2], [7] (numbers in front of x^0, x^1, ...)
+§13.6 toy: at xi = 2: a 13, b 13, c 11, S1 15, S2 14; the card curve at xi·4 = 8: 1; r0 = 11
+§13.6 toy: hidden numbers: A 9, B 5, C 11, D 9, F 1, E 16, Wxi 15, Wxiw 9
+§13.6 toy: left (Wxi + 6 × Wxiw) × s = (15 + 6 × 9) × 5 -> 5 notches; right 2 × Wxi + 6 × 8 × Wxiw + F - E -> 5 notches: True
+§13.6 toy: with a3 plus 1, the mixed check does not divide by x^4 - 1: no T, no proof
 §13.9 the proof: 9 × 64 + 6 × 32 = 576 + 192 = 768 bytes; x alone: 9 × 32 + 6 × 32 = 480
 §13.9 Groth16 (chapter 10): 2 × 64 + 128 = 256 bytes; 768 / 256 = 3
 §13.9 verification key: 8 × 64 + 128 + 32 = 672 bytes

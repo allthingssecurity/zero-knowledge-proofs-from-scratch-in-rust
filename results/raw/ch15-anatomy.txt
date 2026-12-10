@@ -1,0 +1,17 @@
+# cargo run -q --release -- age anatomy lab/out/ch15
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+What the door receives: four public numbers and 256 bytes
+  Ax       32 bytes  18747920...
+  Ay       32 bytes  11124891...
+  cutoff   32 bytes  20081211
+  nonce    32 bytes  10159717...
+  proof    64 bytes  A, a G1 point
+  proof   128 bytes  B, a G2 point
+  proof    64 bytes  C, a G1 point
+  in all: 4 · 32 + 256 = 384 bytes
+Unchanged: the proof checks: true
+  Ax plus 1: the proof checks: false
+  Ay plus 1: the proof checks: false
+  cutoff plus 1: the proof checks: false
+  nonce plus 1: the proof checks: false
+  cutoff 20051211 (over 21): the proof checks: false

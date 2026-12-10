@@ -1,4 +1,4 @@
-# Chapter 10: Groth16, the 200-byte proof
+# Chapter 10: Groth16, a 256-byte proof
 
 - `byhand.py`: every number the chapter works by hand (the tiny Groth16
   on chapter 8's 67-hour curve: the waste, each wire's pieces, Peggy's

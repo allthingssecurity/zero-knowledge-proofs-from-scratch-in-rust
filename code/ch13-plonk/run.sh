@@ -103,5 +103,5 @@ grep -q "576 + 192 = 768 bytes" "$A"
 grep -q "refused before any pairing: 576; rejected by the check: 192; accepted: 0" "$A"
 [ "$(grep -c "= true" "$RAW/ch13-chain.txt")" = 2 ]
 [ "$(grep -c "= false" "$RAW/ch13-chain.txt")" = 2 ]
-grep -q "2 right" "$RAW/ch13-yourturn.txt"
+grep -q "3 right" "$RAW/ch13-yourturn.txt"
 echo "ch13: all runs match the book (results/raw/ch13-*.txt)"

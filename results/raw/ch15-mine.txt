@@ -1,0 +1,11 @@
+# cargo run -q --release -- age mine 19950620 Sam lab/out/ch15, then snarkjs groth16 verify (snarkjs 0.7.6, circom 2.2.3), then age mine 20070314 Mia --cutoff 20051211
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+The issuer signs Sam's card, born 19950620: S = 17192676...
+  rows that hold: 7,630 of 7,630
+  Groth16 proof, 256 bytes (79.15 s)
+  written: lab/out/ch15/mine-proof.json and mine-public.json
+  check it: lab/node/node_modules/.bin/snarkjs groth16 verify lab/out/ch15/groth16-vk.json lab/out/ch15/mine-public.json lab/out/ch15/mine-proof.json
+[INFO]  snarkJS: OK!
+The issuer signs Mia's card, born 20070314: S = 86713658...
+  rows that hold: 7,629 of 7,630
+  row 7,629 fails, "date < cutoff": no proof

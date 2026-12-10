@@ -84,6 +84,7 @@ for lv, (nb, right) in enumerate(p):
 print(f"§14.3 Peggy lands on {cur}; the root is {root}: {cur == root}")
 print(f"§14.3 Peggy's path: neighbours {[nb for nb, _ in p]}, "
       f"sides {['right' if r else 'left' for _, r in p]}")
+print(f"§14.3 the order matters: {steps(16, 9)}; but {steps(9, 16)}")
 m_leaf = h(7, 0)
 print(f"§14.3 Mallory secret 7: leaf {steps(7, 0)}")
 trail = climb(m_leaf, p)
@@ -107,6 +108,14 @@ y = need1 * inv(5) % 17
 print(f"§14.3 forge, middle: h({m1}, y) = {x2}: 5 * y = {x2} - "
       f"{3 * m1} - 7 = {x2 - 3 * m1 - 7}, which is {need1}; y = {need1} * "
       f"{inv(5)} = {need1 * inv(5)} = {need1 * inv(5) // 17} * 17 + {y}, so {y}")
+# the same two blanks, found by counting round the clock and trying
+print(f"§14.3 forge by trying, top: 3 * 14 + 7 = 49 = 2 * 17 + 15, so 15; "
+      f"from 15 to {root} is {(root - 15) % 17} hours forward; 5 times what "
+      f"lands on {(root - 15) % 17}? "
+      + ", ".join(f"5 * {k} = {5 * k} -> {5 * k % 17}" for k in range(1, 6)))
+print(f"§14.3 forge by trying, middle: 3 * {m1} + 7 = {3 * m1 + 7}; from "
+      f"{3 * m1 + 7} to {x2} is {(x2 - 3 * m1 - 7) % 17} hours forward; "
+      f"5 * {y} = {5 * y}, so the blank is {y}")
 forged = [(9, False), (y, False), (14, True)]
 print(f"§14.3 forge: Mallory's invented path {[nb for nb, _ in forged]} "
       f"climbs {climb(m_leaf, forged)}: lands on the root {root}")
@@ -120,6 +129,14 @@ print(f"§14.4 a 3-level climb: 3 * {SHA_PAIR:,} = {3 * SHA_PAIR:,} rows "
       f"with SHA-256; 3 * {POS_PAIR} = {3 * POS_PAIR} with Poseidon")
 print(f"§14.4 a 20-level climb with SHA-256: 20 * {SHA_PAIR:,} = "
       f"{20 * SHA_PAIR:,} rows")
+print(f"§14.4 SHA-256 of a pair: 2 blocks * 64 steps = 128 steps; "
+      f"{SHA_PAIR:,} / 128 = {SHA_PAIR / 128:.0f} rows a step")
+print(f"§14.4 a 20-level climb with Poseidon: 20 * {POS_PAIR} = "
+      f"{20 * POS_PAIR:,} rows")
+print(f"§14.4 without constants, (0, 0) stays (0, 0): fifth powers "
+      f"({pow(0, 5, 17)}, {pow(0, 5, 17)}), stir (0, 0)")
+print(f"§14.4 squaring loses: 1 * 1 = 1; 16 * 16 = 256 = "
+      f"{256 // 17} * 17 + {256 % 17}, so {256 % 17}")
 print(f"§14.4 2^5 on the 17-hour clock: 2 * 2 = 4, 4 * 4 = 16, 16 * 2 = 32 "
       f"= 1 * 17 + 15, so {pow(2, 5, 17)}")
 # one toy round: state (0, 5), constants (1, 2), table [[2, 1], [1, 1]]
@@ -163,11 +180,22 @@ print(f"§14.5 mum: {leaf_rows} + {3 * level:,} + 1 + {pair_rows + 1} + 1 = "
       f"{total:,} R1CS rows")
 print(f"§14.5 circom: 1,195 + 1,298 = {1195 + 1298:,} R1CS rows")
 
+# 14.5: the switch, left = cur + side * (neighbour - cur), on Peggy's climb
+for lv, (nb, right) in enumerate(p):
+    cur_ = climb(leaves[PEGGY], p)[lv]
+    side = 1 if right else 0
+    left = cur_ + side * (nb - cur_)
+    print(f"§14.5 level {lv}: side {side}: left = {cur_} + {side} * ({nb} - "
+          f"{cur_}) = {left}; right = {cur_} + {nb} - {left} = "
+          f"{cur_ + nb - left}")
+
 # 14.6: stubs
 for who, sec, poll in [("Peggy", 3, 3), ("Peggy", 3, 3), ("Ana", 1, 3),
                        ("Peggy", 3, 4)]:
     print(f"§14.6 {who} in poll {poll}: {steps(sec, poll)}")
 stubs3 = [h(sec, 3) for sec in SECRETS]
+print(f"§14.6 the toy runs back from Peggy's leaf: 3 * secret + 7 = 16, so "
+      f"3 * secret = 9, secret = {9 * inv(3) % 17} (3 * 3 = 9)")
 print(f"§14.6 every member's stub in poll 3: {stubs3}, all different: "
       f"{len(set(stubs3)) == 8}")
 

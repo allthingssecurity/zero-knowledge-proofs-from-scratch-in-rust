@@ -32,7 +32,10 @@
 //!   mum ptau show|check FILE.ptau
 //!   mum kzg hand (chapter 12; `mum kzg` alone prints the details)
 //!   mum kzg run|times|sudoku FILE.ptau
+//!   mum age vectors|rows|run|anatomy|mine (chapter 15; `mum age` alone
+//!     prints the details)
 
+mod age_cmd;
 mod ceremony_cmd;
 mod groth16_cmd;
 mod kzg_cmd;
@@ -124,9 +127,10 @@ fn main() {
         Some("kzg") => kzg_cmd::run(&args[1..]),
         Some("plonk") => plonk_cmd::run(&args[1..]),
         Some("poll") => poll_cmd::run(&args[1..]),
+        Some("age") => age_cmd::run(&args[1..]),
         _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
                   schnorr|forge|login|proof|circuit|poly|qap|curve|pairing|\
-                  bn254|groth16|ceremony|ptau|kzg|plonk|poll \
+                  bn254|groth16|ceremony|ptau|kzg|plonk|poll|age \
                   [--rounds N] \
                   [--trials N] \
                   [--fake N] [--repeat N] [--seed S] [--save FILE]"

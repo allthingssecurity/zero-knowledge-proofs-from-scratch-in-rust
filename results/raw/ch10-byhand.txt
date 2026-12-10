@@ -56,6 +56,7 @@
 §10.4 (10 + 4) * (10 + 3) = 100 + 30 + 40 + 12 = 182 = 182
 §10.4 the product: 6 + (22 + 24 + 4) + 12 * 7 = 140
 §10.4 Peggy's ties: 1 * 10 + 1 * 6 + 3 * 3 + 9 * 4 + 10 * 4 = 101 -> 16; beta*A + alpha*B + C = 22 + 24 + 4 = 50 -> 16
+§10.4 box: a * x + b = 3 * x + 5 for every x: (a, b) = [(3, 5)]; at x = 1 alone, a + b = 8: 9 pairs from 0 to 9, (2, 6) among them: True
 §10.6 no masks: A = alpha + A(5) = 3 + 11 = 14 -> 14
 §10.6 Victor's guesses x = 0..16 that give A = 14: [3]
 §10.6 Peggy's proofs over all masks: 289; the simulator's: 289; the same: True

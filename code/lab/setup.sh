@@ -6,7 +6,8 @@
 #             pins every package by its sha512)
 #   bin/      circom, and foundry's anvil and cast (a local Ethereum chain
 #             for the verifier contracts snarkjs exports)
-#   ptau/     the Hermez powers-of-tau files 2^8 to 2^12 (circom.info mirror)
+#   ptau/     the Hermez powers-of-tau files 2^8 to 2^12, 2^14 and 2^15
+#             (circom.info mirror; 2^14 and 2^15 are for chapter 15)
 #   vectors/  go-ethereum's BN254 add, mul and pairing test vectors
 #
 # Every version, URL and hash comes from env.sh (research/facts.md). Safe to

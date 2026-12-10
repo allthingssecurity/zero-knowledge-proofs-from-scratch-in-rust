@@ -60,8 +60,10 @@ rows, padded to n = 64. They fit in the same 2^8 Hermez file the cubic used
 second; `snarkjs plonk verify` prints OK! for mum's proof; snarkjs's own
 setup also counts 51 rows, and mum accepts snarkjs's proof; the hash
 numbers agree line by line (17 lines: two L(xi) lines, one per public
-number). Nothing new was made for between: no ceremony, no secret, the same
-file. With Groth16 (chapter 10) between needed its own phase 2.
+number). The only new thing made for between is its key, which mum works
+out from the circuit and the same file with no secret: anyone can
+recompute it, so it needs no ceremony. With Groth16 (chapter 10) between
+needed its own phase 2.
 
 ## 3. Break one wire, in Rust
 

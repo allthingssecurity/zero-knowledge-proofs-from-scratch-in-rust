@@ -1,0 +1,10 @@
+# disk used by what code/lab/setup.sh installs, in kB (du -sk), the Mac, 2026-12-10
+# snarkjs (node), circom and the five ptau files, fetched by the first prove.sh run:
+  79256	lab/node/node_modules
+  10908	lab/bin/circom
+  9348	lab/ptau
+  total: 99512 kB, about 100 MB
+# foundry's anvil and cast (sh lab/setup.sh foundry):
+  46328	lab/bin/anvil
+  73636	lab/bin/cast
+  total: 119964 kB, about 120 MB

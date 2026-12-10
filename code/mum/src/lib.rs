@@ -6,6 +6,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod age;
+pub mod babyjub;
 pub mod bn254;
 pub mod cards;
 pub mod cave;
@@ -17,6 +19,7 @@ pub mod clock;
 pub mod colouring;
 pub mod commit;
 pub mod curve;
+pub mod eddsa;
 pub mod eip196;
 pub mod groth16;
 pub mod json;
@@ -24,6 +27,7 @@ pub mod keyfiles;
 pub mod kzg;
 pub mod login;
 pub mod merkle;
+pub mod phase2;
 pub mod plonk;
 pub mod poll;
 pub mod poly;

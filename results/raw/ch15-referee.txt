@@ -1,0 +1,19 @@
+# sh ch15-age-proof/referee.sh (snarkjs 0.7.6, circom 2.2.3)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+== circom: Mia's numbers through circomlib's EdDSA verifier
+mia-input.json: circom's witness is complete, every check holds
+== snarkjs checks mum's proofs, with mum's keys
+Groth16: [INFO]  snarkJS: OK! (0.24 s)
+PLONK:   [INFO]  snarkJS: OK! (0.21 s)
+== snarkjs's own keys and proofs, checked by mum
+snarkjs Groth16 proof of Mia's age: 0.48 s
+its public numbers: the same four as mum's
+mum checks it:
+  the four pairings, asked as one product equal to 1: true
+OK!
+  time: 271 ms
+snarkjs PLONK proof of Mia's age: 8.03 s
+mum checks it:
+  two pairings, asked as one product equal to 1: true
+OK!
+  time: 205 ms

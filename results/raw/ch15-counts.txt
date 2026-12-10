@@ -1,0 +1,21 @@
+# sh ch15-age-proof/counts.sh (snarkjs 0.7.6, circom 2.2.3, circomlib 2.0.5)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+circom step 1, the signature on a public M              8086 rows (7383 products + 703 sums)
+circom step 2, + M = Poseidon(3 fields), born before    8727 rows (7676 products + 1051 sums)
+circom step 3, + holder secret, the door's nonce        9274 rows (7929 products + 1345 sums)
+snarkjs plonk setup age_step3.r1cs: 23626 PLONK rows
+mum's age circuit, step by step:
+  step                                      R1CS rows  PLONK rows
+  1. the signature on a public M               6,582     14,769
+  2. + M = Poseidon(3 fields), born before     7,167     15,922
+  3. + holder secret, the door's nonce         7,630     16,888
+       S's bits, S below l                   506
+       [S]B8, fixed points                 1,255
+       8·A, three doublings                   19
+       h = Poseidon(R8, A, M)                728
+       h's bits, unique                      516
+       [h](8A), any point                  3,558
+       M and the holder: Poseidon            979
+       born before, nonce                     69
+  Groth16: 7,635 rows with the 5 public rows, padded to 2^13 = 8,192
+  PLONK: 16,888 rows, padded to 2^15 = 32,768

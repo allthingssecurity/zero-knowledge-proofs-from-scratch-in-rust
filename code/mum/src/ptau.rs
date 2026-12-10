@@ -9,7 +9,11 @@
 //!   4 [alpha·s^i]G1, 2^power points     5 [beta·s^i]G1, 2^power points
 //!   6 [beta]G2                          7 the contribution records
 //!   12-15 (only in "prepared" files) the same powers per row, made once
-//!   for every circuit size up to 2^power; mum does not use them.
+//!   for every circuit size up to 2^power (section 12 up to 2^(power+1)):
+//!   12 [L_i(s)]G1, 13 [L_i(s)]G2, 14 [alpha·L_i(s)]G1, 15 [beta·L_i(s)]G1,
+//!   where L_i is the helper curve that is 1 at w^i and 0 at the other
+//!   rows. Chapter 15 reads them (`lagrange`) to make Groth16 keys for
+//!   thousands of rows.
 //!
 //! Every number is little-endian (least significant byte first) and in
 //! Montgomery form: the file holds x·2^256 mod p, not x. A G1 point is
@@ -274,5 +278,73 @@ fn record(r: &mut Reader, what: &str) -> Result<Record, String> {
         next_challenge,
         iterations_exp,
         bytes: r.at - begin,
+    })
+}
+
+/// The prepared sections for one size n = 2^log: each row's helper curve
+/// at the hidden s, ready made (snarkjs's `groth16 setup` reads the same).
+#[derive(Clone, Debug)]
+pub struct Lagrange {
+    pub log: u32,
+    /// [L_i(s)]G1, [L_i(s)]G2, [alpha·L_i(s)]G1, [beta·L_i(s)]G1, n each
+    pub tau1: Vec<Point>,
+    pub tau2: Vec<G2>,
+    pub alpha1: Vec<Point>,
+    pub beta1: Vec<Point>,
+    /// [L_k(s)]G1 for the 2n rows of the size twice as large, odd k only:
+    /// what Groth16's H needs (section 15.7's box)
+    pub odd1: Vec<Point>,
+}
+
+/// Read sections 12 to 15 of a prepared file for rows w^0 .. w^(n-1),
+/// n = 2^log. Each section lists the sizes 1, 2, 4, ... in turn, so size
+/// 2^k starts at point number 2^k - 1.
+pub fn lagrange(b: &[u8], log: u32) -> Result<Lagrange, String> {
+    let mut r = Reader { b, at: 12 };
+    if b.len() < 12 || &b[..4] != b"ptau" {
+        return Err("not a ptau file".into());
+    }
+    let count = u32::from_le_bytes(b[8..12].try_into().expect("4 bytes"));
+    let mut start = std::collections::HashMap::new();
+    for _ in 0..count {
+        let kind = r.u32("section kind")?;
+        let len = r.u64("section length")?;
+        start.insert(kind, (r.at, len as usize));
+        r.take(len as usize, &format!("section {kind}"))?;
+    }
+    let n = 1usize << log;
+    // move the reader to the first point of size `size` in `kind`
+    let seek = |r: &mut Reader, kind: u32, size: usize, point: usize| {
+        let &(s, len) = start
+            .get(&kind)
+            .ok_or(format!("no section {kind}: not a prepared file"))?;
+        if (2 * size - 1) * point > len {
+            return Err(format!("section {kind} has no rows for 2^{log}"));
+        }
+        r.at = s + (size - 1) * point;
+        Ok::<_, String>(())
+    };
+    let g1s = |r: &mut Reader, kind: u32, size: usize| {
+        seek(r, kind, size, 64)?;
+        (0..size)
+            .map(|i| r.g1(&format!("section {kind} point {i}")))
+            .collect::<Result<Vec<_>, String>>()
+    };
+    let tau1 = g1s(&mut r, 12, n)?;
+    let alpha1 = g1s(&mut r, 14, n)?;
+    let beta1 = g1s(&mut r, 15, n)?;
+    let double = g1s(&mut r, 12, 2 * n)?;
+    let odd1 = double.into_iter().skip(1).step_by(2).collect();
+    seek(&mut r, 13, n, 128)?;
+    let tau2 = (0..n)
+        .map(|i| r.g2(&format!("section 13 point {i}")))
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(Lagrange {
+        log,
+        tau1,
+        tau2,
+        alpha1,
+        beta1,
+        odd1,
     })
 }
