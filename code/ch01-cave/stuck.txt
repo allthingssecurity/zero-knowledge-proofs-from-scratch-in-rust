@@ -1,0 +1,11 @@
+# A cheating Peggy's grid. Every column and box works, but row 1 has two 7s
+# (and no 2) and row 2 has two 2s (and no 7): at those two cells no digit fits.
+763895147
+892241563
+154736892
+975124638
+346587219
+281963475
+429678351
+538419726
+617352984

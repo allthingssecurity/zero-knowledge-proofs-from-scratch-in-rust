@@ -1,0 +1,18 @@
+# mum: zero-knowledge proofs built from scratch ("keep mum": it proves
+# without telling). Two crates in this workspace:
+#   veil  four modules of the TLS book's library, vendored (veil/NOTE.md)
+#   mum   the proof library the book builds
+# The referee (referee/) is a separate workspace on purpose: it pulls in
+# arkworks for tests, and building mum must never fetch it.
+[workspace]
+resolver = "3"
+members = ["veil", "mum"]
+exclude = ["referee"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+
+[profile.release]
+debug = "line-tables-only"

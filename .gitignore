@@ -1,0 +1,22 @@
+# build outputs and local environments
+target/
+.venv/
+__pycache__/
+.DS_Store
+# downloads and scratch files made by the chapter scripts (rebuilt on demand)
+code/lab/cache/
+code/lab/out/
+# the local npm prefix for snarkjs (code/lab/setup.sh: npm ci from the
+# committed package.json and package-lock.json)
+code/lab/node/*
+!code/lab/node/package.json
+!code/lab/node/package-lock.json
+!code/lab/node/.npmrc
+# the referees' binaries, ceremony files and test vectors (code/lab/setup.sh)
+code/lab/bin/
+code/lab/ptau/
+code/lab/vectors/
+node_modules/
+# ceremony and key files a reader downloads or makes (large, rebuilt on demand)
+*.ptau
+*.zkey

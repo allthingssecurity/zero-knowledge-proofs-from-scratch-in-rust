@@ -1,0 +1,117 @@
+# lab probe (mac), sh code/lab/probe.sh --referee
+
+== machine and tools
+os: macOS 27.2.1 (arm64)
+date: 2026-12-10
+rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+node: v22.16.0 (npm 11.4.2)
+snarkjs: 0.7.6
+circomlib: 2.0.5
+solc: 0.8.39
+ffjavascript: 0.3.1
+circom: circom compiler 2.2.3
+anvil: anvil Version: 1.10.1
+cast: cast Version: 1.10.1
+arkworks: 0.6.0 (code/referee)
+
+== downloads checked again (setup.sh)
+ptau 2^08: 378008 bytes, sha256 ok
+ptau 2^09: 672920 bytes, sha256 ok
+ptau 2^10: 1262744 bytes, sha256 ok
+ptau 2^11: 2442392 bytes, sha256 ok
+ptau 2^12: 4801688 bytes, sha256 ok
+geth bn256Add.json @ 9cdc69b: 16 cases, sha256 ok
+geth bn256ScalarMul.json @ 9cdc69b: 19 cases, sha256 ok
+geth bn256Pairing.json @ 9cdc69b: 14 cases, sha256 ok
+circomlib Poseidon([1, 2]) test value: present (test/poseidoncircuit.js)
+
+== circom: compile (default --O1) and compute the witness
+  template instances: 1
+  non-linear constraints: 2
+  linear constraints: 1
+  public inputs: 0
+  private inputs: 1
+  public outputs: 1
+  wires: 5
+  labels: 5
+  Written successfully: ./cubic.r1cs
+  Written successfully: ./cubic.sym
+  Written successfully: ./cubic_js/cubic.wasm
+  Everything went okay
+circom: 0.05 s
+  [INFO]  snarkJS: Curve: bn-128
+  [INFO]  snarkJS: # of Wires: 5
+  [INFO]  snarkJS: # of Constraints: 3
+  [INFO]  snarkJS: # of Private Inputs: 1
+  [INFO]  snarkJS: # of Public Inputs: 0
+  [INFO]  snarkJS: # of Labels: 5
+  [INFO]  snarkJS: # of Outputs: 1
+  witness: 1, 35, 3, 9, 27
+
+== snarkjs Groth16 (ptau 2^8)
+setup: 0.58 s
+prove: 0.23 s, public: ["35"]
+verify:
+  [INFO]  snarkJS: OK!
+verify with public = 36:
+  [ERROR] snarkJS: Invalid proof
+
+== snarkjs PLONK (ptau 2^8)
+setup: 0.46 s, domain 2^3
+prove: 0.28 s, public: ["35"]
+verify:
+  [INFO]  snarkJS: PLONK VERIFIER STARTED
+  [INFO]  snarkJS: OK!
+verify with public = 36:
+  [INFO]  snarkJS: PLONK VERIFIER STARTED
+  [WARN]  snarkJS: Invalid Proof
+
+== Solidity verifiers on a local anvil (127.0.0.1:8599, no network)
+pragma: pragma solidity >=0.7.0 <0.9.0;
+solc 0.8.39+commit.ce47f2c8.Emscripten.clang: Groth16Verifier runtime 1351 bytes
+solc 0.8.39+commit.ce47f2c8.Emscripten.clang: PlonkVerifier runtime 5448 bytes
+anvil 1.10.1: chain id 31337
+g16 verifier: runtime 1351 bytes, verifyProof = true, with public = 36: false, cast estimate: 214210 gas (includes 21000 base)
+plonk verifier: runtime 5448 bytes, verifyProof = true, with public = 36: false, cast estimate: 293000 gas (includes 21000 base)
+
+== referee: arkworks (sh code/tools/mum-check.sh --referee)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 13 tests
+.............
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mum: builds clean, no dependency but veil (rustc 1.100.1 (20ddd0171 2026-11-25))
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+referee: tests pass against arkworks 0.6.0
+mum-check --referee: 1.55 s
+
+probe: all referees agree

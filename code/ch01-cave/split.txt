@@ -1,0 +1,11 @@
+# The same grid, with the cheat's three cards split on the two stuck cells:
+# 7, 7 and 2 on row 1, column 1; 2, 2 and 7 on row 2, column 4.
+[772]63895147
+892[227]41563
+154736892
+975124638
+346587219
+281963475
+429678351
+538419726
+617352984

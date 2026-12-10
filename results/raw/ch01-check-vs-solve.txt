@@ -1,0 +1,9 @@
+# cargo run -q --release --example ch01_check_vs_solve
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+Checking Peggy's grid: 27 groups · 9 cells = 243 cells read
+  accepted; 0.160 us per check (median of 11 timings of
+  100,000 checks each; min 0.159, max 0.163)
+Solving the puzzle by trying digits: 89,132 digits written
+  found Peggy's grid; 3.5 ms per solve (median of 11;
+  min 3.4, max 3.5)
+Solving took about 21,538 times as long as checking

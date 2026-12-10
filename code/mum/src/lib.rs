@@ -1,0 +1,15 @@
+//! mum: zero-knowledge proofs built from scratch, one chapter at a time.
+//! "Keep mum": Peggy proves she knows something without telling it.
+//!
+//! For learning only: not constant-time, not audited, never for real
+//! secrets.
+
+#![forbid(unsafe_code)]
+
+pub mod cards;
+pub mod cave;
+pub mod seeded;
+pub mod sudoku;
+
+/// The library's version: `0.N.0` at the tag `chNN`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");

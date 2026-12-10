@@ -1,0 +1,11 @@
+# Peggy's puzzle: 24 given digits, . for an empty cell.
+# It has exactly one solution (mum's test the_puzzle_has_exactly_one_solution).
+..3.9....
+8.....5..
+...7...92
+...1..63.
+.4.5.7.1.
+.81..3...
+42...8...
+..8.....6
+....5.9..
