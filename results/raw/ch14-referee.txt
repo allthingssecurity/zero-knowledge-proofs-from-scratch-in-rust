@@ -1,0 +1,17 @@
+# sh ch14-membership/referee.sh (snarkjs 0.7.6, circom 2.2.3)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+== circom: Peggy's ballot through circomlib's Poseidon
+peggy-input.json: circom's witness is complete, every check holds
+mallory-input.json: circom's witness is complete, every check holds
+== snarkjs checks mum's ballots, with mum's key
+ballot 1: [INFO]  snarkJS: OK! (0.27 s)
+ballot 2: [INFO]  snarkJS: OK! (0.21 s)
+ballot 3: [INFO]  snarkJS: OK! (0.20 s)
+ballot 4: [INFO]  snarkJS: OK! (0.21 s)
+ballot 5: [INFO]  snarkJS: OK! (0.21 s)
+== snarkjs's own key and proof for membership.circom, checked by mum
+[INFO]  snarkJS: Plonk constraints: 2822
+snarkjs proves Peggy's ballot: 1.27 s
+snarkjs's public numbers for Peggy: the same four as mum's ballot 1
+OK!
+  time: 207 ms

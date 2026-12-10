@@ -132,7 +132,7 @@ pub fn check_all(product: Product, cheat: Break) -> Result<String, String> {
         return Err("3b: Victor accepted a broken wire".into());
     }
     Ok(
-        "3 right: your running product matches mum's, and your cheat's \
+        "2 right: your running product matches mum's, and your cheat's \
         rows all hold, its product does not come back to 1, and Victor \
         refuses the proof"
             .into(),

@@ -1,0 +1,7 @@
+# cargo run -q --release --example ch14_yourturn -- --answers
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+your club: 4 members, root 12338231...
+  every member votes once: 4 ballots counted
+  cheat 1: refused: this stub has voted
+  cheat 2: refused: not this poll's list
+2 right: your club's poll counts every member once, and your two cheats are refused for two different reasons

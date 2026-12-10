@@ -29,23 +29,23 @@ fn n(v: u64) -> Big {
     Big::from_u64(v)
 }
 
-fn read(path: &str) -> Result<Vec<u8>, String> {
+pub(crate) fn read(path: &str) -> Result<Vec<u8>, String> {
     std::fs::read(path).map_err(|e| format!("{path}: {e}"))
 }
 
-fn text(path: &str) -> Result<String, String> {
+pub(crate) fn text(path: &str) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))
 }
 
-fn write(path: &str, data: impl AsRef<[u8]>) -> Result<(), String> {
+pub(crate) fn write(path: &str, data: impl AsRef<[u8]>) -> Result<(), String> {
     std::fs::write(path, data).map_err(|e| format!("{path}: {e}"))
 }
 
-fn name(path: &str) -> &str {
+pub(crate) fn name(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-fn secs(s: f64) -> String {
+pub(crate) fn secs(s: f64) -> String {
     if s < 1.0 {
         format!("{:.0} ms", s * 1000.0)
     } else {
@@ -53,7 +53,7 @@ fn secs(s: f64) -> String {
     }
 }
 
-fn commas(v: usize) -> String {
+pub(crate) fn commas(v: usize) -> String {
     let d = v.to_string();
     let mut out = String::new();
     for (i, ch) in d.chars().enumerate() {
@@ -65,7 +65,7 @@ fn commas(v: usize) -> String {
     out
 }
 
-fn short(b: &Big) -> String {
+pub(crate) fn short(b: &Big) -> String {
     let d = b.to_dec();
     if d.len() > 10 {
         format!("{}...", &d[..8])
@@ -283,7 +283,7 @@ fn load(path: &str) -> Result<circom::CircomR1cs, String> {
     Ok(c)
 }
 
-fn kzg_from(path: &str) -> Result<Setup, String> {
+pub(crate) fn kzg_from(path: &str) -> Result<Setup, String> {
     Setup::from_ptau(&ptau::read(&read(path)?)?)
 }
 

@@ -36,8 +36,7 @@ fn my_open(setup: &Setup, f: &Poly, z: &Big) -> Opening {
 
 /// YOUR CODE, exercise 2c: Victor's check, without calling
 /// `kzg::verify`: e(C - [y]G1 + z·W, [1]G2) = e(W, [s]G2). Tools:
-/// `mum::curve::Curve::bn254()` (`add`, `neg`, `mul_fast(k, p)`; the full
-/// path, since `Curve` below names something else), `setup.g1[0]` is
+/// `Curve::bn254()` (`add`, `neg`, `mul_fast(k, p)`), `setup.g1[0]` is
 /// [1]G1, `setup.g2` and `setup.s2` are [1]G2 and [s]G2, and
 /// `mum::bn254::pairing::pairing_check(&[(a, b), (c, d)])` asks whether
 /// e(a, b) · e(c, d) = 1.

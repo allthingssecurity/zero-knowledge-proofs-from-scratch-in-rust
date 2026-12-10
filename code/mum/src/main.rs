@@ -37,6 +37,7 @@ mod ceremony_cmd;
 mod groth16_cmd;
 mod kzg_cmd;
 mod plonk_cmd;
+mod poll_cmd;
 
 use mum::bn254;
 use mum::bn254::fp::Fp;
@@ -122,9 +123,10 @@ fn main() {
         Some("ptau") => ceremony_cmd::run_ptau(&args[1..]),
         Some("kzg") => kzg_cmd::run(&args[1..]),
         Some("plonk") => plonk_cmd::run(&args[1..]),
+        Some("poll") => poll_cmd::run(&args[1..]),
         _ => Err("usage: mum cave|cards|envelope|colour|sudoku|clock|\
                   schnorr|forge|login|proof|circuit|poly|qap|curve|pairing|\
-                  bn254|groth16|ceremony|ptau|kzg|plonk \
+                  bn254|groth16|ceremony|ptau|kzg|plonk|poll \
                   [--rounds N] \
                   [--trials N] \
                   [--fake N] [--repeat N] [--seed S] [--save FILE]"

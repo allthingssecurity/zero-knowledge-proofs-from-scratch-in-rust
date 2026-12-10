@@ -21,9 +21,8 @@ pub mod answers;
 /// setup's waste `w`. Return a proof Victor accepts for the public number
 /// 35. Tools: `w.wires_at_s(r1cs, &k)` gives each wire's [A_j(s), B_j(s),
 /// C_j(s)] and Z(s); `w.tie(&at[j], &k)`; the clock `k = g16::clock()`
-/// with `add`, `sub`, `mul` and `div`; `mum::curve::Curve::bn254()` (or
-/// `use mum::curve::Curve;` at the top) and its `mul_fast(n, &c.g)`;
-/// `mum::bn254::g2::generator().mul_fast(n)`.
+/// with `add`, `sub`, `mul` and `div`; `Curve::bn254()` and its
+/// `mul_fast(n, &c.g)`; `g2::generator().mul_fast(n)`.
 fn my_forge(w: &Waste, r1cs: &R1cs, cheat: &[Big]) -> Proof {
     let _ = (w, r1cs, cheat); // your proof here
     Proof {

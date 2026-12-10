@@ -62,6 +62,14 @@ impl Builder {
         self.new_wire(name, Big::from_u64(value))
     }
 
+    /// A public input with any hour of the clock as its value, however
+    /// large: a list's root, a vote's stub (chapter 14).
+    pub fn public_big(&mut self, name: &str, value: Big) -> usize {
+        assert_eq!(self.r1cs.public + 1, self.values.len(), "public first");
+        self.r1cs.public += 1;
+        self.new_wire(name, value)
+    }
+
     /// A private input: Peggy's alone.
     pub fn private(&mut self, name: &str, value: u64) -> usize {
         self.new_wire(name, Big::from_u64(value))

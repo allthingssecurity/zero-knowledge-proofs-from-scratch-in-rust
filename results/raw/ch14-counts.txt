@@ -1,0 +1,22 @@
+# sh ch14-membership/counts.sh (snarkjs 0.7.6, circom 2.2.3, circomlib 2.0.5)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), 2026-12-10
+== hash_sha256.circom: SHA-256 of a pair (512 bits in, 256 out)
+non-linear constraints: 59313
+linear constraints: 3215
+wires: 62417
+== hash_poseidon.circom: Poseidon of a pair (2 numbers in, 1 out)
+non-linear constraints: 243
+linear constraints: 274
+wires: 520
+== membership.circom: membership: 8 members, a stub and a vote
+non-linear constraints: 1195
+linear constraints: 1298
+wires: 2499
+== membership.circom with Membership(4): 16 members
+non-linear constraints: 1440
+linear constraints: 1573
+== membership.circom with Membership(10): 1024 members
+non-linear constraints: 2910
+linear constraints: 3223
+== snarkjs plonk setup membership.r1cs (the Hermez 2^12 file)
+[INFO]  snarkJS: Plonk constraints: 2822
