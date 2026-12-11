@@ -19,7 +19,7 @@ OUT=${OUT:-$BOOK/code/lab/out}           # scratch files made by run.sh (not in 
 # In a normal checkout it always answers $BOOK/code/lab.
 _lab() {
   if [ ! -e "$BOOK/code/lab/$1" ]; then
-    _git_common=$(git -C "$BOOK" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+    _git_common=$(git -C "$BOOK" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
     _main_lab=${_git_common%/.git}/code/lab
     if [ -n "$_git_common" ] && [ -e "$_main_lab/$1" ]; then echo "$_main_lab"; return; fi
   fi
