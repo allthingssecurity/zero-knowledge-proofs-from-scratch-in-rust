@@ -17,7 +17,16 @@ outputs the book quotes.
 
 ## Getting started
 
-Install Rust (https://rustup.rs), then:
+What you need, on macOS or Linux (the book's "Before you start" section walks through each step from zero):
+
+- **Build tools with a C linker**: on a Mac, Apple's Command Line Tools (`xcode-select --install`); on Ubuntu or
+  Debian, `sudo apt install build-essential`. Rust needs the linker `cc` for every build.
+- **git**: from the Command Line Tools on a Mac, `sudo apt install git` on Linux.
+- **Rust through rustup** (https://rustup.rs): `code/rust-toolchain.toml` pins Rust 1.100.1, and rustup installs
+  it the first time cargo runs in `code/`.
+- **Node.js 18 or newer with npm, from chapter 4 on**: for the referees `code/lab/setup.sh` installs.
+
+Then:
 
 ```
 git clone https://github.com/allthingssecurity/zero-knowledge-proofs-from-scratch-in-rust
